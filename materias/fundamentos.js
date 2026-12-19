@@ -1,0 +1,58 @@
+// Cada linha contém regra, aplicação correta e uma afirmação incorreta para treino.
+(() => {
+const aulas = `
+constitucional|CF|Direito Constitucional|Liberdade de reunião|CF, art. 5º, XVI|cf|Reuniões pacíficas e sem armas em locais abertos ao público exigem prévio aviso à autoridade competente. Deve-se respeitar outra reunião já convocada para o mesmo local.|Um grupo pode realizar uma manifestação pacífica, sem armas, em praça livre, com prévio aviso e sem pedir autorização.|A Constituição exige autorização prévia para toda reunião em praça pública.
+administrativo|Adm|Direito Administrativo|Publicidade e impessoalidade|CF, art. 37, § 1º|cf|A publicidade institucional deve ter caráter educativo, informativo ou de orientação social. Nomes, símbolos ou imagens que caracterizem promoção pessoal de autoridades ou servidores são vedados.|Uma campanha municipal pode informar datas e locais de vacinação sem promover gestores.|O caráter educativo da campanha permite usar verba pública para promoção pessoal do prefeito.
+civil|Civ|Direito Civil|Personalidade e nascituro|Código Civil, art. 2º|cc|A personalidade civil da pessoa começa com o nascimento com vida. Desde a concepção, a lei põe a salvo os direitos do nascituro. Separe os dois marcos ao ler o enunciado.|Um bebê que nasceu com vida e faleceu minutos depois adquiriu personalidade civil.|O registro de nascimento é indispensável para iniciar a personalidade civil.
+processo-civil|PC|Processo Civil|Vedação à decisão surpresa|CPC, art. 10|cpc|Antes de decidir com base em fundamento ainda não debatido, o juiz deve dar às partes oportunidade de manifestação. A regra vale em qualquer grau de jurisdição e alcança matérias apreciáveis de ofício.|Um tribunal deve abrir o debate antes de decidir com base em fundamento novo que possa conhecer de ofício.|A vedação à decisão surpresa só vale em primeira instância.
+tributario|Tri|Direito Tributário|Conceito de tributo|CTN, art. 3º|ctn|Tributo é prestação pecuniária compulsória, em moeda ou valor nela exprimível, instituída em lei e cobrada por atividade administrativa plenamente vinculada. Sua finalidade jurídica não é punir ilícitos.|Uma multa de trânsito fica fora do conceito de tributo por ser sanção de ato ilícito.|Toda cobrança compulsória em dinheiro pelo Estado é tributo.
+empresarial|Emp|Direito Empresarial|Profissional intelectual e empresa|Código Civil, art. 966|cc|Empresário exerce profissionalmente atividade econômica organizada para produzir ou circular bens ou serviços. Para profissões intelectuais, científicas, literárias ou artísticas, verifique se o exercício constitui elemento de empresa.|Um escritor que exerce pessoalmente atividade literária sem elemento de empresa permanece fora do conceito de empresário mesmo com auxiliares.|Contratar um assistente torna automaticamente empresário qualquer profissional intelectual.
+trabalho|Trab|Direito do Trabalho|Relação de emprego|CLT, arts. 2º e 3º|clt|Procure prestação pessoal por pessoa física, não eventualidade, subordinação e salário. O empregador assume os riscos da atividade econômica. A frequência, isoladamente, não resolve o caso.|Um atendente que trabalha pessoalmente de forma habitual, sob ordens e mediante salário apresenta os elementos típicos do emprego.|A prestação habitual de serviços, por si só, comprova vínculo de emprego.
+processo-trabalho|PT|Processo do Trabalho|Ônus da prova|CLT, art. 818|clt|Na distribuição ordinária, o reclamante prova o fato constitutivo do direito. O reclamado prova fato impeditivo, modificativo ou extintivo. A redistribuição judicial exige fundamento e oportunidade para a parte cumprir o encargo.|Se a empresa admite a dívida salarial e alega pagamento, em regra deve provar que pagou.|O trabalhador sempre deve provar os fatos extintivos alegados pela empresa.
+previdenciario|Prev|Direito Previdenciário|Regime geral e seguridade|CF, arts. 194, 196 e 201|cf|Saúde, previdência e assistência social integram a seguridade. O regime geral de previdência tem caráter contributivo e filiação obrigatória para os abrangidos como segurados obrigatórios.|Uma pessoa sem contribuições previdenciárias também tem direito à saúde.|O acesso à saúde pública depende de contribuição ao regime geral.
+ambiental|Amb|Direito Ambiental|Reparação do dano ambiental|Lei 6.938/1981, art. 14, § 1º|pnma|A obrigação civil do poluidor de indenizar ou reparar o dano independe de culpa. Investigue o dano e a ligação causal com a atividade. Essa regra trata da esfera civil.|Uma indústria pode responder civilmente pela contaminação que causou mesmo sem prova de negligência.|A reparação civil ambiental exige sempre prova de dolo do poluidor.
+eleitoral|Ele|Direito Eleitoral|Voto facultativo|CF, art. 14, §§ 1º e 2º|cf|Alistamento e voto são facultativos para analfabetos, maiores de 70 anos e jovens de 16 e 17 anos. Estrangeiros e conscritos durante o serviço militar obrigatório não podem se alistar.|Uma brasileira alfabetizada de 17 anos pode se alistar e votar facultativamente.|O voto é obrigatório para todo brasileiro alfabetizado de 17 anos.
+consumidor|CDC|Direito do Consumidor|Arrependimento fora da loja|CDC, art. 49|cdc|Na contratação fora do estabelecimento, o consumidor pode desistir em sete dias a contar da assinatura ou do recebimento do produto ou serviço, conforme o caso. Os valores pagos devem ser devolvidos de imediato, atualizados.|Quem recebeu ontem um livro físico comprado pela internet pode desistir hoje mesmo sem defeito no livro.|O art. 49 garante arrependimento por simples mudança de gosto em toda compra presencial na loja.
+humanos|DH|Direitos Humanos|Tratados de direitos humanos|CF, art. 5º, § 3º|cf|Para equivalência a emenda constitucional pelo rito especial, o tratado de direitos humanos exige aprovação em cada Casa do Congresso, em dois turnos, por três quintos dos respectivos membros.|O rito especial exige duas votações na Câmara e duas no Senado.|Maioria simples dos presentes basta para a equivalência prevista no § 3º.
+internacional|Int|Direito Internacional|Celebração de tratados|CF, arts. 49, I, e 84, VIII|cf|O presidente celebra tratados, convenções e atos internacionais sujeitos a referendo do Congresso. Cabe ao Congresso resolver definitivamente sobre os atos que acarretem encargos ou compromissos gravosos ao patrimônio nacional.|Um tratado gravoso ao patrimônio nacional envolve competência do Congresso Nacional.|A Constituição atribui exclusivamente ao Senado a decisão prevista no art. 49, I.
+financeiro|Fin|Direito Financeiro|Planejamento orçamentário|CF, art. 165, §§ 1º, 2º e 5º|cf|O PPA estabelece diretrizes, objetivos e metas regionalizadas para despesas de capital, as delas decorrentes e programas continuados. A LDO orienta a elaboração da LOA. A LOA reúne os orçamentos fiscal, de investimento das empresas abrangidas e da seguridade social.|O orçamento da seguridade social integra a lei orçamentária anual.|A LDO substitui a LOA e contém sozinha os três orçamentos anuais.
+digital|LGPD|Direito Digital|Bases legais do tratamento|LGPD, art. 7º, I, II e V|lgpd|Para dados pessoais comuns, identifique a finalidade e a hipótese legal aplicável. Além do consentimento, a lei admite cumprimento de obrigação legal ou regulatória e tratamento necessário à execução de contrato do qual o titular seja parte.|Uma loja pode tratar o endereço comum necessário à entrega contratada pelo próprio comprador com base na execução do contrato.|O consentimento é a única base legal prevista na LGPD.
+eca|ECA|Estatuto da Criança e do Adolescente|Faixas etárias|ECA, art. 2º|eca|Criança é quem ainda não completou 12 anos. A adolescência começa aos 12 e vai até antes dos 18. Nos casos expressos em lei, o Estatuto se aplica excepcionalmente entre 18 e 21 anos.|No aniversário de 12 anos, a pessoa passa à categoria de adolescente para o ECA.|A aplicação do Estatuto após os 18 anos é proibida em qualquer circunstância.
+especial|LEP|Legislação Especial|Finalidades da execução penal|Lei de Execução Penal, arts. 1º e 3º|lep|A execução efetiva a sentença ou decisão criminal e proporciona condições para a integração social do condenado e do internado. Permanecem os direitos que a sentença ou a lei não atingiram.|A preservação de direitos não atingidos pela lei ou sentença alcança também o internado.|A execução penal tem como único objetivo cumprir a sanção imposta.
+etica|OAB|Ética Profissional da OAB|Incompatibilidade e impedimento|Estatuto da Advocacia, arts. 27 a 30|oab|Incompatibilidade significa proibição total do exercício da advocacia. Impedimento restringe apenas parte da atuação. Identifique o cargo e confira a hipótese legal antes de concluir sobre a extensão da restrição.|O exercício da magistratura é incompatível com a advocacia.|Todo impedimento equivale à proibição total de advogar.
+`;
+const fontes = {
+  "cf": "https://www2.camara.leg.br/legin/fed/consti/1988/constituicao-1988-5-outubro-1988-322142-normaatualizada-pl.html",
+  "cc": "https://www2.camara.leg.br/legin/fed/lei/2002/lei-10406-10-janeiro-2002-432893-normaatualizada-pl.html",
+  "cpc": "https://www2.camara.leg.br/legin/fed/lei/2015/lei-13105-16-marco-2015-780273-normaatualizada-pl.html",
+  "ctn": "https://www2.camara.leg.br/legin/fed/lei/1960-1969/lei-5172-25-outubro-1966-358971-normaatualizada-pl.html",
+  "clt": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5452-1-maio-1943-415500-normaatualizada-pe.html",
+  "pnma": "https://www2.camara.leg.br/legin/fed/lei/1980-1987/lei-6938-31-agosto-1981-366135-normaatualizada-pl.html",
+  "cdc": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html",
+  "lgpd": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html",
+  "eca": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8069-13-julho-1990-372211-normaatualizada-pl.html",
+  "lep": "https://www2.camara.leg.br/legin/fed/lei/1980-1987/lei-7210-11-julho-1984-356938-normaatualizada-pl.html",
+  "oab": "https://www2.camara.leg.br/legin/fed/lei/1994/lei-8906-4-julho-1994-349751-normaatualizada-pl.html"
+};
+const precedentes = {
+  constitucional:"STF · Tema 855 — O aviso pode ser atendido pela divulgação de informação que permita ao poder público preservar o caráter pacífico da reunião e evitar conflito com outra anteriormente convocada. Não se exige um protocolo formal específico.",
+  ambiental:"STJ · Súmula 629 — Em matéria de dano ambiental, é possível cumular a obrigação de fazer ou de não fazer com a de indenizar. Pense na restauração de uma área degradada e nos prejuízos que a restauração sozinha não cobre.",
+  tributario:"STF · Súmula Vinculante 41 — O serviço de iluminação pública não pode ser remunerado mediante taxa. Distinga essa cobrança da contribuição prevista no art. 149-A da Constituição."
+};
+for(const linha of aulas.trim().split('\n')){
+  const [id,sigla,nome,titulo,base,lei,regra,caso,erro] = linha.split('|');
+  let m = MATERIAS.find(x=>x.id===id);
+  if(!m) MATERIAS.push(m={id,nome,sigla,topicos:[]});
+  const url=fontes[lei];
+  m.topicos.unshift({
+    id:id+'-fundamentos',titulo,base,status:'pronto',leis:[{nome:'Texto atualizado · Câmara dos Deputados',url}],
+    resumo:`<h3>Regra em foco</h3><p>${regra}</p><h3>Aplicação</h3><p>${caso}</p>
+    ${precedentes[id] ? `<h3>Jurisprudência</h3><p>${precedentes[id]}</p>` : ""}
+    <details><summary>Flashcard · ${erro} Certo ou errado?</summary><p><strong>Errado.</strong> ${regra}</p></details>`,
+    mapa:{t:titulo,c:[{t:base,c:[{t:regra}]},{t:'Aplicação',c:[{t:caso}]}]},
+    questoes:(id.length%2?[caso,erro]:[erro,caso]).map(enunciado=>({
+      tipo:'ce',enunciado,gabarito:enunciado===caso,comentario:base+'. '+regra
+    }))
+  });
+}
+})();

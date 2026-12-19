@@ -1,6 +1,7 @@
 {
 const ORDEM = ["portugues", "constitucional", "administrativo", "penal", "processo-penal", "civil", "processo-civil"];
-const MATS = (window.MATERIAS || []).slice().sort((a, b) => ORDEM.indexOf(a.id) - ORDEM.indexOf(b.id));
+const prioridade = m => ORDEM.includes(m.id) ? ORDEM.indexOf(m.id) : ORDEM.length;
+const MATS = (window.MATERIAS || []).slice().sort((a, b) => prioridade(a) - prioridade(b));
 const CORES = ["#b23a48", "#0a8580", "#7a4fb0", "#c06a12", "#2f6fb3", "#5d7a1f", "#a3387a", "#3d6b6b"];
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -205,6 +206,7 @@ const COR = { portugues: "#e8664f", constitucional: "#3b82f6", administrativo: "
 
 // ---------- telas ----------
 let aba = "conteudo";
+MATS.forEach((m,i)=>{ SIGLA[m.id] ||= m.sigla; COR[m.id] ||= CORES[i % CORES.length]; });
 function inicio() {
   const g = geral();
   const pct = g.f ? Math.round(100 * g.c / g.f) : null;
@@ -279,20 +281,58 @@ function marcaRamo(li, fechar) {
 
 function questoes(t) {
   const r = st.resp[t.id] || {}, p = placar(t);
-  const L = "ABCDE";
+
   $("#pane").innerHTML = `<div class="qhead"><div class="score"><b>${p.certas} de ${p.feitas} certas</b><div class="meter"><i style="width:${p.feitas ? 100 * p.certas / p.feitas : 0}%"></i></div></div>
   ${p.feitas ? `<button class="btn" id="refazer">Refazer questões</button>` : ""}</div>` +
-  t.questoes.map((q, i) => {
+  t.questoes.map((q,i)=>cartaoQuestao(q,i,r,i+1)).join("");
+}
+function cartaoQuestao(q,i,r,numero){
+    const L = "ABCDE";
     const feita = i in r, v = r[i];
     const ops = q.tipo === "ce" ? [[true, "Certo"], [false, "Errado"]] : q.alternativas.map((a, k) => [k, `<b>${L[k]})</b> <span>${esc(a)}</span>`]);
-    return `<div class="q"><div class="tag">Questão ${i + 1} · ${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</div><p>${esc(q.enunciado)}</p>
+    return `<div class="q"><div class="tag">Questão ${numero} · ${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</div><p>${esc(q.enunciado)}</p>
     <div class="ops ${q.tipo}">${ops.map(([val, lab]) => {
       let c = "";
       if (feita) { if (val === q.gabarito) c = "certa"; else if (val === v) c = "errada"; }
       return `<button class="op ${c}" data-q="${i}" data-v="${val}" ${feita ? "disabled" : ""}>${lab}</button>`;
     }).join("")}</div>
     ${feita ? `<div class="com"><b class="${v === q.gabarito ? "ok" : "no"}">${v === q.gabarito ? "Você acertou." : "Você errou."}</b> ${esc(q.comentario)}</div>` : ""}</div>`;
-  }).join("");
+}
+
+let materiaBanco = "", posBanco = 0;
+function bancoQuestoes() {
+  const materias = MATS.filter(m=>m.topicos.some(t=>t.questoes?.length));
+  const itens = todos().filter(({m})=>!materiaBanco || m.id===materiaBanco)
+    .flatMap(({m,t})=>(t.questoes||[]).map((q,i)=>({m,t,q,i})));
+  const {m,t,q,i} = itens[posBanco];
+  const feitas = itens.filter(x=>x.i in (st.resp[x.t.id]||{}));
+  const certas = feitas.filter(x=>st.resp[x.t.id][x.i]===x.q.gabarito).length;
+  const respostas = st.resp[t.id]||{};
+  $("#main").innerHTML = `<div class="crumb">Prática jurídica</div><h2>Questões</h2>
+    <div class="filtros"><select id="disciplina" aria-label="Filtrar por matéria">
+      <option value="">Todas as matérias</option>
+      ${materias.map(x=>`<option value="${x.id}" ${x.id===materiaBanco?"selected":""}>${esc(x.nome)}</option>`).join("")}
+    </select><span class="base">${feitas.length} de ${itens.length} respondidas · ${certas} acertos</span></div>
+    <div class="meter"><i style="width:${100*feitas.length/itens.length}%"></i></div>
+    <p class="base">${esc(m.nome)} · <a href="#${t.id}">${esc(t.titulo)}</a></p>
+    <div aria-live="polite">${cartaoQuestao(q,i,respostas,posBanco+1)}</div>
+    <div class="filtros"><button class="btn" id="anterior" ${posBanco===0?"disabled":""}>Anterior</button>
+    ${i in respostas?'<button class="btn" id="repetir">Refazer</button>':""}
+    <button class="btn" id="proxima">${posBanco===itens.length-1?"Voltar à primeira":"Próxima →"}</button></div>`;
+  $("#disciplina").onchange=e=>{materiaBanco=e.target.value; posBanco=0; bancoQuestoes();};
+  $("#anterior").onclick=()=>{posBanco--; bancoQuestoes();};
+  $("#proxima").onclick=()=>{posBanco=(posBanco+1)%itens.length; bancoQuestoes();};
+  const repetir=$("#repetir");
+  if(repetir) repetir.onclick=()=>{delete respostas[i]; salvar(); bancoQuestoes();};
+  document.querySelectorAll("#main .op").forEach(btn=>btn.onclick=()=>{
+    responder(t,btn);
+    bancoQuestoes();
+  });
+}
+function responder(t,op){
+  const i=Number(op.dataset.q), raw=op.dataset.v;
+  (st.resp[t.id] ||= {})[i]=t.questoes[i].tipo==="ce"?raw==="true":Number(raw);
+  salvar();
 }
 
 const PAGINAS = {
@@ -340,17 +380,20 @@ function render() {
   const x = id && acha(id);
   const mat = id && MATS.find(m => m.id === id);
   const ehCom = id === "comunidade" || id in PAGINAS;
-  if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];
+  const banco = id === "questoes";
+  $("#nav-questoes").toggleAttribute("aria-current", banco);
+  if (banco) bancoQuestoes();
+  else if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];
   else if (x) topico(x.m, x.t);
   else if (mat) { location.replace("#" + mat.topicos[0].id); return; }
   else if (ehCom) comunidade();
   else { inicio(); desenhaPrev(); }
-  document.body.classList.toggle("home", !x && !ehCom);
+  document.body.classList.toggle("home", !x && !ehCom && !banco);
   const nc = $("#nav-com"); if (nc) nc.toggleAttribute("aria-current", ehCom);
   if (id in PAGINAS) { const ni = $("#nav-inicio"), nm = $("#nav-mat"); ni?.removeAttribute("aria-current"); nm?.removeAttribute("aria-current"); menu(""); return; }
   const ni = $("#nav-inicio"), nm = $("#nav-mat");
   if (ni && nm) {
-    ni.toggleAttribute("aria-current", !x && !ehCom); nm.toggleAttribute("aria-current", !!x);
+    ni.toggleAttribute("aria-current", !x && !ehCom && !banco); nm.toggleAttribute("aria-current", !!x);
     const alvo = (st.ultimo && acha(st.ultimo)) || todos().find(y => y.t.status === "pronto");
     if (alvo) nm.href = "#" + alvo.t.id;
   }
@@ -364,10 +407,7 @@ $("#main").addEventListener("click", e => {
   if (e.target.closest("#estudei") && x) { st.estudado[x.t.id] = !st.estudado[x.t.id]; salvar(); render(); return; }
   const op = e.target.closest(".op");
   if (op && x && !op.disabled) {
-    const q = x.t.questoes[+op.dataset.q];
-    const raw = op.dataset.v, v = q.tipo === "ce" ? raw === "true" : +raw;
-    (st.resp[x.t.id] = st.resp[x.t.id] || {})[op.dataset.q] = v;
-    salvar(); const y = scrollY; render(); scrollTo(0, y); return;
+    responder(x.t,op); const y = scrollY; render(); scrollTo(0, y); return;
   }
   if (e.target.closest("#refazer") && x) { delete st.resp[x.t.id]; salvar(); render(); return; }
   const tg = e.target.closest("[data-tg]");
