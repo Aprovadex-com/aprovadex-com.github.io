@@ -199,6 +199,33 @@ textarea:focus,select:focus{outline:none;border-color:var(--h)}
 .rf{display:flex;gap:8px;align-items:flex-end}
 .rf textarea{flex:1}
 
+.links{display:flex;gap:6px 18px;flex-wrap:wrap;margin:10px 0 0;font-size:14px;font-weight:600}
+.links a{color:var(--h)}
+.conta{margin:18px 0 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.login{margin-top:22px;border:2px solid var(--line);border-radius:16px;padding:18px}
+.login h3{font-size:19px;font-weight:800;margin-bottom:6px}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px}
+input[type=email],input[type=password],.login input{font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+.login input:focus{outline:none;border-color:var(--h)}
+.login>input{margin:10px 0}
+.crow .btn+.btn{margin-left:0}
+.login .crow .btn{margin-left:0}
+.small{font-size:13px}
+.anexo{display:grid;cursor:pointer;border:2px dashed var(--line);border-radius:10px;padding:6px 12px;min-height:44px;font-weight:600;font-size:14px;color:var(--h)}
+.anexo small{font-weight:500;color:var(--mute);font-size:12px}
+.anexo input{position:absolute;width:1px;height:1px;opacity:0}
+.anexo:focus-within{border-color:var(--h)}
+.arq{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:var(--soft);max-width:520px}
+.arq img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+.arq .ico{flex:none;width:48px;height:56px;border-radius:8px;background:var(--bad);color:#fff;display:grid;place-items:center;font:800 13px/1 "Plus Jakarta Sans",Inter,sans-serif}
+.arq span{display:grid}
+.arq b{overflow-wrap:anywhere}
+.arq small{color:var(--mute);font-size:13px}
+.dn{font-size:12px;font-weight:700;color:var(--bad);background:var(--badsoft);padding:6px 10px;border-radius:999px;align-self:center}
+.passos{padding-left:22px;max-width:70ch}
+.passos li{margin-bottom:12px}
+main .tit{margin-top:30px}
+
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:860px){
  .wrap{grid-template-columns:minmax(0,1fr)}
@@ -226,6 +253,8 @@ textarea:focus,select:focus{outline:none;border-color:var(--h)}
 <script src="materias/outras.js"></script>
 <script src="materias/penal.js"></script>
 <script src="materias/processo-penal.js"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

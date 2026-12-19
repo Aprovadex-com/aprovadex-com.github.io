@@ -1,0 +1,156 @@
+// Comunidade do site público, guardada no Supabase.
+// Fora do Claude, este arquivo oferece ao app.js a mesma interface que o Claude oferece
+// (claude.use("db") e claude.use("user")), além de window.AUTH para login e envio de arquivos.
+(function () {
+  if (window.claude || /claude|anthropic/.test(location.hostname)) return;
+  const C = window.APROVADEX_SUPABASE || {};
+  if (!C.url || !C.chave) { window.COMUNIDADE_EM_PREPARO = true; return; }
+
+  const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+  let sb = null, sessao = null, admin = false, meuNome = "";
+  const ouvintes = new Set();
+  const avisa = () => ouvintes.forEach(f => f());
+  setInterval(avisa, 20000);
+
+  let iniP = null;
+  function iniciar() {
+    return iniP ||= new Promise((ok, falha) => {
+      const s = document.createElement("script");
+      s.src = LIB; s.onload = () => ok(); s.onerror = () => falha(new Error("lib"));
+      document.head.appendChild(s);
+    }).then(async () => {
+      sb = window.supabase.createClient(C.url, C.chave, { auth: { persistSession: true } });
+      const { data } = await sb.auth.getSession();
+      sessao = data.session;
+      if (sessao) {
+        const uid = sessao.user.id;
+        const [a, p] = await Promise.all([
+          sb.from("admins").select("user_id").eq("user_id", uid).maybeSingle(),
+          sb.from("perfis").select("nome").eq("id", uid).maybeSingle()
+        ]);
+        admin = !!a.data; meuNome = p.data?.nome || "";
+      }
+    });
+  }
+
+  const erro = e => {
+    const x = new Error(e?.message || "erro");
+    x.code = /row-level|permission|jwt|not authorized|violates/i.test(e?.message || "") ? "invalid_argument" : "unavailable";
+    return x;
+  };
+
+  function consulta(tab, ord, dir, lim) {
+    return {
+      orderBy: (f, d) => consulta(tab, f, d, lim),
+      limit: n => consulta(tab, ord, dir, n),
+      onSnapshot(next, fail) {
+        let vivo = true, ja = false;
+        const ler = async () => {
+          try {
+            let q = sb.from(tab).select("*");
+            if (ord) q = q.order(ord, { ascending: dir !== "desc" });
+            if (lim) q = q.limit(lim);
+            const { data, error } = await q;
+            if (error) throw error;
+            ja = true;
+            if (vivo) next({ docs: data.map(r => { const { id, ...v } = r; return { id: String(id), exists: true, data: () => v }; }), metadata: { fromCache: false } });
+          } catch (e) {
+            if (vivo && !ja && fail) { vivo = false; ouvintes.delete(ler); fail(erro(e)); }
+          }
+        };
+        ouvintes.add(ler); ler();
+        return () => { vivo = false; ouvintes.delete(ler); };
+      },
+      async add(d) {
+        const { data, error } = await sb.from(tab).insert(d).select().single();
+        if (error) throw erro(error);
+        avisa();
+        return { id: data.id };
+      },
+      doc: id => documento(tab + "/" + id)
+    };
+  }
+
+  function documento(caminho) {
+    if (caminho.startsWith("data/users/")) {
+      return {
+        async get() {
+          const { data } = await sb.from("progresso").select("dados").eq("user_id", sessao.user.id).maybeSingle();
+          return { exists: !!data, data: () => data?.dados };
+        },
+        async set(d) {
+          const { error } = await sb.from("progresso").upsert({ user_id: sessao.user.id, dados: d });
+          if (error) throw erro(error);
+        }
+      };
+    }
+    const [tab, id] = caminho.split("/");
+    return {
+      async delete() {
+        if (tab === "posts") {
+          const { data } = await sb.from("posts").select("arquivo").eq("id", id).maybeSingle();
+          if (data?.arquivo?.path) await sb.storage.from("arquivos").remove([data.arquivo.path]);
+        }
+        const { error } = await sb.from(tab).delete().eq("id", id);
+        if (error) throw erro(error);
+        avisa();
+      }
+    };
+  }
+
+  const db = { collection: t => consulta(t), doc: documento };
+  const user = {
+    id: async () => sessao?.user.id || null,
+    isOwner: async () => admin,
+    can: async () => !!sessao,
+    profiles: async ids => {
+      const { data } = await sb.from("perfis").select("id,nome").in("id", ids);
+      return Object.fromEntries((data || []).map(p => [p.id, { name: p.nome }]));
+    }
+  };
+  window.claude = { use: async n => { await iniciar(); return n === "db" ? db : n === "user" ? user : null; } };
+
+  const traduz = m => /invalid login/i.test(m) ? "E-mail ou senha incorretos."
+    : /already registered|already been registered/i.test(m) ? "Este e-mail já tem conta. Use o botão Entrar."
+    : /password should be at least|at least 6/i.test(m) ? "A senha precisa ter pelo menos 6 caracteres."
+    : /valid email|invalid email|unable to validate email/i.test(m) ? "Confira o e-mail digitado."
+    : /rate limit|too many/i.test(m) ? "Muitas tentativas seguidas. Espere alguns minutos."
+    : "Não foi possível concluir. Tente de novo.";
+
+  const limpa = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-80);
+
+  window.AUTH = {
+    pronto: iniciar,
+    get logado() { return !!sessao; },
+    get nome() { return meuNome; },
+    get email() { return sessao?.user.email || ""; },
+    async entrar(email, senha) {
+      await iniciar();
+      const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+      if (error) throw new Error(traduz(error.message));
+    },
+    async criar(nome, email, senha) {
+      await iniciar();
+      const { data, error } = await sb.auth.signUp({ email, password: senha });
+      if (error) throw new Error(traduz(error.message));
+      if (!data.session) throw new Error("Conta criada. Confirme pelo link enviado ao seu e-mail e depois use Entrar.");
+      const r = await sb.from("perfis").insert({ id: data.user.id, nome });
+      if (r.error) throw new Error("Conta criada, mas o nome não foi salvo. Tente salvar o nome de novo.");
+    },
+    async salvarNome(nome) {
+      await iniciar();
+      const { error } = await sb.from("perfis").upsert({ id: sessao.user.id, nome });
+      if (error) throw new Error("Não foi possível salvar o nome.");
+      meuNome = nome;
+    },
+    async sair() { await iniciar(); await sb.auth.signOut(); },
+    async enviarArquivo(arq) {
+      await iniciar();
+      const caminho = sessao.user.id + "/" + Date.now() + "-" + limpa(arq.name);
+      const { error } = await sb.storage.from("arquivos").upload(caminho, arq, { contentType: arq.type });
+      if (error) throw new Error(/size|large/i.test(error.message) ? "O arquivo passa de 10 MB." : /mime|type/i.test(error.message) ? "Tipo de arquivo não aceito." : "Não foi possível enviar o arquivo.");
+      const url = sb.storage.from("arquivos").getPublicUrl(caminho).data.publicUrl;
+      return { path: caminho, nome: arq.name.slice(0, 120), tamanho: arq.size, tipo: arq.type, url };
+    }
+  };
+})();

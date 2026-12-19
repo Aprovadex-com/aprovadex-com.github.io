@@ -32,6 +32,7 @@ let usr = null, meuId = null, souDono = false;
     souDono = u ? ((await u.isOwner()) ?? false) : false;
     com.pode = u ? await u.can("data.write") : null;
     iniciaComunidade();
+    if (window.AUTH && location.hash === "#comunidade") desenhaConta();
     if (!meuId) return;
     docRef = db.doc("data/users/" + meuId + "/progresso");
     const snap = await docRef.get();
@@ -43,11 +44,11 @@ let usr = null, meuId = null, souDono = false;
     syncMsg = "Progresso salvo na sua conta: aparece em qualquer aparelho.";
     salvar();
     if (location.hash !== "#comunidade") render();
-  } catch (e) {}
+  } catch (e) { if (com.status === "carregando") { com.status = "erro"; atualizaCom(); } }
 })();
 
 // ---------- comunidade ----------
-const com = { status: "carregando", posts: [], resps: [], reacs: [], nomes: {}, pode: null, abertos: new Set(), pend: false };
+const com = { status: "carregando", posts: [], resps: [], reacs: [], dens: [], nomes: {}, pode: null, abertos: new Set(), pend: false };
 const TIPOS = { duvida: "Dúvida", conquista: "Conquista", resumo: "Resumo", geral: "Geral" };
 function iniciaComunidade() {
   const t = setTimeout(() => { if (com.status === "carregando") { com.status = "lento"; atualizaCom(); } }, 10000);
@@ -56,6 +57,7 @@ function iniciaComunidade() {
   db.collection("posts").orderBy("criado", "desc").limit(300).onSnapshot(s => { com.posts = s.docs.map(d => ({ id: d.id, ...d.data() })); if (!s.metadata.fromCache) ok(); nomes(); atualizaCom(); }, erro);
   db.collection("respostas").orderBy("criado", "asc").limit(1000).onSnapshot(s => { com.resps = s.docs.map(d => ({ id: d.id, ...d.data() })); nomes(); atualizaCom(); }, () => {});
   db.collection("reacoes").limit(1000).onSnapshot(s => { com.reacs = s.docs.map(d => ({ id: d.id, ...d.data() })); atualizaCom(); }, () => {});
+  if (window.AUTH && souDono) db.collection("denuncias").limit(1000).onSnapshot(s => { com.dens = s.docs.map(d => ({ id: d.id, ...d.data() })); atualizaCom(); }, () => {});
 }
 async function nomes() {
   if (!usr?.profiles) return;
@@ -80,16 +82,26 @@ function postHtml(p, curto) {
   const mat = MATS.find(m => m.id === p.materia);
   const tipo = TIPOS[p.tipo] ? p.tipo : "geral";
   const aberto = com.abertos.has(p.id);
+  const dn = com.dens.filter(d => d.post === p.id).length;
   return `<article class="post"><div class="ph"><span class="av">${esc(ini(p.autor))}</span><div><b>${esc(nome(p.autor))}</b><small>${esc(rel(p.criado))}</small></div>
     <span class="tp tp-${tipo}">${TIPOS[tipo]}</span>${mat ? `<span class="mt">${esc(mat.nome)}</span>` : ""}</div>
-    <p class="pt">${esc(p.texto || "")}</p>
+    ${p.texto ? `<p class="pt">${esc(p.texto)}</p>` : ""}
+    ${arqHtml(p.arquivo)}
     ${curto ? `<a class="lk" href="#comunidade">${rs.length} resposta${rs.length === 1 ? "" : "s"} · ${rc.length} parabéns</a>` : `
     <div class="pa"><button class="pb ${eu ? "on" : ""}" data-rc="${esc(p.id)}" ${com.pode === false || !meuId ? "disabled" : ""}>Parabéns${rc.length ? " · " + rc.length : ""}</button>
     <button class="pb" data-ab="${esc(p.id)}">${aberto ? "Fechar respostas" : "Responder"}${rs.length ? " · " + rs.length : ""}</button>
-    ${p.autor === meuId || souDono ? `<button class="pb del" data-dp="${esc(p.id)}">Excluir</button>` : ""}</div>
+    ${p.autor === meuId || souDono ? `<button class="pb del" data-dp="${esc(p.id)}">Excluir</button>` : ""}
+    ${window.AUTH && meuId && p.autor !== meuId ? `<button class="pb del" data-dn="${esc(p.id)}">Denunciar</button>` : ""}
+    ${souDono && dn ? `<span class="dn">${dn} denúncia${dn === 1 ? "" : "s"}</span>` : ""}</div>
     ${aberto ? `<div class="rs">${rs.map(r => `<div class="r"><span class="av sm">${esc(ini(r.autor))}</span><div><b>${esc(nome(r.autor))}</b> <small>${esc(rel(r.criado))}</small>${r.autor === meuId || souDono ? ` <button class="pb del sm" data-dr="${esc(r.id)}">Excluir</button>` : ""}<p>${esc(r.texto || "")}</p></div></div>`).join("")}
       ${com.pode === false || !meuId ? "" : `<form class="rf" data-rf="${esc(p.id)}"><textarea id="r-${esc(p.id)}" rows="2" maxlength="1500" placeholder="Escreva uma resposta" aria-label="Resposta"></textarea><button class="btn pri">Enviar</button></form>`}</div>` : ""}`}
   </article>`;
+}
+function arqHtml(a) {
+  if (!a || typeof a.url !== "string" || !a.url.startsWith("https://")) return "";
+  const mb = !a.tamanho ? "" : a.tamanho < 1048576 ? Math.max(1, Math.round(a.tamanho / 1024)) + " KB" : (a.tamanho / 1048576).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " MB";
+  const img = /^image\//.test(a.tipo || "");
+  return `<a class="arq" href="${esc(a.url)}" target="_blank" rel="noopener">${img ? `<img src="${esc(a.url)}" alt="" loading="lazy">` : `<span class="ico">PDF</span>`}<span><b>${esc(a.nome || "Arquivo")}</b><small>${img ? "Imagem" : "Abrir ou baixar"}${mb ? " · " + mb : ""}</small></span></a>`;
 }
 function filtro() { return $("#cfil")?.value || ""; }
 function desenhaFeed() {
@@ -98,7 +110,8 @@ function desenhaFeed() {
   com.pend = false;
   const fl = filtro();
   const lista = com.posts.filter(p => !fl || p.tipo === fl || p.materia === fl);
-  if (com.status === "indisponivel") f.innerHTML = `<div class="vazio"><h3>Comunidade indisponível aqui</h3><p>A comunidade funciona na versão do Aprovadex no Claude. <a href="https://claude.ai/artifact/UBpGnQBnxbAdkDbCybUAoi">Abrir a versão com comunidade</a> (é preciso ter conta no Claude e ter sido convidado).</p></div>`;
+  if (com.status === "indisponivel" && window.COMUNIDADE_EM_PREPARO) f.innerHTML = `<div class="vazio"><h3>A comunidade abre em breve</h3><p>Estamos preparando o espaço para publicar dúvidas, resumos e arquivos. Enquanto isso, veja <a href="#como-enviar">como vai funcionar o envio de arquivos</a>.</p></div>`;
+  else if (com.status === "indisponivel") f.innerHTML = `<div class="vazio"><h3>Comunidade indisponível aqui</h3><p>A comunidade funciona na versão do Aprovadex no Claude. <a href="https://claude.ai/artifact/UBpGnQBnxbAdkDbCybUAoi">Abrir a versão com comunidade</a> (é preciso ter conta no Claude e ter sido convidado).</p></div>`;
   else if (com.status === "erro") f.innerHTML = `<div class="vazio"><h3>Não foi possível carregar a comunidade</h3><p>Tente abrir a página novamente mais tarde.</p></div>`;
   else if (!lista.length && com.status !== "ok") f.innerHTML = `<p class="base">${com.status === "lento" ? "A comunidade está demorando para responder…" : "Carregando publicações…"}</p>`;
   else if (!lista.length) f.innerHTML = `<div class="vazio"><h3>${fl ? "Nada com esse filtro ainda" : "Nenhuma publicação ainda"}</h3><p>Publique a primeira dúvida, um resumo ou uma conquista para começar a conversa.</p></div>`;
@@ -107,28 +120,44 @@ function desenhaFeed() {
 function desenhaPrev() {
   const v = $("#prev"); if (!v) return;
   const ps = com.posts.slice(0, 3);
-  v.innerHTML = ps.length ? ps.map(p => postHtml(p, true)).join("") : `<div class="vazio sm"><p>${com.status === "indisponivel" ? `A comunidade funciona na <a href="https://claude.ai/artifact/UBpGnQBnxbAdkDbCybUAoi">versão do Aprovadex no Claude</a>.` : "Ainda não há publicações. Seja o primeiro a postar."}</p></div>`;
+  v.innerHTML = ps.length ? ps.map(p => postHtml(p, true)).join("") : `<div class="vazio sm"><p>${com.status === "indisponivel" && window.COMUNIDADE_EM_PREPARO ? "A comunidade abre em breve." : com.status === "indisponivel" ? `A comunidade funciona na <a href="https://claude.ai/artifact/UBpGnQBnxbAdkDbCybUAoi">versão do Aprovadex no Claude</a>.` : "Ainda não há publicações. Seja o primeiro a postar."}</p></div>`;
 }
 function atualizaCom() {
   if (location.hash === "#comunidade") { desenhaFeed(); avisoEscrita(); } else if (!location.hash || location.hash === "#") desenhaPrev();
 }
 function avisoEscrita() {
   const a = $("#caviso"), pf = $("#pf"); if (!a || !pf) return;
-  const so = com.pode === false || (com.status !== "carregando" && !meuId);
-  a.hidden = !so; pf.querySelectorAll("textarea,select,button").forEach(e => e.disabled = so);
+  const so = com.pode === false || (com.status !== "carregando" && !meuId) || (window.COMUNIDADE_EM_PREPARO === true);
+  a.hidden = !so || !!window.AUTH || !!window.COMUNIDADE_EM_PREPARO; pf.querySelectorAll("textarea,select,button,input").forEach(e => e.disabled = so);
 }
 function comunidade() {
   if (!$("#feed")) {
-    $("#main").innerHTML = `<div class="crumb">Aprovadex</div><h2>Comunidade</h2><p class="base">Dúvidas, resumos e conquistas de quem estuda junto. Só quem tem acesso a este site vê as publicações.</p>
+    $("#main").innerHTML = `<div class="crumb">Aprovadex</div><h2>Comunidade</h2><p class="base">${window.AUTH || window.COMUNIDADE_EM_PREPARO ? "Dúvidas, resumos, arquivos e conquistas de quem estuda junto. As publicações ficam visíveis para todos os visitantes do site." : "Dúvidas, resumos e conquistas de quem estuda junto. Só quem tem acesso a este site vê as publicações."}</p>
+    <p class="links"><a href="#como-enviar">Como enviar um arquivo</a><a href="#regras">Regras da comunidade</a><a href="#privacidade">Privacidade</a></p>
+    <div id="conta"></div>
     <p class="aviso" id="caviso" hidden>Seu acesso permite ler, mas não publicar. Peça a quem administra o Aprovadex para te convidar com permissão de edição.</p>
     <form id="pf" class="compose"><textarea id="ptxt" rows="3" maxlength="2000" placeholder="Compartilhe uma dúvida, um resumo ou uma conquista" aria-label="Nova publicação"></textarea>
     <div class="crow"><select id="ptipo" aria-label="Tipo">${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
     <select id="pmat" aria-label="Matéria"><option value="">Sem matéria</option>${MATS.map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join("")}</select>
+    ${window.AUTH ? `<label class="anexo" for="parq"><span id="parqn">Anexar arquivo</span><small>PDF, JPG, PNG ou WEBP, até 10 MB</small><input type="file" id="parq" accept="application/pdf,image/jpeg,image/png,image/webp"></label>` : ""}
     <button class="btn pri" id="ppub">Publicar</button></div><p class="erro" id="perro" hidden></p></form>
     <div class="fil"><label for="cfil">Mostrar</label><select id="cfil"><option value="">Tudo</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}${MATS.map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join("")}</select></div>
     <div id="feed"></div>`;
   }
-  desenhaFeed(); avisoEscrita();
+  desenhaFeed(); avisoEscrita(); desenhaConta();
+}
+function desenhaConta() {
+  const c = $("#conta"); if (!c || !window.AUTH) return;
+  if (c.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
+  const A = window.AUTH;
+  if (A.logado && A.nome) c.innerHTML = `<p class="conta">Você entrou como <b>${esc(A.nome)}</b>. <button class="pb" data-conta="sair">Sair</button></p>`;
+  else if (A.logado) c.innerHTML = `<form class="login" data-conta="nome"><h3>Como você quer aparecer na comunidade?</h3><input id="lnome2" maxlength="60" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name"><button class="btn pri">Salvar nome</button><p class="erro" id="lerro" hidden></p></form>`;
+  else c.innerHTML = `<form class="login" data-conta="entrar"><h3>Entre para publicar</h3><p class="base">Qualquer pessoa lê. Para publicar, responder ou enviar arquivos, crie uma conta gratuita.</p>
+    <div class="lgrid"><input id="lnome" maxlength="60" placeholder="Seu nome (só para criar conta)" aria-label="Seu nome" autocomplete="name">
+    <input id="lemail" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email">
+    <input id="lsenha" type="password" placeholder="Senha (mínimo 6 caracteres)" aria-label="Senha" autocomplete="current-password"></div>
+    <div class="crow"><button class="btn pri" data-l="entrar">Entrar</button><button class="btn" data-l="criar" type="button">Criar conta</button></div>
+    <p class="erro" id="lerro" hidden></p><p class="base small">Ao criar a conta você concorda com as <a href="#regras">regras</a> e a <a href="#privacidade">política de privacidade</a>.</p></form>`;
 }
 async function grava(fn, errEl) {
   try { await fn(); return true; }
@@ -265,17 +294,57 @@ function questoes(t) {
   }).join("");
 }
 
+const PAGINAS = {
+  "como-enviar": `<div class="crumb"><a href="#comunidade">Comunidade</a></div><h2>Como enviar um arquivo</h2>
+  <p class="base">Resumos, mapas mentais feitos à mão, fotos do caderno e PDFs de estudo podem ser compartilhados na aba Comunidade. É rápido.</p>
+  <ol class="passos">
+    <li><b>Crie sua conta.</b> Na aba <a href="#comunidade">Comunidade</a>, preencha seu nome, e-mail e uma senha de pelo menos 6 caracteres e toque em <b>Criar conta</b>. Nas próximas vezes, basta usar <b>Entrar</b>.</li>
+    <li><b>Escreva uma mensagem.</b> Conte do que se trata o arquivo: assunto, matéria e, se for o caso, de onde veio a informação. Uma boa descrição ajuda quem procura.</li>
+    <li><b>Escolha o tipo e a matéria.</b> Use Resumo para material de estudo, Dúvida para perguntas e Conquista para comemorar uma aprovação.</li>
+    <li><b>Anexe o arquivo.</b> Toque em <b>Anexar arquivo</b> e escolha o arquivo no celular ou no computador. São aceitos PDF, JPG, PNG e WEBP, com até 10 MB.</li>
+    <li><b>Publique.</b> Toque em <b>Publicar</b> e aguarde a mensagem sumir do campo. Sua publicação aparece no topo da comunidade, com o arquivo pronto para abrir ou baixar.</li>
+  </ol>
+  <h3 class="tit">Dicas</h3>
+  <p>Dê ao arquivo um nome claro antes de enviar, como <i>resumo-inquerito-policial.pdf</i>. Em fotos de caderno, prefira boa luz e a folha inteira no enquadramento. Se o PDF passar de 10 MB, use um compactador de PDF gratuito antes de enviar.</p>
+  <h3 class="tit">O que não pode ser enviado</h3>
+  <p>Material de cursinhos pagos, livros, apostilas ou qualquer conteúdo protegido por direitos autorais sem autorização; documentos com dados pessoais de outras pessoas; e qualquer conteúdo sem relação com estudos. Esse tipo de envio é removido. Veja as <a href="#regras">regras da comunidade</a>.</p>`,
+  "regras": `<div class="crumb"><a href="#comunidade">Comunidade</a></div><h2>Regras da comunidade</h2>
+  <p class="base">A comunidade do Aprovadex existe para quem estuda trocar conhecimento com respeito. Ao publicar, você concorda com estas regras.</p>
+  <ol class="passos">
+    <li><b>Respeito sempre.</b> Não são aceitos ataques pessoais, preconceito, assédio ou linguagem ofensiva.</li>
+    <li><b>Só conteúdo próprio ou livre.</b> Compartilhe resumos e materiais feitos por você ou de uso livre, como textos de lei e documentos públicos. Não envie material de cursinhos, livros ou apostilas protegidos por direitos autorais.</li>
+    <li><b>Foco nos estudos.</b> Publicações devem tratar de concursos, matérias, rotina de estudos ou conquistas.</li>
+    <li><b>Sem propaganda.</b> Divulgação de cursos, produtos, grupos pagos ou links comerciais não é permitida.</li>
+    <li><b>Proteja dados pessoais.</b> Não publique documentos, números ou informações pessoais suas ou de outras pessoas.</li>
+    <li><b>Cuidado com a informação.</b> Ao afirmar algo sobre lei ou jurisprudência, indique a fonte. Conteúdo da comunidade não substitui a leitura do texto oficial.</li>
+  </ol>
+  <p>Viu algo errado? Use o botão <b>Denunciar</b> na publicação. A administração pode remover publicações, arquivos e contas que descumpram estas regras.</p>`,
+  "privacidade": `<div class="crumb"><a href="#comunidade">Comunidade</a></div><h2>Política de privacidade</h2>
+  <p class="base">Este texto explica, de forma simples, quais dados o Aprovadex guarda e para quê, em atenção à Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+  <h3 class="tit">Quais dados guardamos</h3>
+  <p>Ao criar uma conta, guardamos seu nome de exibição, seu e-mail e uma senha protegida. Também ficam guardados o que você publica na comunidade (textos, respostas e arquivos) e, se você estiver conectado, seu progresso nos estudos, como tópicos estudados e questões respondidas. Quem não cria conta pode usar o conteúdo de estudo normalmente; nesse caso, o progresso fica salvo apenas no próprio navegador.</p>
+  <h3 class="tit">Para que usamos</h3>
+  <p>Os dados servem apenas para permitir o login, mostrar suas publicações com seu nome e salvar seu progresso. Não vendemos nem compartilhamos seus dados com anunciantes.</p>
+  <h3 class="tit">O que fica público</h3>
+  <p>Seu nome de exibição, suas publicações, respostas e arquivos enviados ficam visíveis para qualquer visitante do site. Seu e-mail não aparece para ninguém.</p>
+  <h3 class="tit">Onde ficam os dados</h3>
+  <p>Os dados são armazenados no serviço Supabase, contratado para hospedar o banco de dados e os arquivos do site.</p>
+  <h3 class="tit">Seus direitos</h3>
+  <p>Você pode apagar suas publicações e respostas a qualquer momento pelo botão Excluir. Também pode pedir a exclusão da sua conta e de todos os seus dados à administração do Aprovadex.</p>`
+};
 function render() {
   const id = location.hash.slice(1);
   const x = id && acha(id);
   const mat = id && MATS.find(m => m.id === id);
-  const ehCom = id === "comunidade";
-  if (x) topico(x.m, x.t);
+  const ehCom = id === "comunidade" || id in PAGINAS;
+  if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];
+  else if (x) topico(x.m, x.t);
   else if (mat) { location.replace("#" + mat.topicos[0].id); return; }
   else if (ehCom) comunidade();
   else { inicio(); desenhaPrev(); }
   document.body.classList.toggle("home", !x && !ehCom);
   const nc = $("#nav-com"); if (nc) nc.toggleAttribute("aria-current", ehCom);
+  if (id in PAGINAS) { const ni = $("#nav-inicio"), nm = $("#nav-mat"); ni?.removeAttribute("aria-current"); nm?.removeAttribute("aria-current"); menu(""); return; }
   const ni = $("#nav-inicio"), nm = $("#nav-mat");
   if (ni && nm) {
     ni.toggleAttribute("aria-current", !x && !ehCom); nm.toggleAttribute("aria-current", !!x);
@@ -307,14 +376,22 @@ $("#main").addEventListener("click", e => {
 $("#main").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target;
+  if (f.dataset.conta) { await conta(f.dataset.conta === "nome" ? "nome" : (e.submitter?.dataset.l || "entrar")); return; }
   if (!db || !meuId) return;
   if (f.id === "pf") {
     const t = $("#ptxt"), txt = t.value.trim(), er = $("#perro"); er.hidden = true;
-    if (!txt) { t.focus(); return; }
-    const b = $("#ppub"); b.disabled = true;
-    const ok = await grava(() => db.collection("posts").add({ autor: meuId, texto: txt, tipo: $("#ptipo").value, materia: $("#pmat").value, criado: Date.now() }), er);
-    b.disabled = false;
-    if (ok) { t.value = ""; }
+    const arqEl = $("#parq"), arq = arqEl?.files?.[0];
+    if (!txt && !arq) { t.focus(); return; }
+    if (arq && arq.size > 10485760) { er.hidden = false; er.textContent = "O arquivo passa de 10 MB. Compacte o PDF ou envie uma imagem menor."; return; }
+    if (arq && !/^(application\/pdf|image\/(jpeg|png|webp))$/.test(arq.type)) { er.hidden = false; er.textContent = "Tipo de arquivo não aceito. Envie PDF, JPG, PNG ou WEBP."; return; }
+    const b = $("#ppub"); b.disabled = true; b.textContent = arq ? "Enviando arquivo…" : "Publicando…";
+    let arquivo = null;
+    if (arq) { try { arquivo = await window.AUTH.enviarArquivo(arq); } catch (x) { er.hidden = false; er.textContent = x.message; b.disabled = false; b.textContent = "Publicar"; return; } }
+    const dados = { autor: meuId, texto: txt, tipo: $("#ptipo").value, materia: $("#pmat").value, criado: Date.now() };
+    if (arquivo) dados.arquivo = arquivo;
+    const ok = await grava(() => db.collection("posts").add(dados), er);
+    b.disabled = false; b.textContent = "Publicar";
+    if (ok) { t.value = ""; if (arqEl) { arqEl.value = ""; $("#parqn").textContent = "Anexar arquivo"; } }
   }
   if (f.dataset.rf) {
     const t = f.querySelector("textarea"), txt = t.value.trim();
@@ -323,9 +400,39 @@ $("#main").addEventListener("submit", async e => {
     if (ok) { t.value = ""; t.blur(); desenhaFeed(); }
   }
 });
-$("#main").addEventListener("change", e => { if (e.target.id === "cfil") desenhaFeed(); });
+$("#main").addEventListener("change", e => {
+  if (e.target.id === "cfil") desenhaFeed();
+  if (e.target.id === "parq") $("#parqn").textContent = e.target.files[0] ? "Arquivo: " + e.target.files[0].name : "Anexar arquivo";
+});
+async function conta(acao) {
+  const A = window.AUTH, er = $("#lerro"); if (!A) return;
+  const v = i => ($(i)?.value || "").trim();
+  er.hidden = true;
+  const erro = m => { er.hidden = false; er.textContent = m; };
+  try {
+    if (acao === "sair") { await A.sair(); location.reload(); return; }
+    if (acao === "nome") { const n = v("#lnome2"); if (n.length < 2) return erro("Digite seu nome."); await A.salvarNome(n); location.reload(); return; }
+    const email = v("#lemail"), senha = $("#lsenha")?.value || "";
+    if (!email || !senha) return erro("Preencha e-mail e senha.");
+    if (acao === "criar") { const n = v("#lnome"); if (n.length < 2) return erro("Para criar a conta, preencha também o seu nome."); await A.criar(n, email, senha); }
+    else await A.entrar(email, senha);
+    location.reload();
+  } catch (x) { erro(x.message || "Não foi possível concluir."); }
+}
 $("#main").addEventListener("focusout", () => { if (com.pend) setTimeout(() => { if (com.pend) desenhaFeed(); }, 0); });
 $("#main").addEventListener("click", async e => {
+  const ct = e.target.closest("button[data-conta]");
+  if (ct) { conta(ct.dataset.conta); return; }
+  const lb = e.target.closest("button[data-l=criar]");
+  if (lb) { conta("criar"); return; }
+  const dn = e.target.closest("[data-dn]");
+  if (dn && db && meuId) {
+    if (dn.dataset.ok !== "1") { dn.dataset.ok = "1"; dn.textContent = "Confirmar denúncia"; return; }
+    dn.disabled = true;
+    const ok = await grava(() => db.collection("denuncias").add({ post: dn.dataset.dn, autor: meuId, criado: Date.now() }));
+    dn.textContent = ok ? "Denúncia enviada" : "Não foi possível denunciar";
+    return;
+  }
   const rc = e.target.closest("[data-rc]"), ab = e.target.closest("[data-ab]"), dp = e.target.closest("[data-dp]"), dr = e.target.closest("[data-dr]");
   if (ab) { const id = ab.dataset.ab; com.abertos.has(id) ? com.abertos.delete(id) : com.abertos.add(id); com.pend = false; desenhaFeed(); const t = document.getElementById("r-" + id); if (t) t.focus(); return; }
   if (!db || !meuId) return;
@@ -339,8 +446,8 @@ $("#main").addEventListener("click", async e => {
     if (dp.dataset.ok !== "1") { dp.dataset.ok = "1"; dp.textContent = "Confirmar exclusão"; return; }
     const pid = dp.dataset.dp;
     await grava(async () => {
-      for (const r of com.resps.filter(r => r.post === pid)) await db.doc("respostas/" + r.id).delete();
-      for (const r of com.reacs.filter(r => r.post === pid)) await db.doc("reacoes/" + r.id).delete();
+      if (!window.AUTH) for (const r of com.resps.filter(r => r.post === pid)) await db.doc("respostas/" + r.id).delete();
+      if (!window.AUTH) for (const r of com.reacs.filter(r => r.post === pid)) await db.doc("reacoes/" + r.id).delete();
       await db.doc("posts/" + pid).delete();
     });
   }
