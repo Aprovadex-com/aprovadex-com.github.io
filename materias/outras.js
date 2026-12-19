@@ -1,0 +1,10 @@
+// Matérias aguardando material
+(function () {
+  const M = (window.MATERIAS = window.MATERIAS || []);
+  const p = (id, nome, tops) => M.push({ id, nome, topicos: tops.map((t, i) => ({ id: id + "-" + (i + 1), titulo: t, status: "pendente" })) });
+  p("portugues", "Língua Portuguesa", ["Interpretação de textos", "Ortografia e acentuação", "Classes de palavras", "Concordância verbal e nominal", "Regência e crase", "Pontuação", "Colocação pronominal"]);
+  p("constitucional", "Direito Constitucional", ["Direitos e garantias fundamentais", "Organização do Estado", "Organização dos Poderes", "Controle de constitucionalidade"]);
+  p("administrativo", "Direito Administrativo", ["Princípios", "Atos administrativos", "Licitações (Lei 14.133/2021)", "Contratos administrativos", "Improbidade administrativa", "Responsabilidade civil do Estado"]);
+  p("civil", "Direito Civil", ["LINDB", "Pessoas", "Negócio jurídico", "Prescrição e decadência", "Obrigações", "Contratos"]);
+  p("processo-civil", "Processo Civil", ["Normas fundamentais", "Competência", "Tutelas provisórias", "Procedimento comum", "Recursos"]);
+})();
