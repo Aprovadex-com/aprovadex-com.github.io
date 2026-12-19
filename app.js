@@ -17,7 +17,7 @@ function salvar() {
   if (!docRef || !carregadoDb) return;
   clearTimeout(timer);
   timer = setTimeout(() => {
-    docRef.set(JSON.parse(JSON.stringify(st))).catch(() => {
+    docRef.set(JSON.parse(JSON.stringify({...st,notas:undefined}))).catch(() => {
       carregadoDb = false; syncMsg = "Progresso salvo neste navegador (seu acesso não permite salvar na conta).";
     });
   }, 600);
@@ -41,7 +41,7 @@ let usr = null, meuId = null, souDono = false;
     const snap = await docRef.get();
     if (snap.exists) {
       const r = snap.data();
-      st = { estudado: Object.assign({}, st.estudado, r.estudado), resp: Object.assign({}, st.resp, r.resp), ultimo: r.ultimo || st.ultimo };
+      st = { ...st,...r,premios:{...st.premios,...r.premios}, estudado: Object.assign({}, st.estudado, r.estudado), resp: Object.assign({}, st.resp, r.resp), ultimo: r.ultimo || st.ultimo };
     }
     carregadoDb = true;
     syncMsg = "Progresso salvo na sua conta: aparece em qualquer aparelho.";
@@ -325,14 +325,15 @@ function bancoQuestoes() {
   const repetir=$("#repetir");
   if(repetir) repetir.onclick=()=>{delete respostas[i]; salvar(); bancoQuestoes();};
   document.querySelectorAll("#main .op").forEach(btn=>btn.onclick=()=>{
-    responder(t,btn);
+    responder(t,btn); $("#xp").textContent=estatisticas().xp+" XP";
     bancoQuestoes();
   });
 }
 function responder(t,op){
+  estatisticas();
   const i=Number(op.dataset.q), raw=op.dataset.v;
   (st.resp[t.id] ||= {})[i]=t.questoes[i].tipo==="ce"?raw==="true":Number(raw);
-  salvar();
+  creditar(t,i); salvar();
 }
 
 const PAGINAS = {
@@ -360,7 +361,7 @@ const PAGINAS = {
     <li><b>Cuidado com a informação.</b> Ao afirmar algo sobre lei ou jurisprudência, indique a fonte. Conteúdo da comunidade não substitui a leitura do texto oficial.</li>
   </ol>
   <p>Viu algo errado? Use o botão <b>Denunciar</b> na publicação. A administração pode remover publicações, arquivos e contas que descumpram estas regras.</p>`,
-  "privacidade": `<div class="crumb"><a href="#comunidade">Comunidade</a></div><h2>Política de privacidade</h2>
+  "privacidade": `<div class="crumb"><a href="#comunidade">Comunidade</a></div><h2>Política de privacidade</h2><p>O perfil de estudo, os pontos, as datas de prática, as curtidas, os itens salvos e as anotações ficam neste navegador. Outras pessoas com acesso ao mesmo navegador podem consultá-los. Limpar os dados do site apaga os registros locais.</p>
   <p class="base">Este texto explica, de forma simples, quais dados o Aprovadex guarda e para quê, em atenção à Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
   <h3 class="tit">Quais dados guardamos</h3>
   <p>Ao criar uma conta, guardamos seu nome de exibição, seu e-mail e uma senha protegida. Também ficam guardados o que você publica na comunidade (textos, respostas e arquivos) e, se você estiver conectado, seu progresso nos estudos, como tópicos estudados e questões respondidas. Quem não cria conta pode usar o conteúdo de estudo normalmente; nesse caso, o progresso fica salvo apenas no próprio navegador.</p>
@@ -375,6 +376,174 @@ const PAGINAS = {
   <h3 class="tit">Contato</h3>
   <p>Dúvidas, pedidos de exclusão de dados ou comunicações sobre direitos autorais: <a href="mailto:contato.aprovadex@gmail.com">contato.aprovadex@gmail.com</a>.</p>`
 };
+// Progresso pessoal. A pontuação fica separada das respostas para permitir novas tentativas.
+const diaLocal = (d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join("-");
+const chaveQ=(t,i)=>t.id+"."+i;
+const premiadas=()=>st.premios ||= {};
+function creditar(t,i){
+  const k=chaveQ(t,i);
+  if(!(st.dias ||= []).includes(diaLocal())) st.dias.push(diaLocal());
+  (st.atividade ||= {})[k]=diaLocal();
+  if(st.resp[t.id][i]===t.questoes[i].gabarito && !premiadas()[k]) st.premios[k]=diaLocal();
+}
+function estatisticas(){
+  const lista=todos().flatMap(({m,t})=>(t.questoes||[]).map((q,i)=>({m,t,q,i,k:chaveQ(t,i)})));
+  const feitas=lista.filter(({t,i})=>i in (st.resp[t.id]||{}));
+  const certas=feitas.filter(({t,i,q})=>st.resp[t.id][i]===q.gabarito);
+  certas.forEach(({k})=>premiadas()[k] ||= "anterior");
+  const xp=lista.filter(x=>premiadas()[x.k]).length*10;
+  const hoje=lista.filter(x=>st.atividade?.[x.k]===diaLocal()).length;
+  const dias=new Set(st.dias||[]);
+  const data=new Date();
+  if(!dias.has(diaLocal(data)))data.setDate(data.getDate()-1);
+  let sequencia=0;
+  while(dias.has(diaLocal(data))){sequencia++;data.setDate(data.getDate()-1);}
+  return {lista,feitas,certas,xp,hoje,sequencia};
+}
+const icones={
+ feed:"M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
+ livro:"M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
+ questao:"M9 4H4v17h16V4h-5M9 2h6v5H9zM8 14l3 3 5-6",
+ perfil:"M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0",
+ salvo:"M5 3h14v18l-7-5-7 5Z",
+ gostar:"M12 21 3 12C-2 5 7 0 12 7c5-7 14-2 9 5Z",
+ nota:"M3 4h18v13H9l-6 4Z M7 9h10M7 13h6",
+ enviar:"M3 10 21 3l-7 18-3-8Z M11 13 21 3",
+ trofeu:"M7 3h10v6a5 5 0 0 1-10 0ZM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 2v6m-5 1h10",
+ raio:"M14 2 4 14h7l-1 8 10-13h-7Z"
+};
+function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="${icones[id]}"/></svg>`;}
+const atalhos=[["","feed","Feed"],["materias","livro","Matérias"],["questoes","questao","Questões"],["ranking","trofeu","Ranking"],["perfil","perfil","Perfil"]];
+const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
+const editoriais={
+ "penal-dolo-culpa":["Dolo eventual ou culpa consciente?","Nos dois casos, a pessoa prevê o resultado. A diferença está na atitude diante do risco.","No dolo eventual, o agente assume o risco de produzir o resultado. Na culpa consciente, confia que conseguirá evitá-lo. A mera previsão, sozinha, não resolve a questão."],
+ "constitucional-fundamentos":["É preciso pedir licença para protestar?","Uma reunião pacífica em praça pública exige aviso prévio. Mas aviso e autorização são coisas diferentes."],
+ "consumidor-fundamentos":["Comprei online. Posso desistir?","O produto chegou em perfeito estado, mas você mudou de ideia. O que diz o CDC?"],
+ "pp-inquerito":["Quem pode arquivar o inquérito?","A autoridade policial pode conduzir a investigação, mas não pode mandar arquivar os autos. Essa distinção aparece no art. 17 do CPP."],
+ "penal-principios":["Sem lei anterior, existe crime?","O princípio da legalidade exige lei anterior que defina o crime e prévia cominação legal da pena."],
+ "penal-aplicacao":["A lei penal pode voltar no tempo?","A lei penal mais benéfica pode retroagir, inclusive após o trânsito em julgado da condenação."],
+ "penal-fato-tipico":["O que torna um fato típico?","Comece pela conduta e pela descrição legal. Nos crimes materiais, investigue também o resultado e o nexo causal."],
+ "penal-erro-tipo":["Quando o erro exclui o dolo?","O erro sobre elemento constitutivo do tipo legal exclui o dolo. Pode restar punição por crime culposo se houver previsão legal."]
+};
+const ordemEditorial=Object.keys(editoriais);
+const publicacoes=todos().filter(x=>x.t.questoes?.length);
+publicacoes.sort((a,b)=>ordemEditorial.concat(a.t.id).indexOf(a.t.id)-ordemEditorial.concat(b.t.id).indexOf(b.t.id));
+function arte(n){
+  return `<svg class="arte" viewBox="0 0 240 240" aria-hidden="true">
+    <circle cx="132" cy="120" r="97" fill="none" stroke="white" opacity=".24"/>
+    <circle cx="132" cy="120" r="83" fill="none" stroke="white" opacity=".18"/>
+    <circle cx="132" cy="120" r="68" fill="#ff7759"/>
+    <g fill="#ffefd4" stroke="#102551" stroke-width="3" stroke-linejoin="round">
+    ${n%2===0?`<path d="M119 83h8l5 108h-18Z"/><path d="m37 83 85-17 85 17-3 6-82-10-82 10Z"/>
+    <path d="m22 143 35-58 30 58m70 0 30-58 35 58" fill="none" stroke="#fff2da"/>
+    <path d="M15 141h79a41 37 0 0 1-79 0m135 0h79a41 37 0 0 1-79 0"/>
+    <circle cx="122" cy="70" r="10"/><path d="M87 204v-10l24-9h22l24 9v10Z"/>`:
+    `<path d="m23 96 99-55 99 55Zm10 0h178v12H33zM30 185h184v10H30zm-10 10h204v10H20z"/>
+    ${[46,90,134,178].map(x=>`<path d="M${x} 108h20v77h-20z" /><path d="M${x+9} 116v61"/>`).join("")}<circle cx="122" cy="75" r="10"/>`}
+    </g></svg>`;
+}
+let filtroSocial="", limiteFeed=5;
+function vistaPost({m,t},n){
+  const [titulo,chamada,extra]=editoriais[t.id]||[t.titulo,""];
+  const teoria=extra || (t.id.endsWith("-fundamentos")?t.mapa.c[0].c[0].t:"");
+  const salvo=st.salvos?.[t.id],curtida=st.curtidas?.[t.id];
+  const premio=premiadas()[chaveQ(t,0)];
+  return `<article class="publicacao" data-post="${t.id}">
+    <div class="autor"><span class="selo">A<span>x</span></span><div><b>Aprovadex</b><small>${esc(m.nome)}</small></div>
+    <button data-acao="salvos" aria-label="Salvar publicação" aria-pressed="${!!salvo}">${ico("salvo")}</button></div>
+    <div class="capa cor${n%4}"><div><small>${t.id.endsWith("fundamentos")?"LEI EM FOCO":"DIREITO NA PRÁTICA"}</small><h2>${esc(titulo)}</h2></div>${arte(n)}</div>
+    <div class="textoPost">${chamada?`<p>${esc(chamada)}</p>`:""}${teoria?`<p>${esc(teoria)}</p>`:""}
+    <a href="#${t.id}">Ver aula e referências →</a></div>
+    <div class="acoes"><button data-acao="curtidas" aria-pressed="${!!curtida}">${ico("gostar")}${curtida?"Curti":"Curtir"}</button>
+    <button data-acao="nota">${ico("nota")}${st.notas?.[t.id]?"Minha nota":"Anotar"}</button>
+    <button data-acao="enviar">${ico("enviar")}Compartilhar</button></div>
+    <form hidden class="anotar"><textarea maxlength="1200" aria-label="Anotação privada" placeholder="Sua anotação neste navegador">${esc(st.notas?.[t.id]||"")}</textarea><button class="btn">Salvar nota</button></form>
+    <details class="rapida"><summary>${ico("raio")}Teste seu conhecimento <b>${premio?"10 XP ganhos":"+10 XP"}</b></summary>
+    ${cartaoQuestao(t.questoes[0],0,st.resp[t.id]||{},1)}
+    ${0 in (st.resp[t.id]||{})?'<button data-acao="tentar">Tentar novamente</button>':""}</details></article>`;
+}
+function painelPessoal(e){
+  const nomePerfil=window.AUTH?.nome||st.apelido||"Estudante";
+  return `<section class="pessoal"><div class="autor"><span class="selo">${esc(nomePerfil.slice(0,1).toUpperCase())}</span><div><b>${esc(nomePerfil)}</b><small>Nível ${1+Math.floor(e.xp/100)} · ${e.xp} XP</small></div></div>
+    <progress max="100" value="${e.xp%100}"></progress><small>Faltam ${100-e.xp%100} XP para o próximo nível</small>
+    <div class="numeros"><div><b>${e.feitas.length}</b>Questões</div><div><b>${e.feitas.length?Math.round(100*e.certas.length/e.feitas.length)+"%":"—"}</b>Acertos</div></div></section>
+    <section class="meta"><b>${ico("raio")} Desafio diário</b><p>Responda 5 questões diferentes</p><progress max="5" value="${e.hoje}"></progress><small>${e.hoje>=5?"Meta concluída!":e.hoje+" de 5 hoje"}</small><small>${e.sequencia} dia${e.sequencia===1?"":"s"} de sequência</small><a href="#questoes">Praticar →</a></section>`;
+}
+function perfilSocial(e,ranking){
+  const linhas=MATS.map(m=>{
+    const feitas=e.feitas.filter(x=>x.m===m).length;
+    const certas=e.certas.filter(x=>x.m===m).length;
+    const xp=e.lista.filter(x=>x.m===m && premiadas()[x.k]).length*10;
+    return {m,feitas,certas,xp};
+  }).filter(x=>x.feitas||x.xp).sort((a,b)=>b.xp-a.xp||b.certas-a.certas);
+  return `<h1>${ranking?"Ranking por matéria":"Meu perfil"}</h1>
+    ${!ranking?`<section class="ficha"><form id="apelido"><label>Nome de estudo <input maxlength="32" required value="${esc(st.apelido||"Estudante")}"></label><button class="btn">Salvar</button></form><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
+    <section class="ficha"><a href="#comunidade">Comunidade</a> · <button id="modoPerfil">Alternar tema</button></section>
+    <section class="ficha"><h3>${ranking?"Seus pontos":"Desempenho por matéria"}</h3>
+    <p>O primeiro acerto em cada questão vale 10 XP. Refazer não acumula pontos. Dados neste navegador.</p>
+    ${linhas.map(({m,feitas,certas,xp},i)=>`<div class="linhaXP"><b>${i+1}. ${esc(m.nome)}</b><small>${certas}/${feitas} acertos</small><strong>${xp} XP</strong></div>`).join("")||'<a href="#questoes">Responder a primeira questão →</a>'}</section>
+    ${ranking?"":`<section class="ficha"><h3>Conquistas</h3>
+    ${[[e.xp>=10,"Primeiro acerto"],[e.xp>=100,"10 questões certas"],[e.sequencia>=7,"7 dias seguidos"]].map(([ok,titulo])=>`<p>${ok?"✓":"○"} ${titulo}</p>`).join("")}</section><section class="ficha"><h3>Histórico de questões</h3>${e.feitas.map(({t,i,q})=>`<details><summary>${st.resp[t.id][i]===q.gabarito?"✓":"✗"} ${esc(t.titulo)} · ${i+1}</summary><p>${esc(q.enunciado)}</p><p>${esc(q.comentario)}</p><a href="#${t.id}">Rever aula</a></details>`).join("")||"Você ainda não respondeu questões."}</section>`}
+  `;
+}
+function social(id){
+  const e=estatisticas();
+  const perfil=["perfil","ranking"].includes(id);
+  const unico=id.startsWith("post-");
+  const grupo=["salvos","curtidas"].includes(id)?id:"";
+  const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
+  $("#main").innerHTML=`<div class="rede">
+    <div class="lateral"><nav>${navegacao(id)}</nav>
+    <a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a>
+    <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
+    <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
+    <div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
+    ${unico?"":`<select id="assunto" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.filter(m=>publicacoes.some(x=>x.m===m)).map(m=>`<option value="${m.id}" ${m.id===filtroSocial?"selected":""}>${esc(m.nome)}</option>`).join("")}</select>`}</div>
+    ${lista.slice(0,limiteFeed).map(x=>vistaPost(x,publicacoes.indexOf(x))).join("")||'<p class="ficha">Nenhuma publicação aqui. <a href="#">Ver feed</a></p>'}
+    ${lista.length>limiteFeed?'<button class="btn" id="maisPosts">Mais publicações ↓</button>':""}`}</div>
+    <div class="direita">${painelPessoal(e)}</div></div>`;
+  if($("#assunto")) $("#assunto").onchange=ev=>{filtroSocial=ev.target.value;limiteFeed=5;social(id);};
+  if($("#maisPosts")) $("#maisPosts").onclick=()=>{limiteFeed+=5;social(id);};
+  if($("#apelido")) $("#apelido").onsubmit=ev=>{ev.preventDefault();st.apelido=ev.target.querySelector("input").value.trim();salvar();social(id);};
+  $("#tema").onclick=()=>{st.tema=document.documentElement.dataset.theme==="dark"?"light":"dark";salvar();render();};
+  if($("#modoPerfil")) $("#modoPerfil").onclick=$("#tema").onclick;
+  for(const post of document.querySelectorAll("[data-post]")){
+    const {t}=acha(post.dataset.post);
+    const form=post.querySelector("form");
+    form.onsubmit=ev=>{ev.preventDefault();(st.notas ||= {})[t.id]=form.querySelector("textarea").value.trim();salvar();form.hidden=true;post.querySelector('[data-acao="nota"]').innerHTML=ico("nota")+(st.notas[t.id]?"Minha nota":"Anotar");};
+    post.onclick=async ev=>{
+      const b=ev.target.closest("button");
+      if(!b)return;
+      const acao=b.dataset.acao;
+      if(acao==="nota"){form.hidden=!form.hidden;if(!form.hidden)form.querySelector("textarea").focus();return;}
+      if(acao==="enviar"){
+        const url=location.href.split("#")[0]+"#post-"+t.id;
+        try{if(navigator.share)await navigator.share({title:t.titulo,url});else{await navigator.clipboard.writeText(url);b.textContent="Link copiado";}}
+        catch(err){if(err.name!=="AbortError")prompt("Copie o link",url);}
+        return;
+      }
+      if(acao==="salvos"||acao==="curtidas"){
+        (st[acao] ||= {})[t.id]=!st[acao][t.id];salvar();
+        if(grupo===acao){social(id);return;}
+        b.setAttribute("aria-pressed",String(st[acao][t.id]));
+        if(acao==="curtidas")b.innerHTML=ico("gostar")+(st[acao][t.id]?"Curti":"Curtir");
+        return;
+      }
+      if(acao==="tentar"){delete st.resp[t.id][0];salvar();}
+      else if(b.classList.contains("op"))responder(t,b);
+      else return;
+      const novo=document.createElement("div");
+      novo.innerHTML=vistaPost(acha(t.id),publicacoes.findIndex(x=>x.t.id===t.id));
+      const bloco=novo.querySelector("details");
+      bloco.open=true;
+      post.querySelector("details").replaceWith(bloco);
+      const dados=estatisticas();
+      $(".direita").innerHTML=painelPessoal(dados);
+      $("#xp").textContent=dados.xp+" XP";
+    };
+  }
+}
+
 function render() {
   const id = location.hash.slice(1);
   const x = id && acha(id);
@@ -382,7 +551,14 @@ function render() {
   const ehCom = id === "comunidade" || id in PAGINAS;
   const banco = id === "questoes";
   $("#nav-questoes").toggleAttribute("aria-current", banco);
-  if (banco) bancoQuestoes();
+  const rede = !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-");
+  document.body.classList.toggle("social",rede);
+  document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
+  if(st.tema)document.documentElement.dataset.theme=st.tema;
+  $("#xp").textContent=estatisticas().xp+" XP";
+  $("#rodas").innerHTML=navegacao(x?"materias":id);
+  if (rede) social(id);
+  else if (banco) bancoQuestoes();
   else if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];
   else if (x) topico(x.m, x.t);
   else if (mat) { location.replace("#" + mat.topicos[0].id); return; }
@@ -394,8 +570,8 @@ function render() {
   const ni = $("#nav-inicio"), nm = $("#nav-mat");
   if (ni && nm) {
     ni.toggleAttribute("aria-current", !x && !ehCom && !banco); nm.toggleAttribute("aria-current", !!x);
-    const alvo = (st.ultimo && acha(st.ultimo)) || todos().find(y => y.t.status === "pronto");
-    if (alvo) nm.href = "#" + alvo.t.id;
+
+    nm.href="#materias";
   }
   menu(x ? x.t.id : "");
 }
@@ -500,7 +676,7 @@ $("#main").addEventListener("click", async e => {
   }
 });
 
-addEventListener("hashchange", () => { aba = "conteudo"; render(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { filtroSocial=""; limiteFeed=5; aba = "conteudo"; render(); scrollTo(0, 0); });
 if (matchMedia("(max-width:860px)").matches) $("#nav").open = false;
 render();
 }

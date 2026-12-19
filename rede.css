@@ -1,0 +1,89 @@
+.ico{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+.top #xp{color:#ffd382;text-decoration:none;font-weight:700;white-space:nowrap;font-size:14px}
+#rodas{display:none}
+body.social{background:light-dark(#f3f5fa,#080f20)}
+.social .top nav{display:none}
+.social .top #xp{margin-left:auto}
+.social .top{padding-inline:max(4vw,calc((100vw - 1180px)/2))}
+.rede{display:grid;grid-template-columns:200px minmax(0,640px) 268px;gap:30px;max-width:1180px;margin:auto;padding:28px 12px 70px;align-items:start}
+.rede a{text-decoration:none}
+.rede button:not(.op):not(.btn){background:none;border:none;padding:6px;font-size:14px;font-weight:600}
+.lateral,.direita{position:sticky;top:92px}
+.lateral a,.acoes button,.autor,.escolha,.meta>b,.rapida summary{display:flex;align-items:center;gap:10px}
+.lateral a{padding:13px 16px;color:var(--mute);font-weight:600;border-radius:13px;margin-bottom:4px;gap:16px}
+.lateral a[aria-current],.lateral a:hover{color:var(--h);background:light-dark(#e1e8fb,#192b50)}
+.lateral nav{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+#tema{color:var(--mute);margin:14px 10px}
+.escolha{margin:0 0 18px;gap:20px;font-weight:700;color:var(--mute);font-size:15px}
+.escolha a[aria-current]{color:var(--h);border-bottom:3px solid var(--acc);padding:6px 0}
+.escolha select,.ficha input{font:inherit;font-weight:500;font-size:14px;padding:9px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--bg);margin-left:auto;max-width:46%}
+.publicacao,.ficha,.pessoal,.meta{background:var(--bg);border-radius:20px;border:1px solid var(--line);overflow:hidden;margin-bottom:22px;box-shadow:0 4px 18px #11255405}
+.ficha,.pessoal,.meta{padding:21px}
+.autor{padding:17px 22px;line-height:1.4}
+.autor button{margin-left:auto;color:var(--mute)}
+.autor b{overflow-wrap:anywhere}
+.rede small{display:block;color:var(--mute);font-size:13px}
+.selo{display:grid;place-content:center;grid-auto-flow:column;flex:none;background:var(--navy);color:white;width:42px;height:42px;border-radius:50%;font:bold 19px Inter,sans-serif;letter-spacing:-1px}
+.selo span{color:var(--acc)}
+.capa{display:flex;align-items:center;position:relative;isolation:isolate;min-height:230px;padding:24px 5%;background:linear-gradient(115deg,#101e49,#21448c);color:white;overflow:hidden}
+.cor1{background:linear-gradient(110deg,#073c43,#127970)}
+.cor2{background:linear-gradient(115deg,#371957,#755297)}
+.cor3{background:linear-gradient(110deg,#552239,#97324b)}
+.capa div{width:61%}
+.capa h2{font:800 clamp(26px,2.7vw,40px)/1.09 "Plus Jakarta Sans",sans-serif;color:white;margin:12px 0;letter-spacing:-.04em;overflow-wrap:anywhere}
+.capa small{font-weight:700;color:#ffd6b9;letter-spacing:1.6px;font-size:11px}
+.arte{position:absolute;right:1%;width:40%;z-index:-1}
+.textoPost{padding:18px 22px 8px;line-height:1.55}
+.textoPost p{margin:0 0 10px}
+.textoPost a,.ficha a{font-weight:650;color:var(--h);font-size:14px}
+.acoes{display:flex;justify-content:space-between;margin:4px 16px 12px;color:var(--mute)}
+.rede button[aria-pressed=true]{color:var(--acc2)}
+.rede button[aria-pressed=true] svg{fill:currentColor}
+.rapida{margin:0 18px 18px;background:var(--soft);border-radius:13px;padding:13px}
+.rapida summary{cursor:pointer;color:var(--h);font-weight:700;font-size:14px;list-style:none}
+.rapida summary::-webkit-details-marker{display:none}
+.rapida summary b{margin-left:auto;color:light-dark(#865100,#ffd982);background:var(--gold);padding:3px 9px;border-radius:10px;white-space:nowrap;font-size:13px}
+.rapida svg,.meta svg{color:var(--acc);fill:var(--acc)}
+.rapida .q{margin-bottom:4px;background:var(--bg)}
+.anotar{padding:14px}
+.anotar textarea{width:100%;font:inherit}
+.pessoal .autor{padding:0 0 12px}
+.rede progress{width:100%;height:8px;display:block;margin:10px 0;accent-color:var(--acc)}
+.numeros{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding-top:12px;margin-top:15px;text-align:center;font-size:13px;color:var(--mute)}
+.numeros b{display:block;font-size:22px;color:var(--ink)}
+.meta{background:var(--navy);color:white}
+.meta p,.meta small{color:#cad7f4;font-size:14px}
+.meta a{display:block;margin-top:14px;font-weight:700;color:#ff987d}
+.centro h1{font-size:27px;margin:8px 0 20px}
+.ficha details,.linhaXP{padding:12px 0;border-bottom:1px solid var(--line)}
+.ficha summary{cursor:pointer}
+.linhaXP{display:grid;grid-template-columns:1fr auto}
+.linhaXP strong{grid-area:1/2/3/3;color:var(--acc2)}
+@media(max-width:1050px){
+.rede{grid-template-columns:minmax(0,640px) 246px;justify-content:center;gap:18px}
+.lateral,.top nav{display:none}
+.top{justify-content:space-between;flex-wrap:nowrap}
+body{padding-bottom:72px}
+#rodas{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:9;justify-content:space-around;padding:9px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+#rodas a{display:grid;justify-items:center;gap:3px;color:var(--mute);font-weight:600;font-size:11px;text-decoration:none}
+#rodas [aria-current]{color:var(--acc2)}
+}
+@media(max-width:790px){
+.rede{display:flex;flex-direction:column;max-width:640px;padding:12px 10px 40px;gap:0}
+.centro,.direita{width:100%}
+.direita{position:static}
+body.dados .direita{order:-1}
+body:not(.dados) .direita{display:none}
+.escolha{gap:12px;font-size:14px;margin-bottom:12px}
+.escolha select{max-width:43%;font-size:13px}
+.capa{min-height:172px}
+.capa h2{font-size:clamp(21px,5.9vw,30px)}
+.capa small{font-size:9px;letter-spacing:1px}
+.autor,.textoPost{padding:14px}
+.acoes{margin:0 6px 12px}
+.acoes button{gap:4px}
+.rede .acoes button:not(.op):not(.btn){font-size:12px;padding:4px}
+.rapida{margin:0 10px 12px;padding:10px}
+.rapida summary{gap:5px;font-size:13px}
+.rapida summary b{font-size:11px}
+}

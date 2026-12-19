@@ -245,12 +245,15 @@ main .tit{margin-top:30px}
 #proxima{background:var(--navy2);color:white}
 @media(max-width:600px){.top{flex-wrap:wrap;justify-content:center}.top nav{width:100%;margin:0;justify-content:center}.top nav a{padding:6px 8px}}
 </style>
+<link rel="stylesheet" href="rede.css?v=1">
 </head>
 <body>
 <header class="top">
  <a class="logo" href="#"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6 6 42l18-7z" fill="#ffffff"/><path d="M24 6l18 36-18-7z" fill="#ff6a4d"/><path d="M24 6v29" stroke="#0b1a3a" stroke-width="2"/><path d="M13 30.5 24 26l11 4.5" fill="none" stroke="#0b1a3a" stroke-width="2.4" stroke-linecap="round"/></svg><span class="marca"><span>Aprovade<b class="mx">x</b></span><small>Estuda junto, passa junto</small></span></a>
- <nav><a href="#" id="nav-inicio">Início</a><a href="#penal-aplicacao" id="nav-mat">Matérias</a><a href="#questoes" id="nav-questoes">Questões</a><a href="#comunidade" id="nav-com">Comunidade</a></nav>
+ <nav><a href="#" id="nav-inicio">Feed</a><a href="#penal-aplicacao" id="nav-mat">Matérias</a><a href="#questoes" id="nav-questoes">Questões</a><a href="#comunidade" id="nav-com">Comunidade</a></nav>
+ <a id="xp" href="#perfil">Perfil</a>
 </header>
+<nav id="rodas" aria-label="Navegação principal"></nav>
 <div class="wrap">
  <aside><details id="nav" open><summary>Matérias e tópicos</summary><div id="menu"></div></details></aside>
  <main id="main"><p>Carregando…</p></main>
@@ -267,6 +270,6 @@ main .tit{margin-top:30px}
 <script src="materias/fundamentos.js"></script>
 <script src="config.js"></script>
 <script src="supabase.js"></script>
-<script src="app.js?v=questoes1"></script>
+<script src="app.js?v=rede1"></script>
 </body>
 </html>
