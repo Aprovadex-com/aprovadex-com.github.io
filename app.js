@@ -252,7 +252,7 @@ function inicio() {
 function topico(m, t) {
   abertas.add(m.id);
   if (st.ultimo !== t.id) { st.ultimo = t.id; salvar(); }
-  const head = `<div class="links"><a href="#post-${t.id}">${t.questoes?.length?"Rever post":""}</a><a href="#erros">Caderno de erros</a></div><div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}`;
+  const head = `<div class="links"><a href="#post-${t.id}">${t.questoes?.length?"Rever post":""}</a>${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila (PDF)</a>`:""}<a href="#erros">Caderno de erros</a></div><div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}`;
   if (t.status !== "pronto") {
     $("#main").innerHTML = head + `<div class="vazio"><h3>Em preparação</h3><p>Este tópico ainda não tem conteúdo. Em breve ele terá resumo, mapa mental e questões.</p></div>`;
     return;
@@ -477,7 +477,7 @@ function vistaPost({m,t},n){
     <div class="capa cor${n%4}"><div><small>${t.id.endsWith("fundamentos")?"LEI EM FOCO":"DIREITO NA PRÁTICA"}</small><h2>${esc(titulo)}</h2></div>${arte(n)}</div>
     <div class="textoPost">${chamada?`<p>${esc(chamada)}</p>`:""}${teoria?`<p>${esc(teoria)}</p>`:""}
     ${t.id.endsWith("-fundamentos")?`<p><b>Exemplo</b> · ${esc(t.mapa.c[1].c[0].t)}</p>`:""}
-    <small>${esc(t.base||"")}</small><a href="#${t.id}">Ver aula e referências →</a></div>
+    <small>${esc(t.base||"")}</small><a href="#apostila-${t.id}">Ler a apostila completa →</a></div>
     <div class="acoes"><button data-acao="curtidas" aria-pressed="${!!curtida}">${ico("gostar")}${curtida?"Curti":"Curtir"}</button>
     <button data-acao="nota">${ico("nota")}${st.notas?.[t.id]?"Minha nota":"Anotar"}</button>
     <button data-acao="enviar">${ico("enviar")}Compartilhar</button></div>
@@ -737,10 +737,10 @@ function social(id){
   const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
     <div class="lateral"><nav>${navegacao(id)}</nav>
-    <a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a>
+    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
-    ${!grupo&&!unico?vitrine():""}<div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
+    ${!grupo&&!unico?vitrine():""}<div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
     ${unico?"":`<select id="assunto" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.filter(m=>publicacoes.some(x=>x.m===m)).map(m=>`<option value="${m.id}" ${m.id===filtroSocial?"selected":""}>${esc(m.nome)}</option>`).join("")}</select>`}</div>
     ${lista.slice(0,limiteFeed).map(x=>vistaPost(x,publicacoes.indexOf(x))).join("")||'<p class="ficha">Nenhuma publicação aqui. <a href="#">Ver feed</a></p>'}
     ${lista.length>limiteFeed?'<button class="btn" id="maisPosts">Mais publicações ↓</button>':""}`}</div>
@@ -782,6 +782,63 @@ function social(id){
   }
 }
 
+// Apostilas: cada tópico pronto vira um material de leitura no formato de documento.
+let filtroApostila="";
+const semAcento=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function esquema(n,d){
+  const f=n.c||[];
+  return d===0?`<ul class="esq">${f.map(x=>esquema(x,1)).join("")}</ul>`:`<li>${esc(n.t)}${f.length?`<ul>${f.map(x=>esquema(x,d+1)).join("")}</ul>`:""}</li>`;
+}
+function apostilas(id){
+  const e=estatisticas();
+  const doc=id.startsWith("apostila-")&&acha(id.slice(9));
+  let centro;
+  if(doc&&doc.t.status==="pronto"){
+    const {m,t}=doc;
+    const prontos=m.topicos.filter(x=>x.status==="pronto");
+    const k=prontos.indexOf(t),ant=prontos[k-1],prox=prontos[k+1];
+    const leis=t.leis||m.leis||[];
+    centro=`<div class="escolha noprint"><a href="#apostilas">← Todas as apostilas</a><button class="btn" id="imprimir">Salvar em PDF</button></div>
+    <article class="folha">
+      <header class="capaFolha"><small>APOSTILA · ${esc(m.nome.toUpperCase())}</small><h1>${esc(t.titulo)}</h1>
+      ${t.base?`<p><b>Base legal:</b> ${esc(t.base)}</p>`:""}
+      ${t.doutrina?`<p><b>Referência bibliográfica:</b> ${esc(t.doutrina)}</p>`:""}
+      ${leis.length?`<p><b>Legislação:</b> ${leis.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>`:""}
+      ${t.atualizacao?`<p class="atual">${esc(t.atualizacao)}</p>`:""}</header>
+      <section class="txt">${t.resumo}</section>
+      ${t.mapa?`<section class="txt"><h3>Esquema para revisão</h3>${esquema(t.mapa,0)}</section>`:""}
+      <footer class="pefolha">Aprovadex · Estuda junto, passa junto · Material de estudo. Confira os textos legais na fonte oficial.</footer>
+    </article>
+    <div class="praticar noprint">${t.questoes?.length?`<a class="ir" href="#praticar-${t.id}">Resolver ${t.questoes.length} questões →</a>`:""}<a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a><a href="#${t.id}">Mapa mental interativo</a></div>
+    <div class="vizinhos noprint">${ant?`<a href="#apostila-${ant.id}">← ${esc(ant.titulo)}</a>`:"<span></span>"}${prox?`<a href="#apostila-${prox.id}">${esc(prox.titulo)} →</a>`:""}</div>`;
+  } else {
+    const prontas=m=>m.topicos.filter(t=>t.status==="pronto").length;
+    const mats=MATS.filter(m=>!filtroApostila||m.id===filtroApostila).sort((a,b)=>(prontas(b)>0)-(prontas(a)>0));
+    const total=todos().filter(x=>x.t.status==="pronto").length;
+    centro=`<h1>Apostilas</h1>
+    <div class="escolha"><a href="#">Feed jurídico</a><a href="#apostilas" aria-current="page">Apostilas</a>
+    <select id="matApostila" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.map(m=>`<option value="${m.id}" ${m.id===filtroApostila?"selected":""}>${esc(m.nome)}</option>`).join("")}</select></div>
+    <p class="ficha">${total} apostilas prontas, organizadas por matéria e na ordem do edital. Cada uma reúne o resumo, a base legal, a referência bibliográfica e um esquema para revisão, e pode ser salva em PDF.</p>
+    <input id="buscaApostila" class="busca" type="search" placeholder="Buscar tópico" aria-label="Buscar tópico">
+    ${mats.map(m=>{
+      const pr=m.topicos.filter(t=>t.status==="pronto").length;
+      if(!pr&&!filtroApostila)return `<section class="ficha estante breveMat"><h3>${esc(m.nome)} <small>Em preparação</small></h3><p>${m.topicos.length} tópicos previstos: ${esc(m.topicos.map(t=>t.titulo).join(", "))}.</p></section>`;
+      return `<section class="ficha estante" data-mat="${m.id}"><h3>${esc(m.nome)} <small>${pr} de ${m.topicos.length} prontas</small></h3><ol>${m.topicos.map(t=>t.status==="pronto"
+        ?`<li data-busca="${esc(semAcento(t.titulo))}"><a href="#apostila-${t.id}">${esc(t.titulo)}</a><small>${t.questoes?.length||0} questões${st.estudado[t.id]?" · estudado ✓":""}</small></li>`
+        :`<li class="breve" data-busca="${esc(semAcento(t.titulo))}"><span>${esc(t.titulo)}</span><small>Em preparação</small></li>`).join("")}</ol></section>`;
+    }).join("")}`;
+  }
+  $("#main").innerHTML=`<div class="rede"><div class="lateral"><nav>${navegacao("")}</nav>
+    <a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
+    <div class="centro">${centro}</div><div class="direita">${painelPessoal(e)}</div></div>`;
+  if($("#imprimir"))$("#imprimir").onclick=()=>window.print();
+  if($("#matApostila"))$("#matApostila").onchange=ev=>{filtroApostila=ev.target.value;apostilas(id);};
+  if($("#buscaApostila"))$("#buscaApostila").oninput=ev=>{
+    const q=semAcento(ev.target.value.trim()).replace(/(ao|oes|aes)$/,"");
+    document.querySelectorAll(".breveMat").forEach(sec=>sec.hidden=!!q);document.querySelectorAll(".estante:not(.breveMat)").forEach(sec=>{let n=0;sec.querySelectorAll("li").forEach(li=>{const ok=!q||li.dataset.busca.includes(q);li.hidden=!ok;n+=ok;});sec.hidden=!n;});
+  };
+}
+
 function telaAcesso(criar){
   $("#main").innerHTML=`<section class="entrada">
     <div class="convite">
@@ -821,7 +878,8 @@ function render() {
   const estudo=treino||id==="erros";
   const rota=id.startsWith("flashcards")?"flashcards":id.startsWith("praticar-")?"questoes":estudo?"erros":id;
   const desafio=id==="desafio"||id.startsWith("desafio-");
-  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-");
+  const apost=id==="apostilas"||id.startsWith("apostila-");
+  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-") || apost;
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
@@ -831,6 +889,7 @@ function render() {
   else if(id==="erros")errosPagina();
   else if(treino)treinoPagina(id);
   else if(desafio)desafioAmigos(id);
+  else if(apost)apostilas(id);
   else if (rede) social(id);
   else if (banco) bancoQuestoes();
   else if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];

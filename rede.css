@@ -188,3 +188,39 @@ body:not(.dados) .direita{display:none}
 .assuntoDia .linhaDia{margin-bottom:0}
 .assuntoDia .ir{padding:9px 11px}
 .avisoErro{color:var(--h);font-weight:600}
+
+/* Apostilas */
+.busca{width:100%;font:inherit;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:0 0 14px}
+.estante h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px}
+.estante h3 small{font-weight:600}
+.estante ol{margin:0;padding-left:22px}
+.estante li{padding:8px 0;border-bottom:1px solid var(--line)}
+.estante li:last-child{border-bottom:0}
+.estante li a{font-weight:700;color:var(--h)}
+.estante li.breve span{color:var(--mute)}
+.escolha .btn{margin-left:auto}
+.folha{background:light-dark(#fff,#0f1d3a);border:1px solid var(--line);border-radius:16px;padding:34px 30px;margin-bottom:18px;box-shadow:0 6px 24px #0b1a3a14}
+.capaFolha{border-bottom:3px solid var(--acc);padding-bottom:16px;margin-bottom:24px}
+.capaFolha small{letter-spacing:.08em;font-weight:800;color:var(--acc2)}
+.capaFolha h1{margin:6px 0 12px;font-size:30px;line-height:1.15;color:var(--h)}
+.capaFolha p{margin:4px 0;font-size:14px}
+.folha .txt{max-width:none}
+.folha .tabela{overflow-x:auto}
+.esq,.esq ul{padding-left:20px}
+.esq>li{font-weight:700;margin-top:8px}
+.esq ul li{font-weight:400}
+.pefolha{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.vizinhos{display:flex;justify-content:space-between;gap:12px;margin:14px 0 30px;font-weight:700;font-size:14px}
+@media(max-width:600px){.folha{padding:22px 16px}.capaFolha h1{font-size:24px}}
+@media print{
+ body{background:#fff!important;color:#000}
+ .top,#rodas,.rodape,.lateral,.direita,.noprint{display:none!important}
+ .rede{display:block;padding:0;max-width:none}
+ .folha{border:0;box-shadow:none;padding:0;background:#fff;color:#000}
+ .folha a{color:#000}
+ .folha h3{break-after:avoid}
+ .folha table,.folha li{break-inside:avoid}
+}
+.estante li small{margin-top:2px}
+.breveMat p{margin:0;font-size:14px;color:var(--mute)}
+.estante li.breve{padding:5px 0}.estante li.breve small{display:inline;margin-left:8px}
