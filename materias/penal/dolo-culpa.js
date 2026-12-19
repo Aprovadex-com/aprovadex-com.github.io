@@ -2,7 +2,7 @@
 TOPICO("penal-dolo-culpa", {
   status: "pronto",
   base: "Código Penal, arts. 18 e 19",
-  doutrina: "Cleber Masson, Direito Penal: Parte Geral, vol. 1, 20ª ed., 2026, cap. 12 a 14 (resumo com palavras próprias)",
+  doutrina: "MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. 2026.",
   resumo: `
 <blockquote><b>CP, art. 18.</b> Diz-se o crime: I - doloso, quando o agente quis o resultado ou assumiu o risco de produzi-lo; II - culposo, quando o agente deu causa ao resultado por imprudência, negligência ou imperícia.<br><b>Parágrafo único.</b> Salvo os casos expressos em lei, ninguém pode ser punido por fato previsto como crime, senão quando o pratica dolosamente.</blockquote>
 

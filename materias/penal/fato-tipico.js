@@ -2,7 +2,7 @@
 TOPICO("penal-fato-tipico", {
   status: "pronto",
   base: "Código Penal, arts. 13 e 14; Lei de Introdução ao Código Penal, art. 1º",
-  doutrina: "Cleber Masson, Direito Penal: Parte Geral, vol. 1, 20ª ed., 2026, cap. 8 a 11 (resumo com palavras próprias)",
+  doutrina: "MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. 2026.",
   atualizacao: "Inclui a tese do STF no Tema 506 da Repercussão Geral (posse de maconha para consumo pessoal).",
   resumo: `
 <h3>Conceito de crime</h3>

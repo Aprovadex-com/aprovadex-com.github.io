@@ -2,7 +2,7 @@
 TOPICO("penal-principios", {
   status: "pronto",
   base: "CF, art. 5º, XXXIX a XLVII; Código Penal, arts. 1º, 13, 18, 19 e 59",
-  doutrina: "Cleber Masson, Direito Penal: Parte Geral, vol. 1, 20ª ed., 2026, cap. 2 (resumo com palavras próprias)",
+  doutrina: "MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. 2026.",
   atualizacao: "Atualizado com as teses do STJ nos Temas 1.143, 1.205 e 1.218 dos recursos repetitivos sobre insignificância.",
   resumo: `
 <p>Os princípios funcionam como limites ao poder de punir do Estado. Alguns estão expressos na Constituição; outros decorrem do sistema. Nas provas, o que mais se cobra é o conteúdo de cada um e as consequências práticas, sobretudo no caso da insignificância.</p>

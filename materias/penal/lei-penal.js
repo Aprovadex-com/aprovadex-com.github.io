@@ -2,7 +2,7 @@
 TOPICO("penal-aplicacao", {
   status: "pronto",
   base: "Código Penal, arts. 1º a 12; CF, arts. 5º, XXXIX e XL, 22, I, 27, § 1º, 29, VIII, e 53",
-  doutrina: "Cleber Masson, Direito Penal: Parte Geral, vol. 1, 20ª ed., 2026, cap. 1 e 7 (resumo com palavras próprias)",
+  doutrina: "MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. 2026.",
   resumo: `
 <h3>Fontes do direito penal</h3>
 <p><b>Fonte material</b> (de produção): a União, que tem competência privativa para legislar sobre direito penal (CF, art. 22, I). Lei complementar pode autorizar os Estados a legislar sobre questões específicas (art. 22, parágrafo único).</p>

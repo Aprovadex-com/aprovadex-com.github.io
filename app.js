@@ -240,7 +240,7 @@ function inicio() {
 function topico(m, t) {
   abertas.add(m.id);
   if (st.ultimo !== t.id) { st.ultimo = t.id; salvar(); }
-  const head = `<div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Doutrina de referência: ${esc(t.doutrina)}</p>` : ""}`;
+  const head = `<div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}`;
   if (t.status !== "pronto") {
     $("#main").innerHTML = head + `<div class="vazio"><h3>Aguardando seu material</h3><p>Este tópico ainda não tem conteúdo. Envie o material na conversa com o Claude para que ele seja revisado, atualizado e publicado aqui com resumo, mapa mental e questões.</p></div>`;
     return;
@@ -330,7 +330,9 @@ const PAGINAS = {
   <h3 class="tit">Onde ficam os dados</h3>
   <p>Os dados são armazenados no serviço Supabase, contratado para hospedar o banco de dados e os arquivos do site.</p>
   <h3 class="tit">Seus direitos</h3>
-  <p>Você pode apagar suas publicações e respostas a qualquer momento pelo botão Excluir. Também pode pedir a exclusão da sua conta e de todos os seus dados à administração do Aprovadex.</p>`
+  <p>Você pode apagar suas publicações e respostas a qualquer momento pelo botão Excluir. Também pode pedir a exclusão da sua conta e de todos os seus dados à administração do Aprovadex.</p>
+  <h3 class="tit">Contato</h3>
+  <p>Dúvidas, pedidos de exclusão de dados ou comunicações sobre direitos autorais: <a href="mailto:contato.aprovadex@gmail.com">contato.aprovadex@gmail.com</a>.</p>`
 };
 function render() {
   const id = location.hash.slice(1);

@@ -2,7 +2,7 @@
 TOPICO("penal-erro-tipo", {
   status: "pronto",
   base: "Código Penal, arts. 20, 21, 73 e 74",
-  doutrina: "Cleber Masson, Direito Penal: Parte Geral, vol. 1, 20ª ed., 2026, cap. 15 (resumo com palavras próprias)",
+  doutrina: "MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. 2026.",
   resumo: `
 <h3>Conceito</h3>
 <p>Erro de tipo é a falsa percepção da realidade sobre um elemento do tipo penal. O agente não sabe que está praticando o fato descrito na lei. Exemplo: leva para casa a mala de outra pessoa achando que é a sua. Ele não sabe que a coisa é "alheia", elemento do furto.</p>

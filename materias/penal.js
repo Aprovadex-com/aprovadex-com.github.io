@@ -9,6 +9,10 @@ window.TOPICO = window.TOPICO || function (id, dados) {
 (window.MATERIAS = window.MATERIAS || []).push({
   id: "penal",
   nome: "Direito Penal",
+  leis: [
+    { nome: "Código Penal (Planalto)", url: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" },
+    { nome: "Constituição Federal (Planalto)", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
+  ],
   topicos: [
     { id: "penal-principios", titulo: "Princípios do Direito Penal", status: "pendente" },
     { id: "penal-aplicacao", titulo: "Lei penal: fontes, interpretação, tempo, espaço e pessoas", status: "pendente" },
