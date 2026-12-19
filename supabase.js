@@ -5,6 +5,10 @@
   const C = window.APROVADEX_SUPABASE || {};
   if (!C.url || !C.chave) { window.COMUNIDADE_EM_PREPARO = true; return; }
 
+  const retorno = location.origin + location.pathname;
+  const params = new URLSearchParams(location.search);
+  const volta = params.has("code");
+  const recuperar = params.has("recuperar");
   const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
   let sb = null, sessao = null, admin = false, meuNome = "";
   const ouvintes = new Set();
@@ -18,7 +22,13 @@
       s.src = LIB; s.onload = () => ok(); s.onerror = () => falha(new Error("lib"));
       document.head.appendChild(s);
     }).then(async () => {
-      sb = window.supabase.createClient(C.url, C.chave, { auth: { persistSession: true } });
+      sb = window.supabase.createClient(C.url, C.chave, { auth: { persistSession: true, flowType: "pkce", detectSessionInUrl: false } });
+      if (volta || params.has("error")) {
+        history.replaceState(null, "", retorno + "#perfil");
+        const { error } = volta ? await sb.auth.exchangeCodeForSession(params.get("code")) : {error:true};
+        if (error) window.AUTH.aviso = "Não foi possível confirmar o acesso. Tente novamente no navegador onde iniciou o pedido.";
+        else window.AUTH.redefinir = recuperar;
+      }
       const { data } = await sb.auth.getSession();
       sessao = data.session;
       if (sessao) {
@@ -74,7 +84,8 @@
     if (caminho.startsWith("data/users/")) {
       return {
         async get() {
-          const { data } = await sb.from("progresso").select("dados").eq("user_id", sessao.user.id).maybeSingle();
+          const { data, error } = await sb.from("progresso").select("dados").eq("user_id", sessao.user.id).maybeSingle();
+          if (error) throw erro(error);
           return { exists: !!data, data: () => data?.dados };
         },
         async set(d) {
@@ -123,6 +134,21 @@
     get logado() { return !!sessao; },
     get nome() { return meuNome; },
     get email() { return sessao?.user.email || ""; },
+    get sugestao() { return sessao?.user.user_metadata?.full_name || ""; },
+    async google() {
+      await iniciar();
+      const {error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:retorno}});
+      if(error) throw new Error("Não foi possível iniciar o acesso pelo Google.");
+    },
+    async recuperar(email) {
+      await iniciar();
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:retorno+"?recuperar=1"});
+      if(error) throw new Error(traduz(error.message));
+    },
+    async trocar(password) {
+      const {error}=await sb.auth.updateUser({password});
+      if(error) throw new Error(traduz(error.message));
+    },
     async entrar(email, senha) {
       await iniciar();
       const { error } = await sb.auth.signInWithPassword({ email, password: senha });
@@ -130,7 +156,7 @@
     },
     async criar(nome, email, senha) {
       await iniciar();
-      const { data, error } = await sb.auth.signUp({ email, password: senha });
+      const { data, error } = await sb.auth.signUp({ email, password: senha, options:{emailRedirectTo:retorno,data:{full_name:nome}} });
       if (error) throw new Error(traduz(error.message));
       if (!data.session) throw new Error("Conta criada. Confirme pelo link enviado ao seu e-mail e depois use Entrar.");
       const r = await sb.from("perfis").insert({ id: data.user.id, nome });
@@ -142,7 +168,7 @@
       if (error) throw new Error("Não foi possível salvar o nome.");
       meuNome = nome;
     },
-    async sair() { await iniciar(); await sb.auth.signOut(); },
+    async sair() { await iniciar(); const {error}=await sb.auth.signOut({scope:"local"}); if(error) throw new Error("Não foi possível sair."); },
     async enviarArquivo(arq) {
       await iniciar();
       const caminho = sessao.user.id + "/" + Date.now() + "-" + limpa(arq.name);

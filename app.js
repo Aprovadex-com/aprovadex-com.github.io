@@ -7,7 +7,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // ---------- progresso ----------
-const LS = "estudos-progresso-v1";
+let LS = "estudos-progresso-v1";
 let st = { estudado: {}, resp: {} };
 try { const s = JSON.parse(localStorage.getItem(LS)); if (s) st = Object.assign(st, s); } catch (e) {}
 let db = null, docRef = null, carregadoDb = false, syncMsg = "Progresso salvo neste navegador.";
@@ -32,6 +32,12 @@ let usr = null, meuId = null, souDono = false;
     if (!d) { com.status = "indisponivel"; atualizaCom(); return; }
     db = d; usr = u;
     meuId = u ? await u.id() : null;
+    if(meuId){
+      LS += ":" + meuId;
+      st = {estudado:{},resp:{}};
+      try { Object.assign(st,JSON.parse(localStorage.getItem(LS))); } catch {}
+    }
+    if(window.AUTH && location.hash==="#perfil")render();
     souDono = u ? ((await u.isOwner()) ?? false) : false;
     com.pode = u ? await u.can("data.write") : null;
     iniciaComunidade();
@@ -152,13 +158,16 @@ function desenhaConta() {
   const c = $("#conta"); if (!c || !window.AUTH) return;
   if (c.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return;
   const A = window.AUTH;
-  if (A.logado && A.nome) c.innerHTML = `<p class="conta">Você entrou como <b>${esc(A.nome)}</b>. <button class="pb" data-conta="sair">Sair</button></p>`;
-  else if (A.logado) c.innerHTML = `<form class="login" data-conta="nome"><h3>Como você quer aparecer na comunidade?</h3><input id="lnome2" maxlength="60" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name"><button class="btn pri">Salvar nome</button><p class="erro" id="lerro" hidden></p></form>`;
-  else c.innerHTML = `<form class="login" data-conta="entrar"><h3>Entre para publicar</h3><p class="base">Qualquer pessoa lê. Para publicar, responder ou enviar arquivos, crie uma conta gratuita.</p>
+  if(A.redefinir) c.innerHTML=`<form class="login" data-conta="trocar"><h3>Nova senha</h3><input id="lsenha" type="password" autocomplete="new-password" required minlength="6" aria-label="Nova senha"><button class="btn">Salvar senha</button><p id="lerro" hidden></p></form>`;
+  else if (A.logado && A.nome) c.innerHTML = `<p class="conta">Você entrou como <b>${esc(A.nome)}</b>. <button class="pb" data-conta="sair">Sair</button><span id="lerro" hidden></span></p>`;
+  else if (A.logado) c.innerHTML = `<form class="login" data-conta="nome"><h3>Como você quer aparecer na comunidade?</h3><input id="lnome2" value="${esc(String(A.sugestao||"").slice(0,60))}" maxlength="60" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name"><button class="btn pri">Salvar nome</button><p class="erro" id="lerro" hidden></p></form>`;
+  else c.innerHTML = `<form class="login" data-conta="entrar"><h3>Entrar ou criar conta</h3>
+    <button class="btn google" type="button" data-conta="google">Continuar com Google</button>
+    <p>Ou use seu e-mail</p><p class="base">Qualquer pessoa lê. Para publicar, responder ou enviar arquivos, crie uma conta gratuita.</p>
     <div class="lgrid"><input id="lnome" maxlength="60" placeholder="Seu nome (só para criar conta)" aria-label="Seu nome" autocomplete="name">
     <input id="lemail" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email">
     <input id="lsenha" type="password" placeholder="Senha (mínimo 6 caracteres)" aria-label="Senha" autocomplete="current-password"></div>
-    <div class="crow"><button class="btn pri" data-l="entrar">Entrar</button><button class="btn" data-l="criar" type="button">Criar conta</button></div>
+    <div class="crow"><button class="btn pri" data-l="entrar">Entrar</button><button class="btn" data-l="criar" type="button">Criar conta</button><button type="button" class="pb" data-conta="recuperar">Esqueci minha senha</button></div>
     <p class="erro" id="lerro" hidden></p><p class="base small">Ao criar a conta você concorda com as <a href="#regras">regras</a> e a <a href="#privacidade">política de privacidade</a>.</p></form>`;
 }
 async function grava(fn, errEl) {
@@ -361,7 +370,7 @@ const PAGINAS = {
     <li><b>Cuidado com a informação.</b> Ao afirmar algo sobre lei ou jurisprudência, indique a fonte. Conteúdo da comunidade não substitui a leitura do texto oficial.</li>
   </ol>
   <p>Viu algo errado? Use o botão <b>Denunciar</b> na publicação. A administração pode remover publicações, arquivos e contas que descumpram estas regras.</p>`,
-  "privacidade": `<div class="crumb"><a href="#comunidade">Comunidade</a></div><h2>Política de privacidade</h2><p>O perfil de estudo, os pontos, as datas de prática, as curtidas, os itens salvos e as anotações ficam neste navegador. Outras pessoas com acesso ao mesmo navegador podem consultá-los. Limpar os dados do site apaga os registros locais.</p>
+  "privacidade": `<div class="crumb"><a href="#comunidade">Comunidade</a></div><h2>Política de privacidade</h2><p>Como visitante, seus dados ficam neste navegador. Com a conta conectada, o Supabase também recebe o progresso, os pontos, as datas de prática, as curtidas e os itens salvos. As anotações permanecem locais. No login Google, o serviço de autenticação recebe os dados básicos do perfil e o e-mail. Confira o nome antes de torná-lo público. Outras pessoas com acesso ao mesmo navegador podem consultá-los. Limpar os dados do site apaga os registros locais.</p>
   <p class="base">Este texto explica, de forma simples, quais dados o Aprovadex guarda e para quê, em atenção à Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
   <h3 class="tit">Quais dados guardamos</h3>
   <p>Ao criar uma conta, guardamos seu nome de exibição, seu e-mail e uma senha protegida. Também ficam guardados o que você publica na comunidade (textos, respostas e arquivos) e, se você estiver conectado, seu progresso nos estudos, como tópicos estudados e questões respondidas. Quem não cria conta pode usar o conteúdo de estudo normalmente; nesse caso, o progresso fica salvo apenas no próprio navegador.</p>
@@ -478,7 +487,7 @@ function perfilSocial(e,ranking){
     return {m,feitas,certas,xp};
   }).filter(x=>x.feitas||x.xp).sort((a,b)=>b.xp-a.xp||b.certas-a.certas);
   return `<h1>${ranking?"Ranking por matéria":"Meu perfil"}</h1>
-    ${!ranking?`<section class="ficha"><form id="apelido"><label>Nome de estudo <input maxlength="32" required value="${esc(st.apelido||"Estudante")}"></label><button class="btn">Salvar</button></form><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
+    ${!ranking?`<div id="conta">${window.AUTH?"":'<section class="ficha"><b>Perfil de visitante</b><p>O cadastro ainda não está disponível. Seu progresso fica neste navegador.</p></section>'}</div><section class="ficha"><form id="apelido"><label>Nome de estudo <input maxlength="32" required value="${esc(st.apelido||"Estudante")}"></label><button class="btn">Salvar</button></form><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
     <section class="ficha"><a href="#comunidade">Comunidade</a> · <button id="modoPerfil">Alternar tema</button></section>
     <section class="ficha"><h3>${ranking?"Seus pontos":"Desempenho por matéria"}</h3>
     <p>O primeiro acerto em cada questão vale 10 XP. Refazer não acumula pontos. Dados neste navegador.</p>
@@ -494,7 +503,7 @@ const curtas=[
 ];
 const caminhoClip=s=>"clips/"+s;
 function vitrine(){
-  return `<section class="vitrine"><div class="boas"><h1>Rede social de estudos jurídicos</h1><a href="#desafio">Desafiar amigos</a></div>
+  return `<section class="vitrine"><div class="boas"><h1>Estuda junto, passa junto</h1><a href="#desafio">Desafiar amigos</a></div>
     <div class="miniaturas">${curtas.map(([s,tema,titulo])=>`<a href="#clip-${s}" class="mini ${s}"><span>Clips · 0:24</span><img src="${caminhoClip(s)}.jpg" alt=""><strong>${titulo}</strong><small>${tema}</small></a>`).join("")}</div></section>`;
 }
 async function enviarEstudo(text,url){
@@ -607,6 +616,11 @@ function social(id){
     <div class="direita">${painelPessoal(e)}</div></div>`;
   if($("#assunto")) $("#assunto").onchange=ev=>{filtroSocial=ev.target.value;limiteFeed=5;social(id);};
   if($("#maisPosts")) $("#maisPosts").onclick=()=>{limiteFeed+=5;social(id);};
+  if($("#conta") && window.AUTH){
+    desenhaConta();
+    if(window.AUTH.aviso)$("#conta").prepend(window.AUTH.aviso);
+    if(window.AUTH.logado) $("#apelido").hidden=true;
+  }
   if($("#apelido")) $("#apelido").onsubmit=ev=>{ev.preventDefault();st.apelido=ev.target.querySelector("input").value.trim();salvar();social(id);};
   $("#tema").onclick=()=>{st.tema=document.documentElement.dataset.theme==="dark"?"light":"dark";salvar();render();};
   if($("#modoPerfil")) $("#modoPerfil").onclick=$("#tema").onclick;
@@ -653,6 +667,7 @@ function render() {
   const x = id && acha(id);
   const mat = id && MATS.find(m => m.id === id);
   const ehCom = id === "comunidade" || id in PAGINAS;
+  $("#acesso").hidden=!window.AUTH||!!window.AUTH.logado;
   const banco = id === "questoes";
   $("#nav-questoes").toggleAttribute("aria-current", banco);
   observador?.disconnect();
@@ -705,7 +720,7 @@ $("#main").addEventListener("click", e => {
 $("#main").addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target;
-  if (f.dataset.conta) { await conta(f.dataset.conta === "nome" ? "nome" : (e.submitter?.dataset.l || "entrar")); return; }
+  if (f.dataset.conta) { await conta(f.dataset.conta !== "entrar" ? f.dataset.conta : (e.submitter?.dataset.l || "entrar")); return; }
   if (!db || !meuId) return;
   if (f.id === "pf") {
     const t = $("#ptxt"), txt = t.value.trim(), er = $("#perro"); er.hidden = true;
@@ -739,6 +754,13 @@ async function conta(acao) {
   er.hidden = true;
   const erro = m => { er.hidden = false; er.textContent = m; };
   try {
+    if (acao === "google") return await A.google();
+    if (acao === "recuperar") {
+      if(!v("#lemail") || !$("#lemail").checkValidity())return erro("Informe um e-mail válido.");
+      await A.recuperar(v("#lemail"));
+      return erro("Se houver uma conta, abra o link enviado por e-mail neste navegador.");
+    }
+    if (acao === "trocar") {await A.trocar($("#lsenha").value);location.reload();return;}
     if (acao === "sair") { await A.sair(); location.reload(); return; }
     if (acao === "nome") { const n = v("#lnome2"); if (n.length < 2) return erro("Digite seu nome."); await A.salvarNome(n); location.reload(); return; }
     const email = v("#lemail"), senha = $("#lsenha")?.value || "";

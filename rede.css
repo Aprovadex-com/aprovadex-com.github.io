@@ -125,3 +125,9 @@ body:not(.dados) .direita{display:none}
 .boas h1{font-size:16px;max-width:200px}
 .boas a{font-size:12px;text-align:right}
 }
+#acesso{margin-left:auto;font-weight:600;text-decoration:none;font-size:14px}
+.social #acesso:not([hidden])+#xp{margin-left:0}
+#conta .login{background:var(--bg);margin:0 0 20px}
+#conta .google{display:block;width:100%;margin-top:18px;padding:12px;background:var(--navy);color:white;border-radius:12px}
+#conta .lgrid input{width:100%}
+#conta .crow{flex-wrap:wrap}
