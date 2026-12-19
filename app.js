@@ -487,7 +487,7 @@ function perfilSocial(e,ranking){
     return {m,feitas,certas,xp};
   }).filter(x=>x.feitas||x.xp).sort((a,b)=>b.xp-a.xp||b.certas-a.certas);
   return `<h1>${ranking?"Ranking por matéria":"Meu perfil"}</h1>
-    ${!ranking?`<div id="conta">${window.AUTH?"":'<section class="ficha"><b>Perfil de visitante</b><p>O cadastro ainda não está disponível. Seu progresso fica neste navegador.</p></section>'}</div><section class="ficha"><form id="apelido"><label>Nome de estudo <input maxlength="32" required value="${esc(st.apelido||"Estudante")}"></label><button class="btn">Salvar</button></form><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
+    ${!ranking?`<div id="conta">${window.AUTH?"":'<section class="ficha"><b>Perfil de visitante</b><p>Seu progresso fica neste navegador.</p><a href="#entrar">Entrar ou criar conta →</a></section>'}</div><section class="ficha"><form id="apelido"><label>Nome de estudo <input maxlength="32" required value="${esc(st.apelido||"Estudante")}"></label><button class="btn">Salvar</button></form><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
     <section class="ficha"><a href="#comunidade">Comunidade</a> · <button id="modoPerfil">Alternar tema</button></section>
     <section class="ficha"><h3>${ranking?"Seus pontos":"Desempenho por matéria"}</h3>
     <p>O primeiro acerto em cada questão vale 10 XP. Refazer não acumula pontos. Dados neste navegador.</p>
@@ -662,25 +662,52 @@ function social(id){
   }
 }
 
+function telaAcesso(criar){
+  $("#main").innerHTML=`<section class="entrada">
+    <div class="convite">
+      <div class="marcaEntrada">${$(".logo").innerHTML}</div>
+      <h1>Estuda junto,<br>passa <em>junto.</em></h1>
+      <p>Aprenda com os Clips, resolva questões e desafie seus amigos.</p>
+      ${arte(0)}
+    </div>
+    <div class="opcoes">
+      <nav aria-label="Acesso à conta"><a href="#entrar" ${!criar?'aria-current="page"':""}>Entrar</a><a href="#cadastro" ${criar?'aria-current="page"':""}>Criar conta</a></nav>
+      <h2>${criar?"Crie seu perfil":"Acesse sua conta"}</h2>
+      <p>O acesso por Google e e-mail estará disponível em breve.</p>
+      <button disabled class="gconta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.99.66-2.25 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/><path fill="#fbbc05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.15a11 11 0 0 0 0 9.88Z"/><path fill="#ea4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.85 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/></svg>Continuar com Google</button>
+      <div class="divisor">ou com e-mail</div>
+      ${criar?'<label>Nome<input disabled placeholder="Seu nome"></label>':""}
+      <label>E-mail<input disabled placeholder="voce@exemplo.com"></label>
+      <label>Senha<input disabled type="password" placeholder="••••••••"></label>
+      <button disabled>${criar?"Criar conta":"Entrar"} · Em breve</button>
+      <a class="visitar" href="#">Continuar como visitante →</a>
+      <small>Seu progresso fica salvo neste navegador.</small>
+    </div></section>`;
+}
+
 function render() {
   const id = location.hash.slice(1);
   const x = id && acha(id);
   const mat = id && MATS.find(m => m.id === id);
   const ehCom = id === "comunidade" || id in PAGINAS;
-  $("#acesso").hidden=!window.AUTH||!!window.AUTH.logado;
+  const acesso=["entrar","cadastro"].includes(id);
+  if(acesso && window.AUTH){location.replace("#perfil");return;}
+  $("#acesso").href=window.AUTH?"#perfil":"#entrar";
+  $("#acesso").hidden=acesso||!!window.AUTH?.logado;
   const banco = id === "questoes";
   $("#nav-questoes").toggleAttribute("aria-current", banco);
   observador?.disconnect();
   document.querySelectorAll(".curta video").forEach(v=>v.pause());
   const clips=id==="clips"||id.startsWith("clip-");
   const desafio=id==="desafio"||id.startsWith("desafio-");
-  const rede = clips || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-");
+  const rede = acesso || clips || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-");
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
   $("#xp").textContent=estatisticas().xp+" XP";
   $("#rodas").innerHTML=navegacao(clips?"clips":x?"materias":id);
-  if(clips)paginaClips(id);
+  if(acesso)telaAcesso(id==="cadastro");
+  else if(clips)paginaClips(id);
   else if(desafio)desafioAmigos(id);
   else if (rede) social(id);
   else if (banco) bancoQuestoes();

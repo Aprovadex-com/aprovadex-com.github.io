@@ -131,3 +131,41 @@ body:not(.dados) .direita{display:none}
 #conta .google{display:block;width:100%;margin-top:18px;padding:12px;background:var(--navy);color:white;border-radius:12px}
 #conta .lgrid input{width:100%}
 #conta .crow{flex-wrap:wrap}
+#acesso:not([hidden]){background:var(--acc);color:#091a36;border-radius:30px;padding:7px 15px;font-weight:700}
+.entrada{display:grid;grid-template-columns:44% 1fr;max-width:950px;margin:4vh auto 90px;background:var(--bg);border-radius:24px;overflow:hidden;box-shadow:0 15px 60px #0b1a3a14}
+.convite{background:linear-gradient(145deg,#0b1a3a,#21448c);color:white;position:relative;isolation:isolate;padding:48px 36px}
+.marcaEntrada{display:flex;align-items:center;gap:10px;font-weight:800;font-size:24px}
+.marcaEntrada svg{width:45px}
+.marcaEntrada small{display:none}
+.convite h1{font-size:clamp(36px,4vw,50px);letter-spacing:-.05em;margin:55px 0 16px}
+.convite em{color:#ff896f;font-style:normal}
+.convite p{color:#dae5ff}
+.convite .arte{bottom:0;width:64%;right:3%}
+.opcoes{padding:32px 10% 36px}
+.opcoes nav,.opcoes button,.visitar{display:flex;align-items:center;justify-content:center;background:var(--soft);border-radius:12px;width:100%;font-size:15px;font-weight:650}
+.opcoes nav{padding:4px;margin-bottom:24px}
+.opcoes a{text-align:center;text-decoration:none}
+.opcoes nav a{padding:8px;flex:1;color:var(--mute)}
+.opcoes nav [aria-current]{color:var(--h);background:var(--bg);box-shadow:0 2px 6px #0b1a3a14;border-radius:10px}
+.opcoes h2{font-size:26px}
+.opcoes p,.opcoes small,.divisor{color:var(--mute);font-size:14px;line-height:1.5}
+.opcoes button,.opcoes input:disabled,.visitar{border:1px solid var(--line);padding:11px;cursor:default;opacity:1;color:var(--mute)}
+.opcoes .gconta{background:var(--bg);gap:10px;color:var(--ink)}
+.divisor{display:flex;align-items:center;gap:12px;margin:14px 0}
+.divisor:before,.divisor:after{content:"";flex:1;border-top:1px solid var(--line)}
+.opcoes label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}
+.opcoes input:disabled{background:var(--soft);display:block;width:100%;font:inherit;font-weight:400;border-radius:10px;margin-top:5px}
+.opcoes .visitar{background:var(--acc);color:#091a36;margin-top:15px;cursor:pointer}
+.opcoes small{display:block;margin-top:10px;text-align:center;font-size:12px}
+@media(max-width:760px){
+.entrada{display:block;margin:12px auto 78px;max-width:460px;width:94%}
+.convite{padding:22px}
+.convite h1{font-size:29px;margin:0}
+.convite p,.marcaEntrada{display:none}
+.convite .arte{width:108px}
+.opcoes{padding:18px}
+.opcoes nav{margin-bottom:16px}
+.opcoes h2{font-size:22px}
+.opcoes p{margin:6px 0 12px}
+}
+@media(max-width:380px){.top .logo{font-size:18px;gap:4px}.top .logo svg{width:32px}#acesso:not([hidden]){padding:6px 11px}}
