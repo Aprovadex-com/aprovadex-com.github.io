@@ -1,8 +1,7 @@
 // Comunidade do site público, guardada no Supabase.
-// Fora do Claude, este arquivo oferece ao app.js a mesma interface que o Claude oferece
-// (claude.use("db") e claude.use("user")), além de window.AUTH para login e envio de arquivos.
+// Oferece ao app.js a interface window.PLATAFORMA (use("db") e use("user")), além de window.AUTH para login e envio de arquivos.
 (function () {
-  if (window.claude || /claude|anthropic/.test(location.hostname)) return;
+  if (window.PLATAFORMA) return;
   const C = window.APROVADEX_SUPABASE || {};
   if (!C.url || !C.chave) { window.COMUNIDADE_EM_PREPARO = true; return; }
 
@@ -108,7 +107,7 @@
       return Object.fromEntries((data || []).map(p => [p.id, { name: p.nome }]));
     }
   };
-  window.claude = { use: async n => { await iniciar(); return n === "db" ? db : n === "user" ? user : null; } };
+  window.PLATAFORMA = { use: async n => { await iniciar(); return n === "db" ? db : n === "user" ? user : null; } };
 
   const traduz = m => /invalid login/i.test(m) ? "E-mail ou senha incorretos."
     : /already registered|already been registered/i.test(m) ? "Este e-mail já tem conta. Use o botão Entrar."

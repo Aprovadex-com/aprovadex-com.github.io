@@ -25,8 +25,9 @@ const com = { status: "carregando", posts: [], resps: [], reacs: [], dens: [], n
 let usr = null, meuId = null, souDono = false;
 (async () => {
   try {
-    if (!window.claude?.use) { com.status = "indisponivel"; return; }
-    const [d, u] = await Promise.all([claude.use("db"), claude.use("user")]);
+    const P = window.PLATAFORMA;
+    if (!P?.use) { com.status = "indisponivel"; return; }
+    const [d, u] = await Promise.all([P.use("db"), P.use("user")]);
     if (!d) { com.status = "indisponivel"; atualizaCom(); return; }
     db = d; usr = u;
     meuId = u ? await u.id() : null;
@@ -111,7 +112,7 @@ function desenhaFeed() {
   const fl = filtro();
   const lista = com.posts.filter(p => !fl || p.tipo === fl || p.materia === fl);
   if (com.status === "indisponivel" && window.COMUNIDADE_EM_PREPARO) f.innerHTML = `<div class="vazio"><h3>A comunidade abre em breve</h3><p>Estamos preparando o espaço para publicar dúvidas, resumos e arquivos. Enquanto isso, veja <a href="#como-enviar">como vai funcionar o envio de arquivos</a>.</p></div>`;
-  else if (com.status === "indisponivel") f.innerHTML = `<div class="vazio"><h3>Comunidade indisponível aqui</h3><p>A comunidade funciona na versão do Aprovadex no Claude. <a href="https://claude.ai/artifact/UBpGnQBnxbAdkDbCybUAoi">Abrir a versão com comunidade</a> (é preciso ter conta no Claude e ter sido convidado).</p></div>`;
+  else if (com.status === "indisponivel") f.innerHTML = `<div class="vazio"><h3>Comunidade indisponível no momento</h3><p>Tente novamente mais tarde.</p></div>`;
   else if (com.status === "erro") f.innerHTML = `<div class="vazio"><h3>Não foi possível carregar a comunidade</h3><p>Tente abrir a página novamente mais tarde.</p></div>`;
   else if (!lista.length && com.status !== "ok") f.innerHTML = `<p class="base">${com.status === "lento" ? "A comunidade está demorando para responder…" : "Carregando publicações…"}</p>`;
   else if (!lista.length) f.innerHTML = `<div class="vazio"><h3>${fl ? "Nada com esse filtro ainda" : "Nenhuma publicação ainda"}</h3><p>Publique a primeira dúvida, um resumo ou uma conquista para começar a conversa.</p></div>`;
@@ -120,7 +121,7 @@ function desenhaFeed() {
 function desenhaPrev() {
   const v = $("#prev"); if (!v) return;
   const ps = com.posts.slice(0, 3);
-  v.innerHTML = ps.length ? ps.map(p => postHtml(p, true)).join("") : `<div class="vazio sm"><p>${com.status === "indisponivel" && window.COMUNIDADE_EM_PREPARO ? "A comunidade abre em breve." : com.status === "indisponivel" ? `A comunidade funciona na <a href="https://claude.ai/artifact/UBpGnQBnxbAdkDbCybUAoi">versão do Aprovadex no Claude</a>.` : "Ainda não há publicações. Seja o primeiro a postar."}</p></div>`;
+  v.innerHTML = ps.length ? ps.map(p => postHtml(p, true)).join("") : `<div class="vazio sm"><p>${com.status === "indisponivel" && window.COMUNIDADE_EM_PREPARO ? "A comunidade abre em breve." : com.status === "indisponivel" ? "A comunidade está indisponível no momento." : "Ainda não há publicações. Seja o primeiro a postar."}</p></div>`;
 }
 function atualizaCom() {
   if (location.hash === "#comunidade") { desenhaFeed(); avisoEscrita(); } else if (!location.hash || location.hash === "#") desenhaPrev();
@@ -242,7 +243,7 @@ function topico(m, t) {
   if (st.ultimo !== t.id) { st.ultimo = t.id; salvar(); }
   const head = `<div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}`;
   if (t.status !== "pronto") {
-    $("#main").innerHTML = head + `<div class="vazio"><h3>Aguardando seu material</h3><p>Este tópico ainda não tem conteúdo. Envie o material na conversa com o Claude para que ele seja revisado, atualizado e publicado aqui com resumo, mapa mental e questões.</p></div>`;
+    $("#main").innerHTML = head + `<div class="vazio"><h3>Em preparação</h3><p>Este tópico ainda não tem conteúdo. Em breve ele terá resumo, mapa mental e questões.</p></div>`;
     return;
   }
   const p = placar(t);
