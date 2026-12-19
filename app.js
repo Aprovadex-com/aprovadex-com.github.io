@@ -299,7 +299,7 @@ function cartaoQuestao(q,i,r,numero){
     const L = "ABCDE";
     const feita = i in r, v = r[i];
     const ops = q.tipo === "ce" ? [[true, "Certo"], [false, "Errado"]] : q.alternativas.map((a, k) => [k, `<b>${L[k]})</b> <span>${esc(a)}</span>`]);
-    return `<div class="q"><div class="tag">Questão ${numero} · ${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</div><p>${esc(q.enunciado)}</p>
+    return `<div class="q"><div class="tag">Questão ${numero} · ${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</div>${q.fonte ? `<div class="fonteQ">${esc(q.fonte)}</div>` : ""}<p>${esc(q.enunciado)}</p>
     <div class="ops ${q.tipo}">${ops.map(([val, lab]) => {
       let c = "";
       if (feita) { if (val === q.gabarito) c = "certa"; else if (val === v) c = "errada"; }
@@ -308,11 +308,16 @@ function cartaoQuestao(q,i,r,numero){
     ${feita ? `<div class="com"><b class="${v === q.gabarito ? "ok" : "no"}">${v === q.gabarito ? "Você acertou." : "Você errou."}</b> ${esc(q.comentario)}</div>` : ""}</div>`;
 }
 
-let materiaBanco = "", posBanco = 0;
+let materiaBanco = "", bancaBanco = "", posBanco = 0;
+const origemQ = q => q.banca || "Aprovadex";
 function bancoQuestoes() {
   const materias = MATS.filter(m=>m.topicos.some(t=>t.questoes?.length));
-  const itens = todos().filter(({m})=>!materiaBanco || m.id===materiaBanco)
+  const todasQ = todos().filter(({m})=>!materiaBanco || m.id===materiaBanco)
     .flatMap(({m,t})=>(t.questoes||[]).map((q,i)=>({m,t,q,i})));
+  const bancas = [...new Set(todasQ.map(x=>origemQ(x.q)))].sort();
+  if (bancaBanco && !bancas.includes(bancaBanco)) bancaBanco = "";
+  const itens = todasQ.filter(x=>!bancaBanco || origemQ(x.q)===bancaBanco);
+  if (posBanco >= itens.length) posBanco = 0;
   const {m,t,q,i} = itens[posBanco];
   const feitas = itens.filter(x=>x.i in (st.resp[x.t.id]||{}));
   const certas = feitas.filter(x=>st.resp[x.t.id][x.i]===x.q.gabarito).length;
@@ -321,7 +326,7 @@ function bancoQuestoes() {
     <div class="filtros"><select id="disciplina" aria-label="Filtrar por matéria">
       <option value="">Todas as matérias</option>
       ${materias.map(x=>`<option value="${x.id}" ${x.id===materiaBanco?"selected":""}>${esc(x.nome)}</option>`).join("")}
-    </select><span class="base">${feitas.length} de ${itens.length} respondidas · ${certas} acertos</span></div>
+    </select><select id="bancaQ" aria-label="Filtrar por banca"><option value="">Todas as bancas</option>${bancas.map(b=>`<option value="${esc(b)}" ${b===bancaBanco?"selected":""}>${b==="Aprovadex"?"Questões do Aprovadex":esc(b)}</option>`).join("")}</select><span class="base">${feitas.length} de ${itens.length} respondidas · ${certas} acertos</span></div>
     <div class="meter"><i style="width:${100*feitas.length/itens.length}%"></i></div>
     <p class="base">${esc(m.nome)} · <a href="#${t.id}">${esc(t.titulo)}</a></p>
     <div aria-live="polite">${cartaoQuestao(q,i,respostas,posBanco+1)}</div>
@@ -331,6 +336,7 @@ function bancoQuestoes() {
     ${i in respostas?'<button class="btn" id="repetir">Refazer</button>':""}
     <button class="btn" id="proxima">${posBanco===itens.length-1?"Voltar à primeira":"Próxima →"}</button></div>`;
   $("#disciplina").onchange=e=>{materiaBanco=e.target.value; posBanco=0; bancoQuestoes();};
+  $("#bancaQ").onchange=e=>{bancaBanco=e.target.value; posBanco=0; bancoQuestoes();};
   $("#anterior").onclick=()=>{posBanco--; bancoQuestoes();};
   $("#proxima").onclick=()=>{posBanco=(posBanco+1)%itens.length; bancoQuestoes();};
   const repetir=$("#repetir");
@@ -442,7 +448,7 @@ const editoriais={
  "penal-erro-tipo":["Quando o erro exclui o dolo?","O erro sobre elemento constitutivo do tipo legal exclui o dolo. Pode restar punição por crime culposo se houver previsão legal."]
 };
 const ordemEditorial=Object.keys(editoriais);
-const publicacoes=todos().filter(x=>x.t.questoes?.length);
+const publicacoes=todos().filter(x=>x.t.questoes?.length&&x.t.status==="pronto");
 publicacoes.sort((a,b)=>ordemEditorial.concat(a.t.id).indexOf(a.t.id)-ordemEditorial.concat(b.t.id).indexOf(b.t.id));
 function arte(n){
   return `<svg class="arte" viewBox="0 0 240 240" aria-hidden="true">

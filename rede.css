@@ -224,3 +224,5 @@ body:not(.dados) .direita{display:none}
 .estante li small{margin-top:2px}
 .breveMat p{margin:0;font-size:14px;color:var(--mute)}
 .estante li.breve{padding:5px 0}.estante li.breve small{display:inline;margin-left:8px}
+.q>p{white-space:pre-line}
+.fonteQ{font-size:12px;font-weight:700;color:var(--acc2);margin:-2px 0 8px;letter-spacing:.02em}
