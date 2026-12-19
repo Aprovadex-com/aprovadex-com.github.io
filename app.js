@@ -449,7 +449,7 @@ function vistaPost({m,t},n){
   const salvo=st.salvos?.[t.id],curtida=st.curtidas?.[t.id];
   const premio=premiadas()[chaveQ(t,0)];
   return `<article class="publicacao" data-post="${t.id}">
-    <div class="autor"><span class="selo">A<span>x</span></span><div><b>Aprovadex</b><small>${esc(m.nome)}</small></div>
+    <div class="autor"><span class="selo"><svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">${$(".logo svg").innerHTML}</svg></span><div><b>Aprovadex</b><small>${esc(m.nome)}</small></div>
     <button data-acao="salvos" aria-label="Salvar publicação" aria-pressed="${!!salvo}">${ico("salvo")}</button></div>
     <div class="capa cor${n%4}"><div><small>${t.id.endsWith("fundamentos")?"LEI EM FOCO":"DIREITO NA PRÁTICA"}</small><h2>${esc(titulo)}</h2></div>${arte(n)}</div>
     <div class="textoPost">${chamada?`<p>${esc(chamada)}</p>`:""}${teoria?`<p>${esc(teoria)}</p>`:""}
