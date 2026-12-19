@@ -87,44 +87,6 @@ body:not(.dados) .direita{display:none}
 .rapida summary{gap:5px;font-size:13px}
 .rapida summary b{font-size:11px}
 }
-.boas,.miniaturas,.controles{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.boas h1{font-size:18px;line-height:1.2;margin:0}
-.boas a,.verClip{font-size:13px;font-weight:700;color:var(--acc2)}
-.miniaturas{margin:16px 0 22px}
-.mini{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;width:33%;height:172px;overflow:hidden;border-radius:16px;background:#153562;color:white;padding:12px;line-height:1.2}
-.mini.constitucional{background:#103c42}
-.mini.civil{background:#372761}
-.mini img{position:absolute;top:-10%;width:178px;height:316px;left:50%;transform:translateX(-50%);clip-path:inset(13% 0 54%);z-index:-1}
-.mini span{position:absolute;top:8px;left:8px;background:#081230dd;font-size:11px;padding:4px 8px;border-radius:22px}
-.mini small{font-size:12px;color:#eee;margin-top:4px}
-.mini:hover{box-shadow:0 0 0 3px var(--acc)}
-.verClip{display:block;margin-bottom:10px}
-.rede.cinema{padding-block:6px}
-.rolagem{height:calc(100dvh - 78px);scroll-snap-type:y mandatory;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;background:#080f20;border-radius:20px}
-.curta{scroll-snap-align:start;scroll-snap-stop:always;height:100%;display:flex;flex-direction:column;align-items:center;color:white;gap:6px;padding-bottom:10px}
-.curta video{min-height:0;width:100%;flex:1;object-fit:contain}
-.controles{width:min(100%,410px);padding-inline:8px;gap:2px}
-.rede .controles button.valer{background:#ff805d;color:#081230;border-radius:30px;padding:9px 15px}
-.controles button{min-height:42px;min-width:40px}
-.curta a{font-size:13px;color:#c7d5ff}
-#pergunta{background:var(--bg);color:var(--ink);border-radius:22px;border:0;width:min(92vw,510px);max-height:85dvh}
-#pergunta::backdrop{background:#060b1ac9}
-#fechar{float:right}
-#avancar[hidden]{display:none}
-@media(max-width:1050px){
-.rolagem{height:calc(100dvh - 144px - env(safe-area-inset-bottom))}
-#rodas a{font-size:10px}
-}
-@media(max-width:790px){
-.rede.cinema{padding:0}
-.rolagem{width:100%;height:calc(100dvh - 128px - env(safe-area-inset-bottom));border-radius:0}
-.miniaturas{gap:6px;margin:10px 0 14px}
-.mini{height:145px;padding:8px;border-radius:12px;font-size:13px}
-.mini img{width:132px;height:235px;top:-9%}
-.mini small{font-size:10px}
-.boas h1{font-size:16px;max-width:200px}
-.boas a{font-size:12px;text-align:right}
-}
 #acesso{margin-left:auto;font-weight:600;text-decoration:none;font-size:14px}
 .social #acesso:not([hidden])+#xp{margin-left:0}
 #conta .login{background:var(--bg);margin:0 0 20px}
@@ -169,3 +131,45 @@ body:not(.dados) .direita{display:none}
 .opcoes p{margin:6px 0 12px}
 }
 @media(max-width:380px){.top .logo{font-size:18px;gap:4px}.top .logo svg{width:32px}#acesso:not([hidden]){padding:6px 11px}}
+.boas,.cabCard,.praticar,.placares{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vitrine{margin-bottom:20px}
+.boas h1{font-size:18px;margin:0}
+.boas a,.praticar a,.estudos a,.estudos select{font-size:14px;font-weight:650}
+.boas a{color:var(--acc2)}
+.recomenda{display:block;background:var(--navy2);color:white;border-radius:12px;padding:12px 16px;margin-top:16px;font-size:14px}
+.praticar{margin:0 18px 18px;background:var(--soft);padding:10px;border-radius:16px}
+.ir,.rede button.ir:not(.btn){color:white;background:var(--navy2);border-radius:12px;display:inline-block;padding:12px 16px;text-align:center;font-size:14px;font-weight:700}
+.praticar a:last-child{margin-right:10px;color:var(--h)}
+.pilha{background:var(--bg);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 6px 0 var(--line),0 12px 0 var(--soft);margin:16px 0 28px}
+.cabCard{padding:16px 24px}
+.cabCard:first-child{color:white;background:var(--navy);font-size:14px}
+.pilha progress{margin:0;height:6px;border:0}
+.pilha progress::-webkit-progress-value{background:var(--acc)}
+.pilha progress::-webkit-progress-bar{background:var(--line)}
+.face{padding:0 22px}
+.face .q{margin:0;padding:0;border:0}
+.face .q>p{font-size:clamp(19px,2vw,24px);line-height:1.42;letter-spacing:-.02em;font-weight:600;min-height:125px}
+.face .ops.ce{grid-template-columns:1fr 1fr;gap:14px}
+.face .ce .op{justify-content:center;color:var(--ok);background:var(--oksoft);border-color:currentColor;font-weight:700;padding:14px}
+.face .ce .op:last-child{background:var(--badsoft);color:var(--bad)}
+.rodCard{text-align:center;padding:20px;color:var(--mute);font-size:14px}
+.verso{animation:virar .32s ease-out}
+.verso h2.ok{color:var(--ok)}.verso h2.no{color:var(--bad)}
+@keyframes virar{from{transform:perspective(700px) rotateY(-82deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.verso{animation:none}}
+.placares{margin:14px 0 20px;align-items:stretch;gap:6px}
+.placares div{flex:1;background:var(--soft);padding:12px 2px;font-size:12px;text-align:center;border-radius:12px}
+.placares strong{display:block;font-size:24px;color:var(--h)}
+.placares div:nth-child(2) strong{color:var(--acc2)}
+.prazo{color:var(--h);font-weight:650;font-size:14px}
+#falhas h3{margin-top:8px}
+#falhas textarea{width:100%;min-height:110px;background:var(--soft);color:var(--ink);padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit}
+.estudos .filtros select{max-width:100%}
+@media(max-width:600px){
+.boas h1{font-size:16px}.boas a{font-size:12px}
+.praticar{margin:0 8px 10px;gap:6px;padding:8px;flex-wrap:wrap}
+.praticar a,.praticar a.ir{font-size:13px;padding:11px 7px}
+.praticar a:last-child{margin:0}
+.cabCard{padding:14px 16px}.face{padding:0 16px}
+.placares div{font-size:11px}
+}

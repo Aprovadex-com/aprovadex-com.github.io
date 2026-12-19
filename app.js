@@ -252,7 +252,7 @@ function inicio() {
 function topico(m, t) {
   abertas.add(m.id);
   if (st.ultimo !== t.id) { st.ultimo = t.id; salvar(); }
-  const head = `<div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}`;
+  const head = `<div class="links"><a href="#post-${t.id}">${t.questoes?.length?"Rever post":""}</a><a href="#erros">Caderno de erros</a></div><div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}`;
   if (t.status !== "pronto") {
     $("#main").innerHTML = head + `<div class="vazio"><h3>Em preparação</h3><p>Este tópico ainda não tem conteúdo. Em breve ele terá resumo, mapa mental e questões.</p></div>`;
     return;
@@ -325,6 +325,7 @@ function bancoQuestoes() {
     <div class="meter"><i style="width:${100*feitas.length/itens.length}%"></i></div>
     <p class="base">${esc(m.nome)} · <a href="#${t.id}">${esc(t.titulo)}</a></p>
     <div aria-live="polite">${cartaoQuestao(q,i,respostas,posBanco+1)}</div>
+    <div class="links"><a href="#post-${t.id}">Rever post</a><a href="#flashcards-${t.id}">Flashcards</a><a href="#erros">Caderno de erros</a></div>
     <div class="filtros"><button class="btn" id="anterior" ${posBanco===0?"disabled":""}>Anterior</button>
     ${i in respostas?'<button class="btn" id="repetir">Refazer</button>':""}
     <button class="btn" id="proxima">${posBanco===itens.length-1?"Voltar à primeira":"Próxima →"}</button></div>`;
@@ -342,7 +343,7 @@ function responder(t,op){
   estatisticas();
   const i=Number(op.dataset.q), raw=op.dataset.v;
   (st.resp[t.id] ||= {})[i]=t.questoes[i].tipo==="ce"?raw==="true":Number(raw);
-  creditar(t,i); salvar();
+  registrar(t,i); creditar(t,i); salvar();
 }
 
 const PAGINAS = {
@@ -398,8 +399,11 @@ function creditar(t,i){
 function estatisticas(){
   const lista=todos().flatMap(({m,t})=>(t.questoes||[]).map((q,i)=>({m,t,q,i,k:chaveQ(t,i)})));
   const feitas=lista.filter(({t,i})=>i in (st.resp[t.id]||{}));
+  let migrou=false;
+  for(const {t,i,k} of feitas)if(!st.historico?.[k]){registrar(t,i,true);migrou=true;}
   const certas=feitas.filter(({t,i,q})=>st.resp[t.id][i]===q.gabarito);
   certas.forEach(({k})=>premiadas()[k] ||= "anterior");
+  if(migrou)salvar();
   const xp=lista.filter(x=>premiadas()[x.k]).length*10;
   const hoje=lista.filter(x=>st.atividade?.[x.k]===diaLocal()).length;
   const dias=new Set(st.dias||[]);
@@ -410,7 +414,8 @@ function estatisticas(){
   return {lista,feitas,certas,xp,hoje,sequencia};
 }
 const icones={
- clips:"M3 3h18v18H3ZM10 8l6 4-6 4Z",
+ cards:"M6 6h15v15H6ZM3 17V3h14M10 11h7m-7 5h5",
+ erros:"M6 3h15v18H6zM3 7h5M3 12h5M3 17h5M12 9l5 6m0-6-5 6",
  feed:"M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
  livro:"M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
  questao:"M9 4H4v17h16V4h-5M9 2h6v5H9zM8 14l3 3 5-6",
@@ -423,7 +428,7 @@ const icones={
  raio:"M14 2 4 14h7l-1 8 10-13h-7Z"
 };
 function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="${icones[id]}"/></svg>`;}
-const atalhos=[["","feed","Feed"],["clips","clips","Clips"],["materias","livro","Matérias"],["questoes","questao","Questões"],["ranking","trofeu","Ranking"],["perfil","perfil","Perfil"]];
+const atalhos=[["","feed","Feed"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["perfil","perfil","Perfil"]];
 const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
 const editoriais={
  "penal-dolo-culpa":["Dolo eventual ou culpa consciente?","Nos dois casos, a pessoa prevê o resultado. A diferença está na atitude diante do risco.","No dolo eventual, o agente assume o risco de produzir o resultado. Na culpa consciente, confia que conseguirá evitá-lo. A mera previsão, sozinha, não resolve a questão."],
@@ -455,22 +460,29 @@ function arte(n){
 let filtroSocial="", limiteFeed=5;
 function vistaPost({m,t},n){
   const [titulo,chamada,extra]=editoriais[t.id]||[t.titulo,""];
-  const teoria=extra || (t.id.endsWith("-fundamentos")?t.mapa.c[0].c[0].t:"");
+  const dicas={
+    "pp-inquerito":"Imagine que o delegado não encontre indícios suficientes. Ele relata as diligências e encaminha os autos. A falta de indícios não lhe dá poder para arquivar o inquérito.",
+    "penal-principios":"Uma conduta praticada hoje não pode ser punida como crime por uma lei que só entra em vigor amanhã. Confira a data do fato e a vigência da norma.",
+    "penal-aplicacao":"Se uma nova lei reduz a pena aplicável ao fato, compare os regimes e aplique o mais favorável. A regra também alcança quem já cumpre pena.",
+    "penal-fato-tipico":"No homicídio consumado, por exemplo, é preciso ligar a morte à conduta do agente. A simples coincidência no tempo não prova o nexo causal.",
+    "penal-erro-tipo":"Quem leva por engano uma mala idêntica à sua acredita que o objeto é próprio. O erro recai sobre a condição de coisa alheia e afasta o dolo de furto."
+  };
+  const teoria=extra || dicas[t.id] || (t.id.endsWith("-fundamentos")?t.mapa.c[0].c[0].t:"");
   const salvo=st.salvos?.[t.id],curtida=st.curtidas?.[t.id];
-  const premio=premiadas()[chaveQ(t,0)];
+
   return `<article class="publicacao" data-post="${t.id}">
     <div class="autor"><span class="selo"><svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">${$(".logo svg").innerHTML}</svg></span><div><b>Aprovadex</b><small>${esc(m.nome)}</small></div>
     <button data-acao="salvos" aria-label="Salvar publicação" aria-pressed="${!!salvo}">${ico("salvo")}</button></div>
     <div class="capa cor${n%4}"><div><small>${t.id.endsWith("fundamentos")?"LEI EM FOCO":"DIREITO NA PRÁTICA"}</small><h2>${esc(titulo)}</h2></div>${arte(n)}</div>
-    <div class="textoPost">${curtas.some(([s])=>s+"-fundamentos"===t.id)?`<a class="verClip" href="#clip-${m.id}">▶ Assistir ao Clip · 24 s</a>`:""}${chamada?`<p>${esc(chamada)}</p>`:""}${teoria?`<p>${esc(teoria)}</p>`:""}
-    <a href="#${t.id}">Ver aula e referências →</a></div>
+    <div class="textoPost">${chamada?`<p>${esc(chamada)}</p>`:""}${teoria?`<p>${esc(teoria)}</p>`:""}
+    ${t.id.endsWith("-fundamentos")?`<p><b>Exemplo</b> · ${esc(t.mapa.c[1].c[0].t)}</p>`:""}
+    <small>${esc(t.base||"")}</small><a href="#${t.id}">Ver aula e referências →</a></div>
     <div class="acoes"><button data-acao="curtidas" aria-pressed="${!!curtida}">${ico("gostar")}${curtida?"Curti":"Curtir"}</button>
     <button data-acao="nota">${ico("nota")}${st.notas?.[t.id]?"Minha nota":"Anotar"}</button>
     <button data-acao="enviar">${ico("enviar")}Compartilhar</button></div>
     <form hidden class="anotar"><textarea maxlength="1200" aria-label="Anotação privada" placeholder="Sua anotação neste navegador">${esc(st.notas?.[t.id]||"")}</textarea><button class="btn">Salvar nota</button> <button type="button" data-acao="discutir">Enviar para debate ↗</button></form>
-    <details class="rapida"><summary>${ico("raio")}Teste seu conhecimento <b>${premio?"10 XP ganhos":"+10 XP"}</b></summary>
-    ${cartaoQuestao(t.questoes[0],0,st.resp[t.id]||{},1)}
-    ${0 in (st.resp[t.id]||{})?'<button data-acao="tentar">Tentar novamente</button>':""}</details></article>`;
+    <div class="praticar"><a class="ir" href="#praticar-${t.id}">Resolver ${t.questoes.length} questões →</a>
+    <a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a></div></article>`;
 }
 function painelPessoal(e){
   const nomePerfil=window.AUTH?.nome||st.apelido||"Estudante";
@@ -478,6 +490,16 @@ function painelPessoal(e){
     <progress max="100" value="${e.xp%100}"></progress><small>Faltam ${100-e.xp%100} XP para o próximo nível</small>
     <div class="numeros"><div><b>${e.feitas.length}</b>Questões</div><div><b>${e.feitas.length?Math.round(100*e.certas.length/e.feitas.length)+"%":"—"}</b>Acertos</div></div></section>
     <section class="meta"><b>${ico("raio")} Desafio diário</b><p>Responda 5 questões diferentes</p><progress max="5" value="${e.hoje}"></progress><small>${e.hoje>=5?"Meta concluída!":e.hoje+" de 5 hoje"}</small><small>${e.sequencia} dia${e.sequencia===1?"":"s"} de sequência</small><a href="#questoes">Praticar →</a></section>`;
+}
+function diagnostico(e){
+  const tentativas=e.lista.flatMap(x=>st.historico?.[x.k]||[]);
+  const periodo=d=>tentativas.filter(a=>a.quando && Date.now()-a.quando<d*86400000);
+  const saldo=d=>periodo(d).filter(a=>a.ok).length+" de "+periodo(d).length;
+  const recuperadas=caderno(e).filter(x=>st.historico[x.k].at(-1).ok).length;
+  return `<section class="ficha"><h3>Minha evolução</h3>${resumoErros(e)}
+    <p>Acertos nos últimos 7 dias · ${saldo(7)}<br>Acertos nos últimos 30 dias · ${saldo(30)}</p>
+    <p>${recuperadas} questões recuperadas · ${tentativas.filter(a=>a.flash).length} flashcards respondidos</p>
+    <a href="#erros">Abrir caderno de erros →</a></section>`;
 }
 function perfilSocial(e,ranking){
   const linhas=MATS.map(m=>{
@@ -488,7 +510,8 @@ function perfilSocial(e,ranking){
   }).filter(x=>x.feitas||x.xp).sort((a,b)=>b.xp-a.xp||b.certas-a.certas);
   return `<h1>${ranking?"Ranking por matéria":"Meu perfil"}</h1>
     ${!ranking?`<div id="conta">${window.AUTH?"":'<section class="ficha"><b>Perfil de visitante</b><p>Seu progresso fica neste navegador.</p><a href="#entrar">Entrar ou criar conta →</a></section>'}</div><section class="ficha"><form id="apelido"><label>Nome de estudo <input maxlength="32" required value="${esc(st.apelido||"Estudante")}"></label><button class="btn">Salvar</button></form><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
-    <section class="ficha"><a href="#comunidade">Comunidade</a> · <button id="modoPerfil">Alternar tema</button></section>
+    <section class="ficha"><a href="#materias">Matérias</a> · <a href="#ranking">Ranking</a> · <a href="#comunidade">Comunidade</a> · <button id="modoPerfil">Alternar tema</button></section>
+    ${!ranking?diagnostico(e):""}
     <section class="ficha"><h3>${ranking?"Seus pontos":"Desempenho por matéria"}</h3>
     <p>O primeiro acerto em cada questão vale 10 XP. Refazer não acumula pontos. Dados neste navegador.</p>
     ${linhas.map(({m,feitas,certas,xp},i)=>`<div class="linhaXP"><b>${i+1}. ${esc(m.nome)}</b><small>${certas}/${feitas} acertos</small><strong>${xp} XP</strong></div>`).join("")||'<a href="#questoes">Responder a primeira questão →</a>'}</section>
@@ -496,15 +519,11 @@ function perfilSocial(e,ranking){
     ${[[e.xp>=10,"Primeiro acerto"],[e.xp>=100,"10 questões certas"],[e.sequencia>=7,"7 dias seguidos"]].map(([ok,titulo])=>`<p>${ok?"✓":"○"} ${titulo}</p>`).join("")}</section><section class="ficha"><h3>Histórico de questões</h3>${e.feitas.map(({t,i,q})=>`<details><summary>${st.resp[t.id][i]===q.gabarito?"✓":"✗"} ${esc(t.titulo)} · ${i+1}</summary><p>${esc(q.enunciado)}</p><p>${esc(q.comentario)}</p><a href="#${t.id}">Rever aula</a></details>`).join("")||"Você ainda não respondeu questões."}</section>`}
   `;
 }
-const curtas=[
-  ["consumidor","Compras online","Mudou de ideia?"],
-  ["constitucional","Constitucional","Pedir licença?"],
-  ["civil","Direito Civil","Quando começa?"]
-];
-const caminhoClip=s=>"clips/"+s;
 function vitrine(){
+  const erros=caderno(estatisticas()).filter(x=>x.nivel<5);
+  const alvo=erros.find(vencida);
   return `<section class="vitrine"><div class="boas"><h1>Estuda junto, passa junto</h1><a href="#desafio">Desafiar amigos</a></div>
-    <div class="miniaturas">${curtas.map(([s,tema,titulo])=>`<a href="#clip-${s}" class="mini ${s}"><span>Clips · 0:24</span><img src="${caminhoClip(s)}.jpg" alt=""><strong>${titulo}</strong><small>${tema}</small></a>`).join("")}</div></section>`;
+  ${erros.length?`<a class="recomenda" href="${alvo?"#revisar":"#post-"+erros[0].t.id}">${alvo?"Revisar hoje":"Reforce a teoria"} · ${esc((alvo||erros[0]).t.titulo)} →</a>`:""}</section>`;
 }
 async function enviarEstudo(text,url){
   try{
@@ -514,63 +533,122 @@ async function enviarEstudo(text,url){
   }catch(e){if(e.name!=="AbortError")prompt("Copie para compartilhar",text+" "+url);}
 }
 function linkEstudo(hash){return location.href.split("#")[0]+"#"+hash;}
-let observador;
-function paginaClips(id){
-  const ordem=curtas.slice();
-  const primeiro=ordem.findIndex(([s])=>id==="clip-"+s);
-  if(primeiro>0)ordem.push(...ordem.splice(0,primeiro));
-  $("#main").innerHTML=`<div class="rede cinema">
-    <div class="lateral"><nav>${navegacao("clips")}</nav><a href="#salvos">${ico("salvo")}Salvos</a></div>
-    <div class="rolagem" tabindex="0" aria-label="Clips jurídicos">${ordem.map(([s,tema,titulo],n)=>{
-      const {t}=acha(s+"-fundamentos");
-      return `<article class="curta" data-id="${t.id}">
-        <video muted playsinline controls preload="metadata" aria-label="${titulo} Vídeo sem áudio" poster="clips/${s}.jpg" src="clips/${s}.mp4"></video>
-        <div class="controles"><button data-fn="gostar" aria-label="Curtir" aria-pressed="${!!st.curtidas?.[t.id]}">${ico("gostar")}</button>
-        <button data-fn="salvar" aria-label="Salvar" aria-pressed="${!!st.salvos?.[t.id]}">${ico("salvo")}</button>
-        <button data-fn="enviar" aria-label="Compartilhar">${ico("enviar")}</button>
-        <button data-fn="quiz" class="valer">${premiadas()[chaveQ(t,0)]?"Revisar":"Quiz +10 XP"}</button>
-        <button data-fn="proximo" aria-label="Próximo vídeo">↓</button></div>
-        <a href="#${t.id}">${n+1}/3 · ${tema} · Ver aula →</a>
-        </article>`;
-    }).join("")}</div>
-    <div class="direita"><h2>Clips jurídicos</h2><p>Deslize para cima para mudar de aula. Cada primeiro acerto vale 10 XP.</p><a href="#desafio">Desafiar amigos →</a></div>
-    <dialog id="pergunta"><button id="fechar" aria-label="Fechar">✕</button><div id="conteudoQuiz"></div></dialog></div>`;
-  const modal=$("#pergunta"), caixa=$("#conteudoQuiz");
-  $("#fechar").onclick=()=>modal.close();
-  const videos=[...document.querySelectorAll(".curta video")];
-  const reduz=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  observador=new IntersectionObserver(entries=>entries.forEach(({target:v,intersectionRatio:r})=>{
-    if(r<.7)v.pause();
-    else if(!reduz&&!modal.open&&!v.ended)v.play().catch(()=>{});
-  }),{root:$(".rolagem"),threshold:[.7]});
-  videos.forEach((v,n)=>{
-    const post=v.parentElement, {t}=acha(post.dataset.id);
-    const quiz=()=>{
-      v.pause();
-      caixa.innerHTML=cartaoQuestao(t.questoes[0],0,st.resp[t.id]||{},1)+
-        (0 in (st.resp[t.id]||{})?'<button class="btn" id="outra">Refazer questão</button>':"");
-      caixa.querySelectorAll(".op").forEach(btn=>btn.onclick=()=>{
-        responder(t,btn);$("#xp").textContent=estatisticas().xp+" XP";
-        if(premiadas()[chaveQ(t,0)])post.querySelector(".valer").textContent="Revisar";
-        quiz();
-      });
-      if($("#outra"))$("#outra").onclick=()=>{delete st.resp[t.id][0];salvar();quiz();};
-      if(!modal.open)modal.showModal();
-    };
-    v.onended=()=>{if(v.isConnected)quiz();};
-    post.querySelector(".controles").onclick=ev=>{
-      const btn=ev.target.closest("button");if(!btn)return;
-      const fn=btn.dataset.fn;
-      if(fn==="quiz")return quiz();
-      if(fn==="proximo")return videos[(n+1)%videos.length].parentElement.scrollIntoView({block:"nearest",behavior:reduz?"instant":"smooth"});
-      if(fn==="enviar")return enviarEstudo(ordem[n][2],linkEstudo("clip-"+ordem[n][0]));
-      const k=fn==="salvar"?"salvos":"curtidas";
-      (st[k] ||= {})[t.id]=!st[k][t.id];salvar();
-      btn.setAttribute("aria-pressed",String(st[k][t.id]));
-    };
-    observador.observe(v);
-  });
+const intervalos=[1,3,7,15,30];
+const dataBR=d=>new Date(d).toLocaleDateString("pt-BR");
+function registrar(t,i,antiga=false){
+  const k=chaveQ(t,i),v=st.resp[t.id][i],ok=t.questoes[i].gabarito===v;
+  const h=(st.historico ||= {})[k] ||= [];
+  h.push({v,ok,flash:!antiga&&location.hash.startsWith("#flashcards"),quando:antiga?null:Date.now()});
+  const erros=st.erros ||= {};
+  const anterior=erros[k];
+  if(ok && (!anterior || anterior.nivel===5))return;
+  // Um acerto antecipado vale XP, mas não pula etapas de revisão.
+  if(ok && anterior.data>Date.now())return;
+  const nivel=ok?anterior.nivel+1:0;
+  const prazo=new Date();
+  prazo.setHours(0,0,0,0);
+  prazo.setDate(prazo.getDate()+(intervalos[nivel]||0));
+  erros[k]={nivel,data:antiga?0:+prazo};
 }
+function caderno(e){
+  return e.lista.filter(x=>st.erros?.[x.k]).map(x=>({...x,...st.erros[x.k]}))
+    .sort((a,b)=>a.data-b.data);
+}
+const vencida=x=>x.nivel<5 && x.data<=Date.now();
+const prazoTexto=x=>x.nivel===5?"Dominada":vencida(x)?"Revisar hoje":"Revisão em "+dataBR(x.data);
+const rotulo=(q,v)=>q.tipo==="ce"?(v?"Certo":"Errado"):q.alternativas[v];
+const opcoesMaterias=lista=>[...new Set(lista.map(x=>x.m))].map(m=>`<option value="${m.id}">${esc(m.nome)} (${lista.filter(x=>x.m===m).length})</option>`).join("");
+function moldura(rota,html){
+  $("#main").innerHTML=`<div class="rede estudos"><div class="lateral"><nav>${navegacao(rota)}</nav>
+    <a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a></div>
+    <div class="centro">${html}</div><div class="direita">${painelPessoal(estatisticas())}</div></div>`;
+}
+function resumoErros(e){
+  const erros=caderno(e), hoje=erros.filter(vencida).length;
+  return `<div class="placares"><div><strong>${erros.length}</strong>Já erradas</div><div><strong>${hoje}</strong>Para hoje</div><div><strong>${erros.filter(x=>x.nivel===5).length}</strong>Dominadas</div></div>`;
+}
+function errosPagina(){
+  const e=estatisticas(), lista=caderno(e), hoje=lista.filter(vencida);
+  moldura("erros",`<h1>Caderno de erros</h1><section class="ficha">${resumoErros(e)}
+    ${hoje.length?'<a class="ir" href="#revisar">Iniciar revisão de hoje →</a>':'<p>Você está em dia com as revisões.</p>'}
+    <details><summary>Como funciona a revisão?</summary><p>Depois de um erro, revise em 1 dia. Acertos na data prevista ou depois agendam novas revisões em 3, 7, 15 e 30 dias. O quinto acerto marca a questão como dominada. Antecipar o treino mantém a data. Errar reinicia o ciclo.</p></details></section>
+    ${lista.length?`<div class="filtros"><select id="emateria" aria-label="Matéria"><option value="">Todas as matérias</option>${opcoesMaterias(lista)}</select>
+    <select id="estado" aria-label="Situação"><option value="">Todas</option><option value="dia">Hoje</option><option value="pend">Pendentes</option><option value="fim">Dominadas</option></select></div><div id="falhas"></div>`:
+    '<div class="ficha"><h3>Nenhum erro registrado</h3><p>As questões que você errar aparecerão aqui com a explicação e a data de revisão.</p><a href="#flashcards">Praticar flashcards →</a></div>'}`);
+  if(!lista.length)return;
+  function atualizar(){
+    const estado=$("#estado").value, mat=$("#emateria").value;
+    $("#falhas").innerHTML=lista.filter(x=>(!mat||mat===x.m.id)&&(!estado||(estado==="dia"?vencida(x):estado==="pend"?x.nivel<5:x.nivel===5))).map(x=>{
+      const {m,t,i,q,k}=x, h=st.historico[k], falhas=h.filter(a=>!a.ok);
+      return `<article class="ficha"><small>${esc(m.nome)} · Questão ${i+1}</small><h3>${esc(t.titulo)}</h3>
+        <p class="prazo">${prazoTexto(x)} · ${x.nivel}/5 revisões</p><p>${esc(q.enunciado)}</p>
+        <p>Último erro — ${esc(rotulo(q,falhas.at(-1).v))}</p>
+        <details><summary>Gabarito e explicação</summary><b>${esc(rotulo(q,q.gabarito))}</b><p>${esc(q.comentario)}</p><small>${esc(t.base||"")}</small></details>
+        <details><summary>Histórico · ${falhas.length} erro(s) em ${h.length} tentativa(s)</summary>${h.slice().reverse().map(a=>`<p>${a.quando?dataBR(a.quando):"Antes da atualização"} · ${a.ok?"Acerto":"Erro"} · ${esc(rotulo(q,a.v))}</p>`).join("")}</details>
+        <details><summary>Minhas anotações</summary><textarea maxlength="1200" aria-label="Anotação da questão" data-nota="${k}">${esc(st.notas?.["erro-"+k]||"")}</textarea><small>Salvamento automático neste navegador</small></details>
+        <div class="filtros"><a href="#post-${t.id}">Rever post</a><a href="#${t.id}">Teoria</a><a class="ir" href="#refazer-${k}">Refazer →</a></div></article>`;
+    }).join("")||"<p>Nenhuma questão neste filtro.</p>";
+  }
+  $("#falhas").oninput=ev=>{if(ev.target.dataset.nota)(st.notas ||= {})["erro-"+ev.target.dataset.nota]=ev.target.value;salvar();};
+  $("#emateria").onchange=$("#estado").onchange=atualizar;
+  atualizar();
+}
+function treinoPagina(id){
+  const e=estatisticas(), flash=id.startsWith("flashcards"), revisao=id==="revisar"||id.startsWith("refazer-");
+  const assunto=id.replace(/^(flashcards|praticar)-/,"");
+  const todosCards=id==="flashcards";
+  const base=id==="revisar"?caderno(e).filter(vencida):e.lista.filter(x=>id.startsWith("refazer-")?x.k===id.slice(8):
+    (todosCards||x.t.id===assunto)&&(!flash||x.q.tipo==="ce"));
+  const titulo=flash?"Flashcards":revisao?"Revisão":"Questões do post";
+  moldura(flash?"flashcards":revisao?"erros":"questoes",`<h1>${titulo}</h1>
+    ${todosCards?`<div class="filtros"><select id="fcMat" aria-label="Matéria"><option value="">Todas as matérias</option>${opcoesMaterias(base)}</select><label><input type="checkbox" id="fcSalvos"> Só salvos</label></div>`:""}
+    <div id="rodada" aria-live="polite"></div>`);
+  const box=$("#rodada");
+  let fila=base,pos=0,acertos=0;
+  function pintar(){
+    const item=fila[pos];
+    if(!item){
+      box.innerHTML=`<section class="ficha"><h3>${pos?`Rodada concluída · ${acertos} de ${pos} acertos`:"Nenhuma questão nesta seleção"}</h3><p><a href="#erros">Caderno de erros →</a></p><a href="#">Voltar ao feed</a> ${pos&&!revisao?'<button id="reiniciar" class="btn">Praticar novamente</button>':""}</section>`;
+      if($("#reiniciar")) $("#reiniciar").onclick=()=>{pos=acertos=0;pintar();};
+      return;
+    }
+    const {t,m,i,q,k}=item, ganho=!!premiadas()[k];
+    box.innerHTML=`<div class="pilha"><div class="cabCard"><span>${esc(m.nome)}</span><span>${pos+1} / ${fila.length}</span></div>
+      <progress value="${pos+1}" max="${fila.length}"></progress>
+      <div class="cabCard"><b>${esc(t.titulo)}</b>${flash?`<button id="guardar" aria-label="Salvar cartão" aria-pressed="${!!st.cartoes?.[k]}">${ico("salvo")}</button>`:""}</div>
+      <div class="face">${cartaoQuestao(q,i,{},pos+1)}</div>
+      <div class="rodCard">${ganho?"XP já recebido":"Primeiro acerto · +10 XP"}</div></div>
+      <div class="filtros"><a href="#post-${t.id}">Rever post</a><a href="#${t.id}">Aula completa</a><a href="#erros">Caderno de erros</a></div>`;
+    if($("#guardar"))$("#guardar").onclick=ev=>{
+      (st.cartoes ||= {})[k]=!st.cartoes[k];salvar();ev.currentTarget.setAttribute("aria-pressed",String(st.cartoes[k]));
+    };
+    box.querySelectorAll(".op").forEach(btn=>btn.onclick=()=>{
+      responder(t,btn);
+      const v=st.resp[t.id][i], ok=v===q.gabarito;
+      if(ok)acertos++;
+      const dados=estatisticas();
+      $("#xp").textContent=dados.xp+" XP";
+      $(".direita").innerHTML=painelPessoal(dados);
+      $(".face").innerHTML=`<div class="verso"><h2 class="${ok?"ok":"no"}">${ok?"Acertou!"+(ganho?"":" +10 XP"):"Vamos revisar"}</h2>
+        <p>Você marcou <b>${esc(rotulo(q,v))}</b></p><p>Gabarito — <b>${esc(rotulo(q,q.gabarito))}</b></p>
+        <p>${esc(q.comentario)}</p><small>${esc(t.base||"")}</small>
+        ${st.erros?.[k]?`<p class="prazo">Caderno de erros · ${prazoTexto(st.erros[k])}</p>`:""}</div>`;
+      $(".rodCard").innerHTML=`<button class="ir" id="seguir">${pos+1===fila.length?"Ver resultado":flash?"Próximo cartão ↑":"Próxima questão →"}</button>`;
+      $("#seguir").onclick=()=>{pos++;pintar();window.scrollTo(0,0);};
+      if(flash){
+        const card=$(".pilha");let inicio;
+        card.ontouchstart=ev=>{inicio=ev.touches[0].clientY;};
+        card.ontouchend=ev=>{if(inicio-ev.changedTouches[0].clientY>80&&card.getBoundingClientRect().bottom<=innerHeight)$("#seguir")?.click();};
+      }
+    });
+  }
+  if(todosCards)$("#fcMat").onchange=$("#fcSalvos").onchange=()=>{
+    fila=base.filter(x=>(!$("#fcMat").value||x.m.id===$("#fcMat").value)&&(!$("#fcSalvos").checked||st.cartoes?.[x.k]));
+    pos=acertos=0;pintar();
+  };
+  pintar();
+}
+
 function desafioAmigos(id){
   const seed=/^desafio-\d{1,8}$/.test(id)?Number(id.slice(8)):Number(new Date().toISOString().slice(0,10).replaceAll("-",""));
   const lista=estatisticas().lista;
@@ -606,7 +684,7 @@ function social(id){
   const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
     <div class="lateral"><nav>${navegacao(id)}</nav>
-    <a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a>
+    <a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
     ${!grupo&&!unico?vitrine():""}<div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
@@ -647,17 +725,6 @@ function social(id){
         if(acao==="curtidas")b.innerHTML=ico("gostar")+(st[acao][t.id]?"Curti":"Curtir");
         return;
       }
-      if(acao==="tentar"){delete st.resp[t.id][0];salvar();}
-      else if(b.classList.contains("op"))responder(t,b);
-      else return;
-      const novo=document.createElement("div");
-      novo.innerHTML=vistaPost(acha(t.id),publicacoes.findIndex(x=>x.t.id===t.id));
-      const bloco=novo.querySelector("details");
-      bloco.open=true;
-      post.querySelector("details").replaceWith(bloco);
-      const dados=estatisticas();
-      $(".direita").innerHTML=painelPessoal(dados);
-      $("#xp").textContent=dados.xp+" XP";
     };
   }
 }
@@ -667,7 +734,7 @@ function telaAcesso(criar){
     <div class="convite">
       <div class="marcaEntrada">${$(".logo").innerHTML}</div>
       <h1>Estuda junto,<br>passa <em>junto.</em></h1>
-      <p>Aprenda com os Clips, resolva questões e desafie seus amigos.</p>
+      <p>Aprenda com os flashcards, resolva questões e desafie seus amigos.</p>
       ${arte(0)}
     </div>
     <div class="opcoes">
@@ -696,18 +763,20 @@ function render() {
   $("#acesso").hidden=acesso||!!window.AUTH?.logado;
   const banco = id === "questoes";
   $("#nav-questoes").toggleAttribute("aria-current", banco);
-  observador?.disconnect();
-  document.querySelectorAll(".curta video").forEach(v=>v.pause());
-  const clips=id==="clips"||id.startsWith("clip-");
+  if(id==="clips"||id.startsWith("clip-")){location.replace("#flashcards");return;}
+  const treino=/^(flashcards($|-)|praticar-|revisar$|refazer-)/.test(id);
+  const estudo=treino||id==="erros";
+  const rota=id.startsWith("flashcards")?"flashcards":id.startsWith("praticar-")?"questoes":estudo?"erros":id;
   const desafio=id==="desafio"||id.startsWith("desafio-");
-  const rede = acesso || clips || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-");
+  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-");
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
   $("#xp").textContent=estatisticas().xp+" XP";
-  $("#rodas").innerHTML=navegacao(clips?"clips":x?"materias":id);
+  $("#rodas").innerHTML=navegacao(rota);
   if(acesso)telaAcesso(id==="cadastro");
-  else if(clips)paginaClips(id);
+  else if(id==="erros")errosPagina();
+  else if(treino)treinoPagina(id);
   else if(desafio)desafioAmigos(id);
   else if (rede) social(id);
   else if (banco) bancoQuestoes();
