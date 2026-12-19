@@ -87,3 +87,41 @@ body:not(.dados) .direita{display:none}
 .rapida summary{gap:5px;font-size:13px}
 .rapida summary b{font-size:11px}
 }
+.boas,.miniaturas,.controles{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.boas h1{font-size:18px;line-height:1.2;margin:0}
+.boas a,.verClip{font-size:13px;font-weight:700;color:var(--acc2)}
+.miniaturas{margin:16px 0 22px}
+.mini{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;width:33%;height:172px;overflow:hidden;border-radius:16px;background:#153562;color:white;padding:12px;line-height:1.2}
+.mini.constitucional{background:#103c42}
+.mini.civil{background:#372761}
+.mini img{position:absolute;top:-10%;width:178px;height:316px;left:50%;transform:translateX(-50%);clip-path:inset(13% 0 54%);z-index:-1}
+.mini span{position:absolute;top:8px;left:8px;background:#081230dd;font-size:11px;padding:4px 8px;border-radius:22px}
+.mini small{font-size:12px;color:#eee;margin-top:4px}
+.mini:hover{box-shadow:0 0 0 3px var(--acc)}
+.verClip{display:block;margin-bottom:10px}
+.rede.cinema{padding-block:6px}
+.rolagem{height:calc(100dvh - 78px);scroll-snap-type:y mandatory;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;background:#080f20;border-radius:20px}
+.curta{scroll-snap-align:start;scroll-snap-stop:always;height:100%;display:flex;flex-direction:column;align-items:center;color:white;gap:6px;padding-bottom:10px}
+.curta video{min-height:0;width:100%;flex:1;object-fit:contain}
+.controles{width:min(100%,410px);padding-inline:8px;gap:2px}
+.rede .controles button.valer{background:#ff805d;color:#081230;border-radius:30px;padding:9px 15px}
+.controles button{min-height:42px;min-width:40px}
+.curta a{font-size:13px;color:#c7d5ff}
+#pergunta{background:var(--bg);color:var(--ink);border-radius:22px;border:0;width:min(92vw,510px);max-height:85dvh}
+#pergunta::backdrop{background:#060b1ac9}
+#fechar{float:right}
+#avancar[hidden]{display:none}
+@media(max-width:1050px){
+.rolagem{height:calc(100dvh - 144px - env(safe-area-inset-bottom))}
+#rodas a{font-size:10px}
+}
+@media(max-width:790px){
+.rede.cinema{padding:0}
+.rolagem{width:100%;height:calc(100dvh - 128px - env(safe-area-inset-bottom));border-radius:0}
+.miniaturas{gap:6px;margin:10px 0 14px}
+.mini{height:145px;padding:8px;border-radius:12px;font-size:13px}
+.mini img{width:132px;height:235px;top:-9%}
+.mini small{font-size:10px}
+.boas h1{font-size:16px;max-width:200px}
+.boas a{font-size:12px;text-align:right}
+}

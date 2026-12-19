@@ -401,6 +401,7 @@ function estatisticas(){
   return {lista,feitas,certas,xp,hoje,sequencia};
 }
 const icones={
+ clips:"M3 3h18v18H3ZM10 8l6 4-6 4Z",
  feed:"M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
  livro:"M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15",
  questao:"M9 4H4v17h16V4h-5M9 2h6v5H9zM8 14l3 3 5-6",
@@ -413,7 +414,7 @@ const icones={
  raio:"M14 2 4 14h7l-1 8 10-13h-7Z"
 };
 function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="${icones[id]}"/></svg>`;}
-const atalhos=[["","feed","Feed"],["materias","livro","Matérias"],["questoes","questao","Questões"],["ranking","trofeu","Ranking"],["perfil","perfil","Perfil"]];
+const atalhos=[["","feed","Feed"],["clips","clips","Clips"],["materias","livro","Matérias"],["questoes","questao","Questões"],["ranking","trofeu","Ranking"],["perfil","perfil","Perfil"]];
 const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
 const editoriais={
  "penal-dolo-culpa":["Dolo eventual ou culpa consciente?","Nos dois casos, a pessoa prevê o resultado. A diferença está na atitude diante do risco.","No dolo eventual, o agente assume o risco de produzir o resultado. Na culpa consciente, confia que conseguirá evitá-lo. A mera previsão, sozinha, não resolve a questão."],
@@ -452,12 +453,12 @@ function vistaPost({m,t},n){
     <div class="autor"><span class="selo"><svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">${$(".logo svg").innerHTML}</svg></span><div><b>Aprovadex</b><small>${esc(m.nome)}</small></div>
     <button data-acao="salvos" aria-label="Salvar publicação" aria-pressed="${!!salvo}">${ico("salvo")}</button></div>
     <div class="capa cor${n%4}"><div><small>${t.id.endsWith("fundamentos")?"LEI EM FOCO":"DIREITO NA PRÁTICA"}</small><h2>${esc(titulo)}</h2></div>${arte(n)}</div>
-    <div class="textoPost">${chamada?`<p>${esc(chamada)}</p>`:""}${teoria?`<p>${esc(teoria)}</p>`:""}
+    <div class="textoPost">${curtas.some(([s])=>s+"-fundamentos"===t.id)?`<a class="verClip" href="#clip-${m.id}">▶ Assistir ao Clip · 24 s</a>`:""}${chamada?`<p>${esc(chamada)}</p>`:""}${teoria?`<p>${esc(teoria)}</p>`:""}
     <a href="#${t.id}">Ver aula e referências →</a></div>
     <div class="acoes"><button data-acao="curtidas" aria-pressed="${!!curtida}">${ico("gostar")}${curtida?"Curti":"Curtir"}</button>
     <button data-acao="nota">${ico("nota")}${st.notas?.[t.id]?"Minha nota":"Anotar"}</button>
     <button data-acao="enviar">${ico("enviar")}Compartilhar</button></div>
-    <form hidden class="anotar"><textarea maxlength="1200" aria-label="Anotação privada" placeholder="Sua anotação neste navegador">${esc(st.notas?.[t.id]||"")}</textarea><button class="btn">Salvar nota</button></form>
+    <form hidden class="anotar"><textarea maxlength="1200" aria-label="Anotação privada" placeholder="Sua anotação neste navegador">${esc(st.notas?.[t.id]||"")}</textarea><button class="btn">Salvar nota</button> <button type="button" data-acao="discutir">Enviar para debate ↗</button></form>
     <details class="rapida"><summary>${ico("raio")}Teste seu conhecimento <b>${premio?"10 XP ganhos":"+10 XP"}</b></summary>
     ${cartaoQuestao(t.questoes[0],0,st.resp[t.id]||{},1)}
     ${0 in (st.resp[t.id]||{})?'<button data-acao="tentar">Tentar novamente</button>':""}</details></article>`;
@@ -486,6 +487,108 @@ function perfilSocial(e,ranking){
     ${[[e.xp>=10,"Primeiro acerto"],[e.xp>=100,"10 questões certas"],[e.sequencia>=7,"7 dias seguidos"]].map(([ok,titulo])=>`<p>${ok?"✓":"○"} ${titulo}</p>`).join("")}</section><section class="ficha"><h3>Histórico de questões</h3>${e.feitas.map(({t,i,q})=>`<details><summary>${st.resp[t.id][i]===q.gabarito?"✓":"✗"} ${esc(t.titulo)} · ${i+1}</summary><p>${esc(q.enunciado)}</p><p>${esc(q.comentario)}</p><a href="#${t.id}">Rever aula</a></details>`).join("")||"Você ainda não respondeu questões."}</section>`}
   `;
 }
+const curtas=[
+  ["consumidor","Compras online","Mudou de ideia?"],
+  ["constitucional","Constitucional","Pedir licença?"],
+  ["civil","Direito Civil","Quando começa?"]
+];
+const caminhoClip=s=>"clips/"+s;
+function vitrine(){
+  return `<section class="vitrine"><div class="boas"><h1>Rede social de estudos jurídicos</h1><a href="#desafio">Desafiar amigos</a></div>
+    <div class="miniaturas">${curtas.map(([s,tema,titulo])=>`<a href="#clip-${s}" class="mini ${s}"><span>Clips · 0:24</span><img src="${caminhoClip(s)}.jpg" alt=""><strong>${titulo}</strong><small>${tema}</small></a>`).join("")}</div></section>`;
+}
+async function enviarEstudo(text,url){
+  try{
+    if(navigator.share){await navigator.share({title:"Aprovadex",text,url});return;}
+    await navigator.clipboard.writeText(text+" "+url);
+    alert("Texto e link copiados.");
+  }catch(e){if(e.name!=="AbortError")prompt("Copie para compartilhar",text+" "+url);}
+}
+function linkEstudo(hash){return location.href.split("#")[0]+"#"+hash;}
+let observador;
+function paginaClips(id){
+  const ordem=curtas.slice();
+  const primeiro=ordem.findIndex(([s])=>id==="clip-"+s);
+  if(primeiro>0)ordem.push(...ordem.splice(0,primeiro));
+  $("#main").innerHTML=`<div class="rede cinema">
+    <div class="lateral"><nav>${navegacao("clips")}</nav><a href="#salvos">${ico("salvo")}Salvos</a></div>
+    <div class="rolagem" tabindex="0" aria-label="Clips jurídicos">${ordem.map(([s,tema,titulo],n)=>{
+      const {t}=acha(s+"-fundamentos");
+      return `<article class="curta" data-id="${t.id}">
+        <video muted playsinline controls preload="metadata" aria-label="${titulo} Vídeo sem áudio" poster="clips/${s}.jpg" src="clips/${s}.mp4"></video>
+        <div class="controles"><button data-fn="gostar" aria-label="Curtir" aria-pressed="${!!st.curtidas?.[t.id]}">${ico("gostar")}</button>
+        <button data-fn="salvar" aria-label="Salvar" aria-pressed="${!!st.salvos?.[t.id]}">${ico("salvo")}</button>
+        <button data-fn="enviar" aria-label="Compartilhar">${ico("enviar")}</button>
+        <button data-fn="quiz" class="valer">${premiadas()[chaveQ(t,0)]?"Revisar":"Quiz +10 XP"}</button>
+        <button data-fn="proximo" aria-label="Próximo vídeo">↓</button></div>
+        <a href="#${t.id}">${n+1}/3 · ${tema} · Ver aula →</a>
+        </article>`;
+    }).join("")}</div>
+    <div class="direita"><h2>Clips jurídicos</h2><p>Deslize para cima para mudar de aula. Cada primeiro acerto vale 10 XP.</p><a href="#desafio">Desafiar amigos →</a></div>
+    <dialog id="pergunta"><button id="fechar" aria-label="Fechar">✕</button><div id="conteudoQuiz"></div></dialog></div>`;
+  const modal=$("#pergunta"), caixa=$("#conteudoQuiz");
+  $("#fechar").onclick=()=>modal.close();
+  const videos=[...document.querySelectorAll(".curta video")];
+  const reduz=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  observador=new IntersectionObserver(entries=>entries.forEach(({target:v,intersectionRatio:r})=>{
+    if(r<.7)v.pause();
+    else if(!reduz&&!modal.open&&!v.ended)v.play().catch(()=>{});
+  }),{root:$(".rolagem"),threshold:[.7]});
+  videos.forEach((v,n)=>{
+    const post=v.parentElement, {t}=acha(post.dataset.id);
+    const quiz=()=>{
+      v.pause();
+      caixa.innerHTML=cartaoQuestao(t.questoes[0],0,st.resp[t.id]||{},1)+
+        (0 in (st.resp[t.id]||{})?'<button class="btn" id="outra">Refazer questão</button>':"");
+      caixa.querySelectorAll(".op").forEach(btn=>btn.onclick=()=>{
+        responder(t,btn);$("#xp").textContent=estatisticas().xp+" XP";
+        if(premiadas()[chaveQ(t,0)])post.querySelector(".valer").textContent="Revisar";
+        quiz();
+      });
+      if($("#outra"))$("#outra").onclick=()=>{delete st.resp[t.id][0];salvar();quiz();};
+      if(!modal.open)modal.showModal();
+    };
+    v.onended=()=>{if(v.isConnected)quiz();};
+    post.querySelector(".controles").onclick=ev=>{
+      const btn=ev.target.closest("button");if(!btn)return;
+      const fn=btn.dataset.fn;
+      if(fn==="quiz")return quiz();
+      if(fn==="proximo")return videos[(n+1)%videos.length].parentElement.scrollIntoView({block:"nearest",behavior:reduz?"instant":"smooth"});
+      if(fn==="enviar")return enviarEstudo(ordem[n][2],linkEstudo("clip-"+ordem[n][0]));
+      const k=fn==="salvar"?"salvos":"curtidas";
+      (st[k] ||= {})[t.id]=!st[k][t.id];salvar();
+      btn.setAttribute("aria-pressed",String(st[k][t.id]));
+    };
+    observador.observe(v);
+  });
+}
+function desafioAmigos(id){
+  const seed=/^desafio-\d{1,8}$/.test(id)?Number(id.slice(8)):Number(new Date().toISOString().slice(0,10).replaceAll("-",""));
+  const lista=estatisticas().lista;
+  const rodada=Array.from({length:5},(_,i)=>lista[(seed+i*17)%lista.length]);
+  let etapa=0,pontos=0;
+  function mostrar(){
+    const item=rodada[etapa];
+    $("#main").innerHTML=`<div class="rede"><div class="lateral"><nav>${navegacao("")}</nav></div>
+      <div class="centro"><h1>Desafio entre amigos</h1><section class="ficha">
+      <p>Compartilhe o link e compare os resultados da mesma rodada de 5 questões. Cada um joga no próprio aparelho.</p>
+      <button class="btn" id="convite">${item?"Convidar amigos ↗":"Compartilhar resultado ↗"}</button>
+      <div aria-live="polite">${item?cartaoQuestao(item.q,item.i,{},etapa+1):`<h2>${pontos} de 5 acertos</h2><a href="#desafio-${(seed+1)%100000000}">Nova rodada →</a>`}</div>
+      <button id="avancar" class="btn" hidden>Continuar →</button></section></div></div>`;
+    $("#convite").onclick=()=>enviarEstudo((item?"Teste seus conhecimentos jurídicos!":"Acertei "+pontos+" de 5 no Aprovadex!")+" Topa o desafio?",linkEstudo("desafio-"+seed));
+    $("#main").querySelectorAll(".op").forEach(btn=>btn.onclick=()=>{
+      responder(item.t,btn);
+      const r=st.resp[item.t.id];
+      if(r[item.i]===item.q.gabarito)pontos++;
+      $("#xp").textContent=estatisticas().xp+" XP";
+      $("#main [aria-live]").innerHTML=cartaoQuestao(item.q,item.i,r,etapa+1);
+      $("#avancar").hidden=false;
+      $("#avancar").onclick=()=>{etapa++;mostrar();};
+    });
+  }
+  mostrar();
+}
+
 function social(id){
   const e=estatisticas();
   const perfil=["perfil","ranking"].includes(id);
@@ -497,7 +600,7 @@ function social(id){
     <a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
-    <div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
+    ${!grupo&&!unico?vitrine():""}<div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
     ${unico?"":`<select id="assunto" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.filter(m=>publicacoes.some(x=>x.m===m)).map(m=>`<option value="${m.id}" ${m.id===filtroSocial?"selected":""}>${esc(m.nome)}</option>`).join("")}</select>`}</div>
     ${lista.slice(0,limiteFeed).map(x=>vistaPost(x,publicacoes.indexOf(x))).join("")||'<p class="ficha">Nenhuma publicação aqui. <a href="#">Ver feed</a></p>'}
     ${lista.length>limiteFeed?'<button class="btn" id="maisPosts">Mais publicações ↓</button>':""}`}</div>
@@ -515,6 +618,7 @@ function social(id){
       const b=ev.target.closest("button");
       if(!b)return;
       const acao=b.dataset.acao;
+      if(acao==="discutir")return enviarEstudo(form.querySelector("textarea").value.trim()||t.titulo,linkEstudo("post-"+t.id));
       if(acao==="nota"){form.hidden=!form.hidden;if(!form.hidden)form.querySelector("textarea").focus();return;}
       if(acao==="enviar"){
         const url=location.href.split("#")[0]+"#post-"+t.id;
@@ -551,13 +655,19 @@ function render() {
   const ehCom = id === "comunidade" || id in PAGINAS;
   const banco = id === "questoes";
   $("#nav-questoes").toggleAttribute("aria-current", banco);
-  const rede = !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-");
+  observador?.disconnect();
+  document.querySelectorAll(".curta video").forEach(v=>v.pause());
+  const clips=id==="clips"||id.startsWith("clip-");
+  const desafio=id==="desafio"||id.startsWith("desafio-");
+  const rede = clips || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-");
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
   $("#xp").textContent=estatisticas().xp+" XP";
-  $("#rodas").innerHTML=navegacao(x?"materias":id);
-  if (rede) social(id);
+  $("#rodas").innerHTML=navegacao(clips?"clips":x?"materias":id);
+  if(clips)paginaClips(id);
+  else if(desafio)desafioAmigos(id);
+  else if (rede) social(id);
   else if (banco) bancoQuestoes();
   else if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];
   else if (x) topico(x.m, x.t);
