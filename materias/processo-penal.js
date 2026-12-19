@@ -2,6 +2,11 @@
 (window.MATERIAS = window.MATERIAS || []).push({
   id: "processo-penal",
   nome: "Processo Penal",
+  leis: [
+    { nome: "Código de Processo Penal (Planalto)", url: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm" },
+    { nome: "Código Penal (Planalto)", url: "https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm" },
+    { nome: "Constituição Federal (Planalto)", url: "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm" }
+  ],
   topicos: [
     {
       id: "pp-inquerito",
