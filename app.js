@@ -21,6 +21,7 @@ function salvar() {
     });
   }, 600);
 }
+const com = { status: "carregando", posts: [], resps: [], reacs: [], dens: [], nomes: {}, pode: null, abertos: new Set(), pend: false };
 let usr = null, meuId = null, souDono = false;
 (async () => {
   try {
@@ -48,7 +49,6 @@ let usr = null, meuId = null, souDono = false;
 })();
 
 // ---------- comunidade ----------
-const com = { status: "carregando", posts: [], resps: [], reacs: [], dens: [], nomes: {}, pode: null, abertos: new Set(), pend: false };
 const TIPOS = { duvida: "Dúvida", conquista: "Conquista", resumo: "Resumo", geral: "Geral" };
 function iniciaComunidade() {
   const t = setTimeout(() => { if (com.status === "carregando") { com.status = "lento"; atualizaCom(); } }, 10000);
@@ -240,7 +240,7 @@ function inicio() {
 function topico(m, t) {
   abertas.add(m.id);
   if (st.ultimo !== t.id) { st.ultimo = t.id; salvar(); }
-  const head = `<div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}`;
+  const head = `<div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Doutrina de referência: ${esc(t.doutrina)}</p>` : ""}`;
   if (t.status !== "pronto") {
     $("#main").innerHTML = head + `<div class="vazio"><h3>Aguardando seu material</h3><p>Este tópico ainda não tem conteúdo. Envie o material na conversa com o Claude para que ele seja revisado, atualizado e publicado aqui com resumo, mapa mental e questões.</p></div>`;
     return;
