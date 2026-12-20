@@ -5,85 +5,97 @@ TOPICO("penal-fato-tipico", {
   doutrina: "ARAÚJO, Fábio Roque. Curso de Direito Penal: parte geral. 2. ed. Salvador: Juspodivm, 2019; BITENCOURT, Cezar Roberto. Tratado de Direito Penal. 25. ed. São Paulo: Saraiva, 2019; BRUNO, Aníbal. Comentários ao Código Penal. v. II. Rio de Janeiro: Forense, 1969; CAPEZ, Fernando. Curso de Direito Penal: parte geral. 9. ed. São Paulo: Saraiva, 2005; CARVALHO FILHO, Aloysio de. Comentários ao Código Penal. v. IV. Rio de Janeiro: Forense, 1953; CUNHA, Rogério Sanches. Manual de Direito Penal: parte geral. 4. ed. Salvador: Juspodivm, 2016; ESTEFAM, André. Direito Penal: parte geral. São Paulo: Saraiva, 2010; GONÇALVES, Victor Eduardo Rios; BALTAZAR JUNIOR, José Paulo. Legislação Penal Especial. 2. ed. São Paulo: Saraiva, 2016; HUNGRIA, Nelson; FRAGOSO, Heleno Cláudio. Comentários ao Código Penal. v. I. 5. ed. Rio de Janeiro: Forense, 1977-1978; LISZT, Franz von. Tratado de Direito Penal Alemão. t. I. Campinas: Russell, 2003; MIRABETE, Julio Fabbrini. Manual de Direito Penal. 23. ed. São Paulo: Atlas, 2006; REALE JÚNIOR, Miguel. Teoria do delito. 2. ed. São Paulo: Revista dos Tribunais, 2000; MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. Rio de Janeiro: Método, 2026.",
   atualizacao: "Inclui a tese do STF no Tema 506 da Repercussão Geral (posse de maconha para consumo pessoal).",
   resumo: `
-<h3>Conceito de crime</h3>
-<p><b>Critério legal.</b> O art. 1º da Lei de Introdução ao Código Penal distingue: crime é a infração punida com reclusão ou detenção (isolada, alternativa ou cumulativamente com multa); contravenção é a punida com prisão simples ou multa, isolada ou cumulativamente. A diferença entre os dois é de grau, não de essência.</p>
-<p><b>Art. 28 da Lei de Drogas.</b> Masson entende que a posse de droga para consumo pessoal continua sendo crime, apesar de não prever pena de prisão. Mas atenção à atualização: no Tema 506 da Repercussão Geral, o STF decidiu que <b>não comete infração penal</b> quem adquire, guarda ou transporta <b>maconha</b> para consumo pessoal. A conduta segue ilícita fora do direito penal, com apreensão da droga, advertência e medida educativa. A tese vale apenas para a maconha; para as demais drogas, o art. 28 continua plenamente aplicável.</p>
-<p><b>Critério analítico.</b> Analisa a estrutura do crime:</p>
-<ul>
-<li><b>Tripartido:</b> fato típico, ilicitude e culpabilidade. É possível ser finalista e tripartido (o próprio Welzel era).</li>
-<li><b>Bipartido:</b> fato típico e ilicitude; a culpabilidade seria pressuposto da pena. Quem adota essa corrente precisa ser finalista, pois, no sistema clássico, dolo e culpa estavam na culpabilidade.</li>
-<li><b>Quadripartido:</b> inclui a punibilidade. É minoritário, porque a punibilidade é consequência do crime, não elemento dele.</li>
-</ul>
-<p>Para Masson, não há resposta segura sobre qual conceito o Código adotou. Ele aponta indícios da concepção bipartida após a reforma de 1984: o art. 23 diz que "não há crime" quando falta ilicitude, enquanto os dispositivos sobre culpabilidade falam em "isento de pena".</p>
+<p><b>Roteiro:</b> 1. O que é crime · 2. Crime e contravenção · 3. O conceito analítico · 4. Os elementos do fato típico · 5. Conduta e as teorias da ação · 6. Quando não há conduta · 7. Omissão · 8. Resultado · 9. Nexo causal e concausas · 10. Imputação objetiva · 11. Tipicidade · 12. Classificações dos crimes · 13. Quadro de revisão.</p>
 
-<div class="ex"><b>Crime x contravenção na prática.</b> Vias de fato (empurrão sem lesão) é contravenção (art. 21 da LCP), punida com prisão simples ou multa. Se o empurrão causa um arranhão comprovado por laudo, há lesão corporal leve, crime punido com detenção. Diferenças práticas: a contravenção não admite tentativa punível (art. 4º da LCP), só se aplica a lei brasileira à contravenção praticada no Brasil (art. 2º da LCP) e a pena máxima de cumprimento é de 5 anos (art. 10 da LCP).</div>
-<h3>Elementos do fato típico</h3>
-<p>No crime material consumado: <b>conduta, resultado naturalístico, nexo causal e tipicidade</b>. Nos crimes formais, de mera conduta e na tentativa, bastam conduta e tipicidade.</p>
+<h3>1. O que é crime</h3>
+<p>Parece uma pergunta simples, mas a resposta depende do ângulo. Pelo critério <b>material</b>, crime é a conduta que lesa ou expõe a perigo um bem jurídico relevante. Pelo critério <b>formal</b>, crime é o que a lei descreve como crime. E pelo critério <b>analítico</b>, que é o que interessa para resolver questões, crime é um conjunto de elementos que precisam estar presentes ao mesmo tempo. Toda a teoria do crime que você vai estudar daqui em diante é a análise desses elementos, um por um.</p>
 
-<h3>Conduta</h3>
-<p>Para a teoria <b>clássica (causal)</b>, conduta é o movimento corporal voluntário que causa modificação no mundo exterior; dolo e culpa ficavam na culpabilidade. Para a <b>finalista</b> (Welzel), conduta é o comportamento humano dirigido a um fim; dolo e culpa passam para o fato típico. A doutrina majoritária vê no CP, após 1984, a adoção do finalismo.</p>
-<p><b>Exclusão da conduta</b> (o fato é atípico): caso fortuito e força maior, coação física irresistível, movimentos reflexos e estados de inconsciência (sonambulismo, hipnose). Não confunda com coação <b>moral</b> irresistível, que afasta a culpabilidade (art. 22).</p>
+<h3>2. Crime e contravenção</h3>
+<p>O Brasil adota o sistema <b>dualista</b> (ou binário): as infrações penais se dividem em crimes (ou delitos) e contravenções. A distinção está na Lei de Introdução ao Código Penal:</p>
+<blockquote><b>LICP, art. 1º.</b> Considera-se crime a infração penal que a lei comina pena de reclusão ou de detenção, quer isoladamente, quer alternativa ou cumulativamente com a pena de multa; contravenção, a infração penal a que a lei comina, isoladamente, pena de prisão simples ou de multa, ou ambas, alternativa ou cumulativamente.</blockquote>
+<p>Repare que o critério é só a <b>espécie de pena</b>. Não há diferença de essência entre crime e contravenção: a diferença é de grau. A contravenção é o "crime anão", reservado às condutas menos graves.</p>
+<div class="ex">dar um empurrão em alguém, sem causar lesão, é a contravenção de vias de fato (art. 21 da LCP), punida com prisão simples ou multa. Se o empurrão causa um arranhão comprovado por laudo, há lesão corporal leve, crime punido com detenção.</div>
+<p>Há diferenças práticas importantes: a tentativa de contravenção não é punível (art. 4º da LCP); a lei brasileira só se aplica à contravenção praticada no Brasil (art. 2º da LCP); e o tempo máximo de cumprimento da prisão simples é de 5 anos (art. 10 da LCP).</p>
+<p>E o art. 28 da Lei de Drogas, que pune a posse para consumo pessoal sem prever prisão? Masson entende que continua sendo crime. Mas atenção à atualização: no <b>Tema 506</b> da repercussão geral, o STF decidiu que <b>não comete infração penal</b> quem adquire, guarda ou transporta <b>maconha</b> para consumo pessoal. A conduta continua ilícita fora do Direito Penal, com apreensão da droga, advertência e medida educativa. A tese vale apenas para a maconha; para as demais drogas, o art. 28 continua plenamente aplicável.</p>
 
-<div class="tabela scroll"><table>
-<tr><th>Teoria da conduta</th><th>Onde ficam dolo e culpa</th><th>Crítica principal</th></tr>
-<tr><td>Causal ou naturalista (Liszt, Beling)</td><td>Na culpabilidade</td><td>Não explica a omissão nem a tentativa</td></tr>
-<tr><td>Neokantista</td><td>Na culpabilidade, ao lado de elementos normativos</td><td>Mantém a base causal</td></tr>
-<tr><td>Finalista (Welzel)</td><td>No fato típico (tipo subjetivo)</td><td>Dificuldade com os crimes culposos, em que o fim do agente é lícito</td></tr>
-<tr><td>Social da ação</td><td>No fato típico; conduta é o comportamento socialmente relevante</td><td>Conceito de "relevância social" muito vago</td></tr>
-<tr><td>Funcionalistas (Roxin, Jakobs)</td><td>No fato típico, com acréscimo de critérios normativos (imputação objetiva)</td><td>Abstração excessiva, especialmente em Jakobs</td></tr>
-</table></div>
-<div class="ex"><b>Ausência de conduta.</b> Um motorista sofre um mal súbito imprevisível ao volante e atropela um pedestre: não houve conduta voluntária, o fato é atípico. Um empregado é empurrado violentamente por um colega e quebra uma vitrine: coação física irresistível, sem conduta. Já o caixa de banco que entrega o dinheiro porque um assaltante ameaça matar seu filho age sob coação <b>moral</b>: há conduta, mas a culpabilidade é excluída e o coator responde pelo crime (art. 22).</div>
-<h3>Omissão</h3>
-<p><b>Crimes omissivos próprios:</b> a omissão está descrita no tipo (omissão de socorro, art. 135). <b>Omissivos impróprios (comissivos por omissão):</b> o agente tinha o dever jurídico de evitar o resultado e responde por ele.</p>
-<blockquote><b>CP, art. 13, § 2º.</b> A omissão é penalmente relevante quando o omitente devia e podia agir para evitar o resultado. O dever de agir incumbe a quem: a) tenha por lei obrigação de cuidado, proteção ou vigilância; b) de outra forma, assumiu a responsabilidade de impedir o resultado; c) com seu comportamento anterior, criou o risco da ocorrência do resultado.</blockquote>
+<h3>3. O conceito analítico</h3>
+<p>Quais são os elementos do crime? Há três correntes.</p>
+<p>Para a corrente <b>tripartida</b>, crime é fato típico, ilícito e culpável. É a posição majoritária na doutrina. E não há incompatibilidade entre ser finalista e tripartido: o próprio Welzel era.</p>
+<p>Para a corrente <b>bipartida</b>, crime é fato típico e ilícito; a culpabilidade seria apenas pressuposto da pena. Quem adota essa corrente precisa ser finalista, porque, no sistema clássico, dolo e culpa estavam na culpabilidade, e retirá-la do crime deixaria o crime sem dolo nem culpa.</p>
+<p>A corrente <b>quadripartida</b> inclui a punibilidade. É minoritária, porque a punibilidade é consequência do crime, e não elemento dele: o crime prescrito continua tendo existido.</p>
+<p>Para Masson, não há resposta segura sobre qual conceito o Código adotou. Ele aponta um indício da concepção bipartida: quando falta ilicitude, o art. 23 diz que "não há crime", mas, quando falta culpabilidade, os dispositivos dizem que o agente é "isento de pena".</p>
 
-<div class="ex"><b>As três fontes do dever de agir.</b> a) <b>Lei:</b> a mãe que deixa de alimentar o bebê, que morre de inanição, responde por homicídio (doloso ou culposo, conforme o caso), e não por simples abandono. b) <b>Assunção da responsabilidade (garante contratual ou de fato):</b> o salva-vidas contratado que assiste ao afogamento sem agir; a babá que, mesmo sem contrato formal, assumiu cuidar da criança na piscina. c) <b>Ingerência (comportamento anterior):</b> quem, por brincadeira, empurra na piscina um amigo que não sabe nadar e depois não o socorre responde pela morte.</div>
-<div class="alerta">O garante só responde se <b>podia</b> agir (poder físico de evitar o resultado). O salva-vidas que não sabe que há alguém se afogando, porque está do outro lado da praia em outro salvamento, não responde. Lembre ainda: o omitente comum, que não é garante, responde só por omissão de socorro (art. 135), nunca pelo resultado.</div>
-<h3>Resultado</h3>
-<p><b>Jurídico (normativo):</b> lesão ou perigo de lesão ao bem jurídico; todo crime tem. <b>Naturalístico:</b> modificação no mundo exterior. Pela relação com ele, os crimes se dividem em:</p>
-<div class="tabela scroll"><table>
-<tr><th>Classificação</th><th>Resultado naturalístico</th><th>Exemplo</th></tr>
-<tr><td>Material</td><td>Previsto e exigido para a consumação</td><td>Homicídio</td></tr>
-<tr><td>Formal (consumação antecipada)</td><td>Previsto, mas dispensável; se ocorrer, é exaurimento</td><td>Extorsão (Súmula 96 do STJ)</td></tr>
-<tr><td>De mera conduta</td><td>Não existe</td><td>Violação de domicílio</td></tr>
-</table></div>
+<h3>4. Os elementos do fato típico</h3>
+<p>O fato típico é o primeiro degrau. No crime <b>material consumado</b>, ele tem quatro elementos: <b>conduta</b>, <b>resultado naturalístico</b>, <b>nexo causal</b> e <b>tipicidade</b>. Nos crimes formais, nos de mera conduta e na tentativa, não há resultado naturalístico (ou ele não é necessário), e por isso bastam conduta e tipicidade.</p>
 
-<h3>Relação de causalidade</h3>
+<h3>5. Conduta e as teorias da ação</h3>
+<p>A conduta é o comportamento humano que interessa ao Direito Penal. Mas o que exatamente é uma conduta? A história da teoria do crime é, em grande parte, a história dessa pergunta.</p>
+<p>Para a teoria <b>clássica</b> (causal ou naturalista), de Liszt e Beling, conduta é o movimento corporal voluntário que causa uma modificação no mundo exterior. O conteúdo da vontade (o que o agente queria) não importava aqui; dolo e culpa ficavam na culpabilidade. A crítica principal é que ela não explica bem a omissão (onde está o movimento corporal de quem não faz nada?) nem a tentativa (como saber que alguém tentou matar, e não ferir, sem olhar para sua vontade?). A teoria <b>neokantista</b> manteve essa base causal, acrescentando elementos de valor.</p>
+<p>Para a teoria <b>finalista</b>, de Hans Welzel, conduta é o comportamento humano dirigido a um fim. A grande virada foi levar o dolo e a culpa da culpabilidade para o fato típico. Faz sentido: quem aponta uma arma para alguém e atira está fazendo algo muito diferente se quer matar ou se acredita que a arma está descarregada. A doutrina majoritária vê no Código Penal, após a reforma de 1984, a adoção do finalismo. A crítica é a dificuldade com os crimes culposos, em que a finalidade do agente é lícita (quem dirige em alta velocidade quer chegar ao trabalho, e não matar).</p>
+<p>A teoria <b>social da ação</b> define conduta como o comportamento socialmente relevante, conceito criticado por ser vago. E as teorias <b>funcionalistas</b> (Roxin e Jakobs) mantêm dolo e culpa no fato típico, acrescentando critérios normativos, como a imputação objetiva.</p>
+
+<h3>6. Quando não há conduta</h3>
+<p>Se a conduta exige vontade, não há conduta quando a vontade está ausente. Nessas hipóteses, o fato é <b>atípico</b>. São elas: o <b>caso fortuito</b> e a <b>força maior</b>; a <b>coação física irresistível</b>; os <b>movimentos reflexos</b>; e os <b>estados de inconsciência</b>, como o sonambulismo e a hipnose.</p>
+<div class="ex">um motorista sofre um mal súbito imprevisível ao volante e atropela um pedestre: não houve conduta voluntária, e o fato é atípico. Um empregado é empurrado violentamente por um colega e quebra uma vitrine: coação física irresistível, sem conduta.</div>
+<div class="alerta">não confunda coação <b>física</b> com coação <b>moral</b> irresistível. O caixa de banco que entrega o dinheiro porque um assaltante ameaça matar seu filho age com vontade, embora viciada: há conduta, mas a culpabilidade é excluída (art. 22), e o coator responde pelo crime. A coação física exclui a conduta; a moral, a culpabilidade.</div>
+
+<h3>7. Omissão</h3>
+<p>Também se pode cometer crime deixando de agir. Há duas espécies de crimes omissivos.</p>
+<p>Nos <b>omissivos próprios</b>, a própria lei descreve uma omissão. O exemplo é a omissão de socorro (art. 135): quem deixa de prestar assistência à pessoa ferida responde por esse crime, e só por ele, mesmo que a vítima morra.</p>
+<p>Nos <b>omissivos impróprios</b> (ou comissivos por omissão), o agente tinha o dever jurídico de evitar o resultado e, por não tê-lo evitado, <b>responde pelo resultado</b> como se o tivesse causado. É a figura do <b>garante</b> (ou garantidor):</p>
+<blockquote><b>CP, art. 13, § 2º.</b> A omissão é penalmente relevante quando o omitente devia e podia agir para evitar o resultado. O dever de agir incumbe a quem:<br>a) tenha por lei obrigação de cuidado, proteção ou vigilância;<br>b) de outra forma, assumiu a responsabilidade de impedir o resultado;<br>c) com seu comportamento anterior, criou o risco da ocorrência do resultado.</blockquote>
+<p>Veja as três fontes do dever de agir. Pela <b>lei</b> (alínea "a"): a mãe que deixa de alimentar o bebê, que morre de inanição, responde por homicídio (doloso ou culposo, conforme o caso), e não por simples abandono. Pela <b>assunção da responsabilidade</b> (alínea "b"): o salva-vidas contratado que assiste ao afogamento sem agir; ou a babá que, mesmo sem contrato formal, assumiu cuidar da criança na piscina. Pela <b>ingerência</b>, isto é, pelo comportamento anterior que criou o risco (alínea "c"): quem, por brincadeira, empurra na piscina um amigo que não sabe nadar e depois não o socorre responde pela morte.</p>
+<div class="alerta">o garante só responde se <b>podia</b> agir. O salva-vidas que está do outro lado da praia, em outro salvamento, e nem sabe do afogamento, não responde. E o omitente comum, que não é garante, nunca responde pelo resultado: responde apenas por omissão de socorro.</div>
+
+<h3>8. Resultado</h3>
+<p>Fala-se em dois tipos de resultado. O <b>jurídico</b> (ou normativo) é a lesão ou o perigo de lesão ao bem jurídico; todo crime tem. O <b>naturalístico</b> é a modificação no mundo exterior, perceptível pelos sentidos, como a morte ou a perda patrimonial. Pela relação com o resultado naturalístico, os crimes se dividem em três grupos.</p>
+<p>No crime <b>material</b>, o resultado naturalístico é previsto no tipo e exigido para a consumação. O homicídio só se consuma com a morte.</p>
+<p>No crime <b>formal</b> (ou de consumação antecipada), o resultado é previsto, mas não é necessário: o crime se consuma antes. Se o resultado ocorrer, é mero exaurimento.</p>
+<blockquote><b>Súmula 96 do STJ.</b> O crime de extorsão consuma-se independentemente da obtenção da vantagem indevida.</blockquote>
+<p>No crime de <b>mera conduta</b>, não existe resultado naturalístico: a lei pune o simples comportamento. A violação de domicílio se consuma com a entrada, sem que nada mais precise acontecer.</p>
+
+<h3>9. Nexo causal e concausas</h3>
+<p>O nexo causal liga a conduta ao resultado. Sem ele, não se pode atribuir o resultado a ninguém.</p>
 <blockquote><b>CP, art. 13.</b> O resultado, de que depende a existência do crime, somente é imputável a quem lhe deu causa. Considera-se causa a ação ou omissão sem a qual o resultado não teria ocorrido.</blockquote>
-<p>Regra: teoria da <b>equivalência dos antecedentes</b> (<i>conditio sine qua non</i>), testada pelo método da eliminação hipotética. O limite para o regresso ao infinito está no dolo e na culpa.</p>
-<p><b>Concausas</b>:</p>
+<p>O Código adota, como regra, a teoria da <b>equivalência dos antecedentes</b> (<i>conditio sine qua non</i>): é causa tudo aquilo sem o qual o resultado não teria acontecido. Para testar, usa-se o método da <b>eliminação hipotética</b>: elimina-se mentalmente a conduta; se o resultado desaparece, ela é causa.</p>
+<p>O problema dessa teoria é o regresso ao infinito: o fabricante da arma e até os pais do assassino seriam "causa" do homicídio. O limite está no <b>dolo e na culpa</b>. O fabricante é causa no plano físico, mas não responde, porque não agiu com dolo nem culpa.</p>
+<p>A situação se complica quando outra causa concorre para o resultado. São as <b>concausas</b>. As <b>absolutamente independentes</b> produzem o resultado sozinhas, sem nenhuma relação com a conduta do agente, e por isso rompem o nexo: o agente responde só pelos atos que praticou. Exemplo: A atira em B, mas B morre por um veneno que C já lhe havia dado. A responde por tentativa.</p>
+<p>As <b>relativamente independentes</b> só produzem o resultado porque se somam à conduta do agente. Quando são <b>preexistentes</b> ou <b>concomitantes</b>, não rompem o nexo: a vítima diabética que morre pelo agravamento de um ferimento leve. Quando são <b>supervenientes</b>, há uma regra especial:</p>
+<blockquote><b>CP, art. 13, § 1º.</b> A superveniência de causa relativamente independente exclui a imputação quando, por si só, produziu o resultado; os fatos anteriores, entretanto, imputam-se a quem os praticou.</blockquote>
+<p>Aqui o Código adotou a teoria da <b>causalidade adequada</b>. A pergunta é: o resultado está na linha de desdobramento normal da conduta, ou foi produzido por um fato novo e imprevisível?</p>
+<div class="ex">A esfaqueia B com intenção de matar, e B é levado ao hospital, onde morre. Se B morreu porque a ambulância capotou ou porque o hospital pegou fogo, a causa superveniente produziu, <b>por si só</b>, o resultado (não é desdobramento normal de uma facada): A responde por tentativa de homicídio. Se B morreu de infecção hospitalar ou de erro médico no tratamento da ferida, o resultado está na linha de desdobramento da facada: A responde por homicídio consumado. E se B era hemofílico (causa preexistente), A responde pelo homicídio consumado, desde que conhecesse a condição ou ela fosse previsível, porque não há responsabilidade objetiva.</div>
+
+<h3>10. Imputação objetiva</h3>
+<p>A teoria da imputação objetiva, desenvolvida por Roxin e Jakobs, acrescenta filtros normativos à causalidade. Não basta que a conduta seja causa física do resultado; é preciso que o agente tenha <b>criado ou aumentado um risco proibido</b>, que esse risco tenha se <b>realizado no resultado</b>, e que o resultado esteja dentro do <b>alcance do tipo</b>. O Código não a adotou expressamente, mas a doutrina a usa para limitar a imputação.</p>
+<p>Veja como ela resolve casos difíceis. No <b>risco permitido</b>: o sobrinho que, querendo a morte do tio rico, o convence a viajar de avião, que cai. Há causalidade, mas não há imputação, porque incentivar uma viagem aérea é risco socialmente aceito. Na <b>diminuição do risco</b>: quem empurra alguém para tirá-lo da frente de um carro e causa um ferimento leve não responde pela lesão, porque diminuiu o risco. Na <b>autocolocação da vítima em perigo</b>: para parte da doutrina, quem vende droga a um usuário que morre de overdose não responde pela morte, porque a vítima se expôs conscientemente ao risco.</p>
+
+<h3>11. Tipicidade</h3>
+<p>A tipicidade é o encaixe do fato no tipo penal. Hoje ela é vista em duas dimensões. A <b>formal</b> é o encaixe do fato no texto da lei. A <b>material</b> é a lesão ou o perigo relevante ao bem jurídico. É na tipicidade material que atua o princípio da insignificância.</p>
+<p>A adequação típica pode ser <b>imediata</b>, quando o fato se encaixa diretamente no tipo, ou <b>mediata</b>, quando depende de uma norma de extensão. As normas de extensão são três: a tentativa (art. 14, II), a participação (art. 29) e a omissão imprópria (art. 13, § 2º).</p>
+<div class="ex">furtar a bolsa de alguém é adequação típica imediata (art. 155). Tentar furtar a bolsa é adequação mediata, porque o art. 155 não descreve a tentativa, e é preciso combiná-lo com o art. 14, II. Emprestar a escada para o ladrão entrar na casa também é adequação mediata, pela norma de extensão do art. 29.</div>
+<p>Zaffaroni propôs a <b>tipicidade conglobante</b>: além do encaixe formal, a conduta precisa ser antinormativa, ou seja, não pode ser imposta ou fomentada pelo próprio ordenamento. Para essa teoria, o estrito cumprimento do dever legal e algumas hipóteses de exercício regular de direito deixam de excluir a ilicitude e passam a excluir a própria tipicidade. Seria contraditório o ordenamento mandar o oficial de justiça penhorar um bem e, ao mesmo tempo, considerar essa conduta típica de furto.</p>
+
+<h3>12. Classificações dos crimes</h3>
+<p>As bancas adoram cobrar classificações. Estas são as mais frequentes.</p>
+<p>Quanto ao sujeito ativo, o crime é <b>comum</b> (qualquer pessoa pode praticar), <b>próprio</b> (exige uma qualidade especial do agente, como o peculato, que exige funcionário público, e admite coautoria e participação) ou <b>de mão própria</b> (só pode ser cometido pessoalmente, como o falso testemunho, e em regra admite só participação).</p>
+<p>Quanto ao momento consumativo, o crime é <b>instantâneo</b> (consuma-se num momento determinado), <b>permanente</b> (a consumação se prolonga no tempo, como na extorsão mediante sequestro, o que permite o flagrante enquanto durar) ou <b>instantâneo de efeitos permanentes</b> (a consumação é instantânea, mas os efeitos duram, como no homicídio).</p>
+<p>O crime <b>unissubsistente</b> se realiza com um único ato e não admite tentativa; o <b>plurissubsistente</b> se realiza com vários. O crime <b>habitual</b> exige reiteração de atos (curandeirismo) e, em regra, não admite tentativa. Os crimes podem ser <b>de dano</b> ou <b>de perigo</b>, e o perigo pode ser concreto (precisa ser demonstrado) ou abstrato (é presumido pela lei).</p>
+<p>O crime <b>qualificado</b> tem novos limites de pena, mínimo e máximo; o <b>privilegiado</b> tem pena reduzida. O crime <b>vago</b> tem como sujeito passivo uma coletividade sem personalidade jurídica, como o ato obsceno e o tráfico de drogas.</p>
+<p>No crime <b>de atentado</b> (ou de empreendimento), a tentativa tem a mesma pena do crime consumado, como na evasão mediante violência (art. 352) e na abolição violenta do Estado Democrático de Direito (art. 359-L). O crime <b>obstáculo</b> é o ato preparatório que o legislador transformou em crime autônomo, como a associação criminosa e os petrechos para falsificação de moeda. O crime <b>a prazo</b> depende de um prazo para se configurar, como o sequestro por mais de 15 dias (art. 148, § 1º, III). O crime <b>de ímpeto</b> é cometido sem premeditação, por reação emocional repentina. E o crime <b>exaurido</b> é aquele em que, depois da consumação, o agente leva a conduta a consequências mais lesivas, como receber o resgate na extorsão mediante sequestro.</p>
+
+<h3>13. Quadro de revisão</h3>
 <div class="tabela scroll"><table>
-<tr><th>Espécie</th><th>Consequência</th><th>Exemplo</th></tr>
-<tr><td>Absolutamente independente (preexistente, concomitante ou superveniente)</td><td>Rompe o nexo; o agente responde só pelos atos praticados (em regra, tentativa)</td><td>A atira em B, que já havia sido envenenado por C e morre do veneno</td></tr>
-<tr><td>Relativamente independente preexistente ou concomitante</td><td>Não rompe o nexo; responde pelo resultado</td><td>Vítima diabética que morre por agravamento do ferimento</td></tr>
-<tr><td>Relativamente independente superveniente que, por si só, produz o resultado</td><td>Rompe o nexo (art. 13, § 1º, teoria da causalidade adequada); responde pelos atos anteriores</td><td>Ferido que morre no incêndio do hospital ou em acidente da ambulância</td></tr>
-<tr><td>Relativamente independente superveniente que não produz, por si só, o resultado</td><td>Não rompe o nexo; responde pelo resultado</td><td>Ferido que morre por imperícia médica no atendimento</td></tr>
+<tr><th>Tema</th><th>Regra</th></tr>
+<tr><td>Crime x contravenção</td><td>Reclusão ou detenção x prisão simples ou multa; diferença de grau</td></tr>
+<tr><td>Art. 28 da Lei de Drogas</td><td>Maconha para consumo: não é infração penal (Tema 506); demais drogas: segue aplicável</td></tr>
+<tr><td>Fato típico</td><td>Conduta, resultado, nexo e tipicidade (no crime material consumado)</td></tr>
+<tr><td>Ausência de conduta</td><td>Caso fortuito, força maior, coação física, reflexos, inconsciência</td></tr>
+<tr><td>Garante (art. 13, § 2º)</td><td>Lei, assunção da responsabilidade, ingerência; precisa poder agir</td></tr>
+<tr><td>Material, formal, mera conduta</td><td>Resultado exigido; previsto mas dispensável (Súm. 96); inexistente</td></tr>
+<tr><td>Causalidade</td><td>Regra: equivalência dos antecedentes; superveniente que por si só produz o resultado rompe o nexo (art. 13, § 1º)</td></tr>
+<tr><td>Imputação objetiva</td><td>Risco proibido, realização do risco, alcance do tipo</td></tr>
+<tr><td>Adequação mediata</td><td>Tentativa, participação, omissão imprópria</td></tr>
 </table></div>
-<p><b>Imputação objetiva.</b> Teoria desenvolvida por Roxin e Jakobs, que acrescenta requisitos normativos à causalidade: criação ou aumento de um risco proibido, realização desse risco no resultado e resultado dentro do alcance do tipo. Não foi adotada expressamente pelo CP, mas é usada pela doutrina para limitar a imputação.</p>
-
-<div class="ex"><b>Resolvendo uma questão de concausas passo a passo.</b> A esfaqueia B com intenção de matar. B é levado ao hospital, e ali morre. Pergunte: 1) A causa da morte tem relação com a facada? Se B morreu porque a ambulância capotou ou porque o hospital pegou fogo, a causa é superveniente e, <b>por si só</b>, produziu o resultado (não é desdobramento normal de uma facada): A responde por tentativa de homicídio (art. 13, § 1º). 2) Se B morreu de infecção hospitalar ou de erro médico no tratamento da ferida, o resultado está na linha de desdobramento da facada: A responde por homicídio consumado. 3) Se B era hemofílico (causa preexistente), A responde pelo homicídio consumado, desde que conhecesse a condição ou ela fosse previsível, porque não há responsabilidade objetiva.</div>
-<p><b>Imputação objetiva em exemplos.</b> <b>Risco permitido:</b> o sobrinho que, querendo a morte do tio rico, o convence a viajar de avião, que cai; não há imputação, pois incentivar uma viagem aérea é risco socialmente aceito. <b>Diminuição do risco:</b> quem empurra alguém para tirá-lo da frente de um carro e causa um ferimento leve não responde pela lesão, porque diminuiu o risco. <b>Autocolocação da vítima em perigo:</b> quem vende droga a um usuário que morre de overdose não responde pela morte, segundo parte da doutrina, porque a vítima se expôs conscientemente ao risco.</p>
-<h3>Tipicidade</h3>
-<p><b>Formal:</b> encaixe do fato no modelo legal. <b>Material:</b> lesão ou perigo relevante ao bem jurídico (é aqui que atua a insignificância).</p>
-<p><b>Adequação típica imediata:</b> o fato se encaixa diretamente no tipo. <b>Mediata:</b> depende de norma de extensão, como a tentativa (art. 14, II), a participação (art. 29) e a omissão imprópria (art. 13, § 2º).</p>
-<p><b>Tipicidade conglobante</b> (Zaffaroni): a tipicidade exige também antinormatividade, ou seja, a conduta não pode ser imposta ou fomentada pelo ordenamento. Por essa teoria, o estrito cumprimento de dever legal e algumas hipóteses de exercício regular de direito deixam de excluir a ilicitude e passam a excluir a própria tipicidade.</p>
-
-<div class="ex">Furtar a bolsa de alguém: adequação típica <b>imediata</b> (art. 155). Tentar furtar a bolsa: adequação <b>mediata</b>, porque o art. 155 não descreve a tentativa e é preciso combiná-lo com o art. 14, II. Emprestar a escada para o ladrão entrar na casa: também mediata, pela norma de extensão do art. 29.</div>
-<h3>Classificações frequentes</h3>
-<ul>
-<li><b>Comum, próprio e de mão própria:</b> o próprio exige qualidade especial do agente e admite coautoria e participação; o de mão própria só pode ser cometido pessoalmente, e em regra admite só participação (falso testemunho).</li>
-<li><b>Instantâneo, permanente e instantâneo de efeitos permanentes:</b> no permanente, a consumação se prolonga no tempo (extorsão mediante sequestro), o que permite o flagrante enquanto durar.</li>
-<li><b>Unissubsistente e plurissubsistente:</b> o primeiro se realiza com um só ato e não admite tentativa.</li>
-<li><b>De dano e de perigo</b> (concreto ou abstrato).</li>
-<li><b>Habitual:</b> exige reiteração de atos (curandeirismo); em regra, não admite tentativa.</li>
-<li><b>Simples, qualificado e privilegiado:</b> o qualificado tem novos limites de pena (mínimo e máximo); o privilegiado tem pena reduzida.</li>
-<li><b>Vago:</b> o sujeito passivo é uma coletividade sem personalidade jurídica (ato obsceno, tráfico de drogas).</li>
-<li><b>Crime de atentado ou de empreendimento:</b> a tentativa tem a mesma pena do crime consumado (evasão mediante violência, art. 352; abolição violenta do Estado Democrático de Direito, art. 359-L).</li>
-<li><b>Crime obstáculo:</b> o legislador pune como crime autônomo um ato que seria preparatório de outro (associação criminosa, petrechos para falsificação de moeda).</li>
-<li><b>Crime a prazo:</b> a consumação depende de um prazo (sequestro por mais de 15 dias, art. 148, § 1º, III; lesão com incapacidade por mais de 30 dias).</li>
-<li><b>Crime de ímpeto:</b> cometido sem premeditação, por reação emocional repentina (homicídio privilegiado por violenta emoção).</li>
-<li><b>Crime exaurido:</b> após a consumação, o agente leva a conduta a consequências mais lesivas (receber o resgate na extorsão mediante sequestro); o exaurimento pode influir na pena.</li>
-</ul>
 `,
   mapa: {
     t: "Crime e fato típico",
