@@ -502,7 +502,7 @@ function vistaPost({m,t},n,aberto){
     <a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a></div>`:""}</article>`;
 }
 function painelPessoal(e){
-  const nomePerfil=window.AUTH?.nome||st.apelido||"Estudante";
+  const nomePerfil=dadosSociais().perfil.nome||window.AUTH?.nome||st.apelido||"Estudante";
   return `<section class="pessoal"><div class="autor"><span class="selo">${esc(nomePerfil.slice(0,1).toUpperCase())}</span><div><b>${esc(nomePerfil)}</b><small>Nível ${1+Math.floor(e.xp/100)} · ${e.xp} XP</small></div></div>
     <progress max="100" value="${e.xp%100}"></progress><small>Faltam ${100-e.xp%100} XP para o próximo nível</small>
     <div class="numeros"><div><b>${e.feitas.length}</b>Questões</div><div><b>${e.feitas.length?Math.round(100*e.certas.length/e.feitas.length)+"%":"—"}</b>Acertos</div></div></section>
@@ -518,6 +518,158 @@ function diagnostico(e){
     <p>${recuperadas} questões recuperadas · ${tentativas.filter(a=>a.flash).length} flashcards respondidos</p>
     <a href="#erros">Abrir caderno de erros →</a></section>`;
 }
+// Espaço de demonstração, separado do progresso sincronizado e da comunidade.
+const exemplos=[
+  {id:"lara",nome:"Lara Nunes",user:"lara.estuda",meta:"Defensoria Pública",bio:"Direitos humanos e revisão por questões.",cor:1,post:"Hoje revisei as garantias fundamentais. Quem topa resolver cinco questões comigo?"},
+  {id:"caio",nome:"Caio Lima",user:"caio.penal",meta:"Delegado de Polícia",bio:"Estudo à noite e gosto de discutir casos práticos.",cor:2,post:"Minha meta da semana é revisar os erros de Processo Penal e comparar os fundamentos das respostas."},
+  {id:"bia",nome:"Bia Alves",user:"bia.oab",meta:"Exame da OAB",bio:"Direito Civil, café e flashcards.",cor:3,post:"Vou começar a revisão de hoje com os prazos de Direito Civil. Que técnica vocês usam para memorizar?"}
+];
+const chaveSocial=()=>LS+":social-demo-v1";
+function dadosSociais(){
+  const inicial={perfil:{},segue:[],likes:[],msgs:[],posts:[],avisos:[],bloqueios:[]};
+  try{return {...inicial,...JSON.parse(localStorage.getItem(chaveSocial()))};}catch{return inicial;}
+}
+function guardarSocial(d){
+  try{localStorage.setItem(chaveSocial(),JSON.stringify(d));return true;}
+  catch{alert("Não foi possível salvar. Verifique o espaço disponível neste navegador.");return false;}
+}
+function pessoas(d){
+  return [{id:"eu",nome:window.AUTH?.nome||st.apelido||"Estudante",user:"meuperfil",meta:"",bio:"",cor:0,...d.perfil},...exemplos];
+}
+function foto(p){
+  const img=/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.foto||"");
+  return `<span class="retrato tom${Number(p.cor)||0}">${img?`<img src="${p.foto}" alt="">`:esc(p.nome.slice(0,1).toUpperCase())}</span>`;
+}
+function linkPessoa(p){return p.id==="eu"?"#perfil":"#pessoa-"+p.id;}
+function contadorSocial(){
+  const d=dadosSociais();
+  $("#avisosSocial").classList.toggle("pendente",d.avisos.some(x=>x.para==="eu"&&!x.lido));
+}
+function espacoSocial(rota,embutido=false){
+  const d=dadosSociais(),todos=pessoas(d);
+  const pessoa=id=>todos.find(p=>p.id===id)||todos[0];
+  const [tela,alvo,ator]=rota.split("-");
+  const eu=pessoa(ator),p=pessoa(alvo);
+  const par=(a,b)=>a.id+":"+b.id;
+  const bloqueado=b=>d.bloqueios.includes(par(eu,b))||d.bloqueios.includes(par(b,eu));
+  const seguindo=b=>d.segue.includes(par(eu,b));
+  const publicacoes=[...d.posts,...exemplos.map(x=>({id:x.id,autor:x.id,txt:x.post}))];
+  const curtiu=id=>d.likes.includes(eu.id+":"+id);
+  const postsDe=b=>publicacoes.filter(x=>x.autor===b.id);
+  const total=b=>postsDe(b).reduce((n,x)=>n+d.likes.filter(k=>k.endsWith(":"+x.id)).length,0);
+  const seguidos=b=>todos.filter(x=>d.segue.includes(par(b,x)));
+  const seguidores=b=>todos.filter(x=>d.segue.includes(par(x,b)));
+  const url=(t,b)=>"#"+t+"-"+b.id+"-"+eu.id;
+  const seguir=b=>b===eu||bloqueado(b)?"":`<button class="seguir" data-seguir="${b.id}" aria-pressed="${seguindo(b)}">${seguindo(b)?"Seguindo":"+ Seguir"}</button>`;
+  const linha=b=>`<div class="pessoa"><a href="${url("pessoa",b)}">${foto(b)}<span>${esc(b.nome)}<small>@${esc(b.user)}</small></span></a>${seguir(b)}</div>`;
+  const lista=xs=>xs.map(linha).join("")||"<p>Nenhum perfil nesta lista.</p>";
+  const post=x=>`<article class="publicaLocal"><p>${esc(x.txt)}</p><button data-like="${x.id}" aria-pressed="${curtiu(x.id)}">${ico("gostar")} ${curtiu(x.id)?"Curtido":"Curtir"} · ${d.likes.filter(k=>k.endsWith(":"+x.id)).length}</button>
+    ${eu.id==="eu"&&x.autor==="eu"?`<button data-excluir="${x.id}">Excluir</button>`:""}</article>`;
+  function cartao(b){
+    return `<section class="identidade"><div class="faixa tom${Number(b.cor)||0}">${foto(b)}</div>
+    <div class="infoSocial"><div class="topPessoa"><h2>${esc(b.nome)}</h2>${b===eu&&eu.id==="eu"?'<a href="#editar-social">Editar perfil</a>':seguir(b)}</div>
+    <small>@${esc(b.user)}${b.id!=="eu"?" · Exemplo":""}</small>
+    ${b.meta?`<strong>${esc(b.meta)}</strong>`:""}<p>${esc(b.bio)}</p>
+    <div class="contagens"><a href="${url("seguidores",b)}"><b>${seguidores(b).length}</b>Seguidores</a><a href="${url("seguindo",b)}"><b>${seguidos(b).length}</b>Seguindo</a><span><b>${total(b)}</b>Curtidas recebidas</span></div>
+    <div class="atalhosPessoa">${b!==eu?`<a href="${url("chat",b)}">Mensagem</a>`:""}<a href="#pessoas">Encontrar pessoas</a><a href="#mensagens">Mensagens</a></div></div></section>`;
+  }
+  let html="";
+  if(embutido||tela==="pessoa"){
+    html=cartao(p)+`<section class="ficha"><h3>Publicações locais</h3>
+    ${embutido?'<textarea id="textoLocal" maxlength="800" placeholder="Compartilhe uma meta de estudo na simulação" aria-label="Texto da publicação"></textarea><button class="ir" id="postarLocal">Criar post local</button>':""}
+    ${postsDe(p).map(post).join("")}</section>`;
+  }else if(tela==="editar"){
+    html=`<section class="ficha"><h1>Editar perfil</h1>
+    <form id="formSocial"><label>Foto do perfil<input type="file" id="fotoLocal" accept="image/jpeg,image/png,image/webp"></label><button id="semFoto" type="button">Remover foto</button>
+    <label>Nome<input required maxlength="50" name="nome" value="${esc(p.nome)}"></label>
+    <label>Usuário local<input required maxlength="25" pattern="[a-zA-Z0-9._]{3,25}" name="user" value="${esc(p.user)}"></label>
+    <label>Objetivo de estudo<input maxlength="90" name="meta" value="${esc(p.meta)}"></label>
+    <label>Biografia<textarea maxlength="220" name="bio">${esc(p.bio)}</textarea></label>
+    <label>Cor da capa<select name="cor">${["Azul","Verde","Violeta","Vinho"].map((x,i)=>`<option value="${i}" ${p.cor===i?"selected":""}>${x}</option>`).join("")}</select></label>
+    <button class="ir">Salvar neste navegador</button> <a href="#perfil">Cancelar</a><p role="status" id="erroSocial"></p></form></section>`;
+  }else if(tela==="chat"&&p!==eu){
+    const msgs=d.msgs.filter(m=>[par(eu,p),par(p,eu)].includes(m.de+":"+m.para));
+    html=`<section class="ficha"><div class="pessoa"><a href="${url("pessoa",p)}">${foto(p)}${esc(p.nome)}</a><button id="bloquear">${d.bloqueios.includes(par(eu,p))?"Desbloquear":"Bloquear"}</button></div>
+    <div class="baloes">${msgs.map(m=>`<div class="${m.de===eu.id?"saida":"chegada"}">${esc(m.txt)}<small>${new Date(m.data).toLocaleString("pt-BR")}</small></div>`).join("")||"<p>Conversa simulada. Não escreva informações confidenciais.</p>"}</div>
+    ${bloqueado(p)?"<p>Conversa bloqueada.</p>":'<textarea maxlength="1500" aria-label="Mensagem" id="msgLocal" placeholder="Escreva uma mensagem de teste"></textarea><button class="ir" id="enviarLocal">Simular envio</button>'}
+    <p><a href="#chat-${eu.id}-${p.id}">Ver como ${esc(p.nome)} →</a></p>
+    <button id="limparChat">Apagar conversa local</button></section>`;
+  }else if(tela==="avisos"){
+    const avisos=d.avisos.filter(a=>a.para===eu.id);
+    html=`<section class="ficha"><h1>Notificações</h1>${avisos.map(a=>`<p><a href="${url(a.chat?"chat":"pessoa",pessoa(a.de))}">${esc(pessoa(a.de).nome)} ${esc(a.texto)}</a></p>`).join("")||"Nenhuma interação local ainda."}</section>`;
+    avisos.forEach(a=>a.lido=true);guardarSocial(d);
+  }else if(tela==="mensagens"){
+    html=`<section class="ficha"><h1>Mensagens</h1>${todos.filter(b=>b!==eu).map(b=>{
+      const m=d.msgs.findLast(x=>[par(eu,b),par(b,eu)].includes(x.de+":"+x.para));
+      return `<div class="pessoa"><a href="${url("chat",b)}">${foto(b)}<span>${esc(b.nome)}<small>${esc(m?.txt.slice(0,50)||"Iniciar conversa de teste")}</small></span></a></div>`;
+    }).join("")}</section>`;
+  }else{
+    const busca=tela==="pessoas";
+    html=`<section class="ficha"><h1>${busca?"Encontrar pessoas":tela==="seguidores"?"Seguidores":"Seguindo"}</h1>
+    ${busca?'<input type="search" id="buscarPessoa" aria-label="Buscar pessoas" placeholder="Nome, usuário ou objetivo">':""}
+    <div id="resultados">${lista(busca?todos.filter(x=>x!==eu):tela==="seguidores"?seguidores(p):seguidos(p))}</div></section>`;
+  }
+  const conteudo=`<div class="socialLocal"><div class="avisoLocal"><b>Demonstração local</b> · Perfis de exemplo. Nada é enviado a outras pessoas. Quem usar este navegador pode ver os dados.</div>
+    ${!embutido?`<div class="alternar"><a href="#perfil">Meu perfil</a><label>Simular como <select id="ator">${todos.map(b=>`<option value="${b.id}" ${b===eu?"selected":""}>${b.id==="eu"?"Eu":esc(b.nome)}</option>`).join("")}</select></label></div>`:""}${html}</div>`;
+  if(embutido)$("#socialPerfil").innerHTML=conteudo;
+  else moldura("perfil",conteudo);
+  contadorSocial();
+  const raiz=$(".socialLocal");
+  const gravar=()=>{if(guardarSocial(d))espacoSocial(rota,embutido);};
+  const alertar=(para,texto,chat=false)=>{if(para!==eu.id)d.avisos.unshift({de:eu.id,para,texto,chat});};
+  function alternar(arr,k){const i=arr.indexOf(k);if(i<0)arr.push(k);else arr.splice(i,1);return i<0;}
+  if($("#ator"))$("#ator").onchange=e=>{
+    const novo=e.target.value;
+    location.hash=tela==="chat"?"chat-"+(novo===p.id?eu.id:p.id)+"-"+novo:tela==="pessoa"?"pessoa-"+p.id+"-"+novo:"pessoas-eu-"+novo;
+  };
+  if($("#buscarPessoa"))$("#buscarPessoa").oninput=e=>$("#resultados").innerHTML=lista(todos.filter(b=>b!==eu&&semAcento([b.nome,b.user,b.meta].join(" ")).includes(semAcento(e.target.value))));
+  if($(".baloes"))$(".baloes").scrollTop=$(".baloes").scrollHeight;
+  raiz.onclick=ev=>{
+    const b=ev.target.closest("button");if(!b)return;
+    const {seguir,like,excluir}=b.dataset;
+    if(seguir){if(alternar(d.segue,par(eu,pessoa(seguir))))alertar(seguir,"começou a seguir você.");}
+    else if(like){
+      const autor=publicacoes.find(x=>x.id===like).autor;
+      if(alternar(d.likes,eu.id+":"+like))alertar(autor,"curtiu sua publicação.");
+    }else if(excluir){
+      if(!confirm("Excluir esta publicação local?"))return;
+      d.posts=d.posts.filter(x=>x.id!==excluir);d.likes=d.likes.filter(k=>!k.endsWith(":"+excluir));
+    }else if(b.id==="postarLocal"){
+      const txt=$("#textoLocal").value.trim();if(!txt)return;
+      d.posts.unshift({autor:"eu",id:crypto.randomUUID(),txt});
+    }else if(b.id==="enviarLocal"){
+      const txt=$("#msgLocal").value.trim();if(!txt||bloqueado(p))return;
+      d.msgs.push({de:eu.id,para:p.id,txt,data:Date.now()});alertar(p.id,"escreveu uma mensagem.",true);
+    }else if(b.id==="bloquear"){
+      if(alternar(d.bloqueios,par(eu,p)))d.segue=d.segue.filter(k=>k!==par(eu,p)&&k!==par(p,eu));
+    }else if(b.id==="limparChat"){
+      if(!confirm("Apagar esta conversa nos dois lados da simulação?"))return;
+      d.msgs=d.msgs.filter(m=>![par(eu,p),par(p,eu)].includes(m.de+":"+m.para));
+    }else return;
+    gravar();
+  };
+  if($("#formSocial")){
+    $("#semFoto").onclick=()=>{delete d.perfil.foto;$("#fotoLocal").value="";$("#erroSocial").textContent="Salve para remover a foto.";};
+    $("#formSocial").onsubmit=async ev=>{
+      ev.preventDefault();
+      const valores=Object.fromEntries(new FormData(ev.target)),msg=$("#erroSocial"),arquivo=$("#fotoLocal").files[0];
+      valores.nome=valores.nome.trim();valores.cor=Number(valores.cor);
+      if(!valores.nome||exemplos.some(x=>x.user===valores.user.toLowerCase())){msg.textContent="Confira o nome e escolha um usuário diferente dos exemplos.";return;}
+      if(arquivo){
+        try{
+          if(arquivo.size>5000000||!/^image\/(png|jpeg|webp)$/.test(arquivo.type))throw Error();
+          const img=await createImageBitmap(arquivo),c=document.createElement("canvas"),lado=Math.min(img.width,img.height);
+          c.width=c.height=240;c.getContext("2d").drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,240,240);
+          valores.foto=c.toDataURL("image/jpeg",.85);img.close();
+        }catch{msg.textContent="Use uma foto JPG, PNG ou WebP de até 5 MB.";return;}
+      }
+      if(!msg.isConnected)return;
+      d.perfil={...d.perfil,...valores};
+      if(guardarSocial(d))location.hash="perfil";
+    };
+  }
+}
+
 function perfilSocial(e,ranking){
   const linhas=MATS.map(m=>{
     const feitas=e.feitas.filter(x=>x.m===m).length;
@@ -526,7 +678,7 @@ function perfilSocial(e,ranking){
     return {m,feitas,certas,xp};
   }).filter(x=>x.feitas||x.xp).sort((a,b)=>b.xp-a.xp||b.certas-a.certas);
   return `<h1>${ranking?"Ranking por matéria":"Meu perfil"}</h1>
-    ${!ranking?`<div id="conta">${window.AUTH?"":'<section class="ficha"><b>Perfil de visitante</b><p>Seu progresso fica neste navegador.</p><a href="#entrar">Entrar ou criar conta →</a></section>'}</div><section class="ficha"><form id="apelido"><label>Nome de estudo <input maxlength="32" required value="${esc(st.apelido||"Estudante")}"></label><button class="btn">Salvar</button></form><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
+    ${!ranking?`<div id="socialPerfil"></div><div id="conta">${window.AUTH?"":'<section class="ficha"><b>Perfil de visitante</b><p>Seu progresso fica neste navegador.</p><a href="#entrar">Entrar ou criar conta →</a></section>'}</div><section class="ficha"><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
     <section class="ficha"><a href="#materias">Matérias</a> · <a href="#ranking">Ranking</a> · <a href="#comunidade">Comunidade</a> · <button id="modoPerfil">Alternar tema</button></section>
     ${!ranking?diagnostico(e):""}
     <section class="ficha"><h3>${ranking?"Seus pontos":"Desempenho por matéria"}</h3>
@@ -810,7 +962,7 @@ function social(id){
   const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
     <div class="lateral"><nav>${navegacao(id)}</nav>
-    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
+    <a href="#pessoas">${ico("perfil")} Pessoas</a><a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
     ${!grupo&&!unico&&!porMateria?vitrine():""}<div class="escolha"><a href="#" ${!grupo&&!porMateria?'aria-current="page"':""}>Feed jurídico</a><a href="#posts" ${porMateria?'aria-current="page"':""}>Por matéria</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
@@ -828,9 +980,9 @@ function social(id){
   if($("#conta") && window.AUTH){
     desenhaConta();
     if(window.AUTH.aviso)$("#conta").prepend(window.AUTH.aviso);
-    if(window.AUTH.logado) $("#apelido").hidden=true;
+
   }
-  if($("#apelido")) $("#apelido").onsubmit=ev=>{ev.preventDefault();st.apelido=ev.target.querySelector("input").value.trim();salvar();social(id);};
+  if($("#socialPerfil"))espacoSocial("perfil",true);
   $("#tema").onclick=()=>{st.tema=document.documentElement.dataset.theme==="dark"?"light":"dark";salvar();render();};
   if($("#modoPerfil")) $("#modoPerfil").onclick=$("#tema").onclick;
   for(const post of document.querySelectorAll("[data-post]")){
@@ -908,7 +1060,7 @@ function apostilas(id){
     }).join("")}`;
   }
   $("#main").innerHTML=`<div class="rede"><div class="lateral"><nav>${navegacao("")}</nav>
-    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
+    <a href="#pessoas">${ico("perfil")} Pessoas</a><a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
     <div class="centro">${centro}</div><div class="direita">${painelPessoal(e)}</div></div>`;
   ligarLivros(destinoFoco());
   if($("#imprimir"))$("#imprimir").onclick=()=>window.print();
@@ -1518,13 +1670,16 @@ function render() {
   const foco=/^meu-edital(?:-(?:textos|livros|grupos))?$/.test(id);
   const grupo=/^grupo-[0-9a-f-]{36}$/i.test(id);
   const organiza=foco||grupo||id==="edital"||id==="plano";
-  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || organiza || como;
+  const simulacao=/^(?:editar-social|(?:pessoas|pessoa|seguidores|seguindo|chat|mensagens|avisos)(?:-(?:eu|lara|caio|bia)){0,2})$/.test(id);
+  contadorSocial();
+  const rede = simulacao || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || organiza || como;
   document.body.classList.toggle("social",rede);
-  document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
+  document.body.classList.toggle("dados",id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
   $("#xp").textContent=estatisticas().xp+" XP";
   $("#rodas").innerHTML=navegacao(foco||grupo?"meu-edital":rota);
   if(acesso)telaAcesso(id==="cadastro");
+  else if(simulacao)espacoSocial(id);
   else if(id==="erros")errosPagina();
   else if(treino)treinoPagina(id);
   else if(desafio)desafioAmigos(id);
