@@ -37,7 +37,7 @@ let usr = null, meuId = null, souDono = false;
       st = {estudado:{},resp:{}};
       try { Object.assign(st,JSON.parse(localStorage.getItem(LS))); } catch {}
     }
-    if(window.AUTH && location.hash==="#perfil")render();
+    if(window.AUTH && (location.hash==="#perfil" || (meuId && location.hash.startsWith("#meu-edital"))))render();
     souDono = u ? ((await u.isOwner()) ?? false) : false;
     com.pode = u ? await u.can("data.write") : null;
     iniciaComunidade();
@@ -52,7 +52,7 @@ let usr = null, meuId = null, souDono = false;
     carregadoDb = true;
     syncMsg = "Progresso salvo na sua conta: aparece em qualquer aparelho.";
     salvar();
-    if (location.hash !== "#comunidade") render();
+    if (location.hash !== "#comunidade" && !location.hash.startsWith("#grupo-") && !$("#editorFoco textarea") && !$("#nomeGrupo")) render();
   } catch (e) { if (com.status === "carregando") { com.status = "erro"; atualizaCom(); } }
 })();
 
@@ -94,6 +94,7 @@ function postHtml(p, curto) {
   return `<article class="post"><div class="ph"><span class="av">${esc(ini(p.autor))}</span><div><b>${esc(nome(p.autor))}</b><small>${esc(rel(p.criado))}</small></div>
     <span class="tp tp-${tipo}">${TIPOS[tipo]}</span>${mat ? `<span class="mt">${esc(mat.nome)}</span>` : ""}</div>
     ${p.texto ? `<p class="pt">${esc(p.texto)}</p>` : ""}
+    ${p.texto?.startsWith(prefixoGrupo)?`<a class="lk" href="#grupo-${esc(p.id)}">Abrir grupo de estudos →</a>`:""}
     ${arqHtml(p.arquivo)}
     ${curto ? `<a class="lk" href="#comunidade">${rs.length} resposta${rs.length === 1 ? "" : "s"} · ${rc.length} parabéns</a>` : `
     <div class="pa"><button class="pb ${eu ? "on" : ""}" data-rc="${esc(p.id)}" ${com.pode === false || !meuId ? "disabled" : ""}>Parabéns${rc.length ? " · " + rc.length : ""}</button>
@@ -435,7 +436,7 @@ const icones={
  raio:"M14 2 4 14h7l-1 8 10-13h-7Z"
 };
 function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="${icones[id]}"/></svg>`;}
-const atalhos=[["","feed","Feed"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["perfil","perfil","Perfil"]];
+const atalhos=[["","feed","Feed"],["meu-edital","livro","Meu edital"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["perfil","perfil","Perfil"]];
 const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
 const editoriais={
  "penal-dolo-culpa":["Dolo eventual ou culpa consciente?","Nos dois casos, a pessoa prevê o resultado. A diferença está na atitude diante do risco.","No dolo eventual, o agente assume o risco de produzir o resultado. Na culpa consciente, confia que conseguirá evitá-lo. A mera previsão, sozinha, não resolve a questão."],
@@ -530,7 +531,7 @@ function vitrine(){
   const erros=caderno(estatisticas()).filter(x=>x.nivel<5);
   const alvo=erros.find(vencida);
   return `<section class="vitrine"><div class="boas"><h1>Estuda junto, passa junto</h1><a href="#desafio">Desafiar amigos</a></div>
-  <nav class="atalhosEstudo" aria-label="Organização"><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#como-funciona">${ico("nota")} Como funciona</a></nav>
+  <nav class="atalhosEstudo" aria-label="Organização"><a href="#meu-edital">${ico("livro")} Meu edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#como-funciona">${ico("nota")} Como funciona</a></nav>
   ${erros.length?`<a class="recomenda" href="${alvo?"#revisar":"#post-"+erros[0].t.id}">${alvo?"Revisar hoje":"Reforce a teoria"} · ${esc((alvo||erros[0]).t.titulo)} →</a>`:""}</section>`;
 }
 async function enviarEstudo(text,url){
@@ -806,6 +807,7 @@ function apostilas(id){
     const k=prontos.indexOf(t),ant=prontos[k-1],prox=prontos[k+1];
     const leis=t.leis||m.leis||[];
     centro=`<div class="escolha noprint"><a href="#apostilas">← Todas as apostilas</a><button class="btn" id="imprimir">Salvar em PDF</button></div>
+    <div class="noprint ficha"><a href="#meu-edital-livros">Meu edital · ${esc(EDITAIS[destinoFoco()].nome)}</a> ${botaoApostila(t,destinoFoco())}</div>
     <article class="folha">
       <header class="capaFolha"><small>APOSTILA · ${esc(m.nome.toUpperCase())}</small><h1>${esc(t.titulo)}</h1>
       ${t.base?`<p><b>Base legal:</b> ${esc(t.base)}</p>`:""}
@@ -838,6 +840,7 @@ function apostilas(id){
   $("#main").innerHTML=`<div class="rede"><div class="lateral"><nav>${navegacao("")}</nav>
     <a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
     <div class="centro">${centro}</div><div class="direita">${painelPessoal(e)}</div></div>`;
+  ligarLivros(destinoFoco());
   if($("#imprimir"))$("#imprimir").onclick=()=>window.print();
   if($("#matApostila"))$("#matApostila").onchange=ev=>{filtroApostila=ev.target.value;apostilas(id);};
   if($("#buscaApostila"))$("#buscaApostila").oninput=ev=>{
@@ -1049,12 +1052,182 @@ function linksItem(i){
   const nq=t.questoes?.length||0;
   return `<span class="linksItem">${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila</a>`:`<small class="semMat">Apostila em preparação</small>`}${nq?`<a href="#praticar-${t.id}">${nq} questões</a>`:""}</span>`;
 }
+// O caderno pessoal é local e nunca faz parte das publicações da comunidade.
+const destinoFoco=()=>EDITAIS[st.foco]?st.foco:EDITAIS[st.plano?.concurso]?st.plano.concurso:EDITAIS[st.edital]?st.edital:"delegado";
+const chaveFoco=id=>LS+":foco:"+id;
+function lerFoco(id){
+  try{return JSON.parse(localStorage.getItem(chaveFoco(id)))||{};}catch{return {};}
+}
+function guardarFoco(id,dados){
+  try{localStorage.setItem(chaveFoco(id),JSON.stringify(dados));return true;}
+  catch{alert("Não foi possível salvar neste navegador. Copie seu texto antes de sair.");return false;}
+}
+function botaoApostila(t,id){
+  const dados=lerFoco(id);
+  const livros=dados.livros ||= [];
+  const nome=livros.includes(t.id)?"Remover dos salvos":"Salvar apostila";
+  return `<button class="btn" data-livro="${t.id}" aria-pressed="${livros.includes(t.id)}">${nome}</button>`;
+}
+function ligarLivros(id,atualizar){
+  document.querySelectorAll("[data-livro]").forEach(b=>b.onclick=()=>{
+    const dados=lerFoco(id),livros=new Set(dados.livros||[]),k=b.dataset.livro;
+    if(livros.has(k))livros.delete(k);else livros.add(k);
+    dados.livros=[...livros];
+    if(guardarFoco(id,dados)){
+      b.setAttribute("aria-pressed",String(livros.has(k)));
+      b.textContent=livros.has(k)?"Remover dos salvos":"Salvar apostila";
+      atualizar?.();
+    }
+  });
+}
+const prefixoGrupo="Grupo de estudos · ";
+function fichaGrupo(id){
+  const grupos=lerFoco(id).grupos||[];
+  return `<section class="ficha"><h3>Estude com amigos</h3>
+    <p>Combine uma sessão sem publicar no site. Só o convite escrito abaixo e o link do material serão compartilhados.</p>
+    <label>Mensagem do convite<textarea id="sessaoAmigos" rows="3" maxlength="700">Vamos estudar ${esc(EDITAIS[id].nome)} juntos? Que tal resolver cinco questões e comparar as respostas?</textarea></label>
+    <label>Material do encontro<select id="pauta"><option value="desafio-${new Date().toISOString().slice(0,10).replaceAll("-","")}">Desafio do dia</option>
+    ${(lerFoco(id).livros||[]).map(k=>acha(k)).filter(Boolean).map(({t})=>`<option value="apostila-${t.id}">${esc(t.titulo)}</option>`).join("")}</select></label>
+    <button class="ir" id="encontro">Compartilhar convite ↗</button></section>
+    <section class="ficha"><h3>Grupos públicos</h3>
+    ${grupos.map(g=>`<p><a href="#grupo-${esc(g.id)}">${esc(g.nome)} →</a></p>`).join("")}
+    <p>O nome, a pauta e as mensagens ficam visíveis a todos na Comunidade. Qualquer pessoa com conta pode participar. Seus textos pessoais ficam fora do grupo.</p>
+    ${meuId?`<label>Nome do grupo<input id="nomeGrupo" maxlength="70" placeholder="Ex. Turma de Penal"></label>
+    <label>Pauta inicial<textarea id="metaGrupo" maxlength="800" rows="3" placeholder="O que vamos estudar nesta semana?"></textarea></label>
+    <button id="novoGrupo" class="ir">Publicar grupo na Comunidade</button><p role="status" id="statusGrupo"></p>`:'<a href="#entrar">Entre para criar um grupo público →</a>'}</section>`;
+}
+function ligarGrupos(id){
+  $("#encontro").onclick=()=>enviarEstudo($("#sessaoAmigos").value.trim(),linkEstudo($("#pauta").value));
+  if(!$("#novoGrupo"))return;
+  $("#novoGrupo").onclick=async ev=>{
+    const nome=$("#nomeGrupo").value.trim(), meta=$("#metaGrupo").value.trim(),msg=$("#statusGrupo"),btn=ev.currentTarget;
+    if(!nome||!meta){msg.textContent="Informe o nome e a pauta.";return;}
+    btn.disabled=true;
+    try{
+      const p=await db.collection("posts").add({autor:meuId,tipo:"geral",materia:"",texto:prefixoGrupo+nome+"\n"+meta,criado:Date.now()});
+      const d=lerFoco(id);
+      (d.grupos ||= []).push({id:p.id,nome});guardarFoco(id,d);
+      location.hash="grupo-"+p.id;
+    }catch{btn.disabled=false;msg.textContent="Não foi possível publicar. Confira sua conexão e sua conta.";}
+  };
+}
+async function salaGrupo(gid){
+  moldura("",'<div class="foco"><a href="#meu-edital-grupos">← Meus grupos</a><section class="ficha" id="sala">Carregando grupo…</section></div>');
+  const sala=$("#sala");
+  try{
+    const {post,respostas,perfis}=await window.AUTH.lerGrupo(gid);
+    if(!sala.isConnected)return;
+    if(!post?.texto?.startsWith(prefixoGrupo))throw Error();
+    const [titulo,...linhas]=post.texto.slice(prefixoGrupo.length).split("\n");
+    const id=destinoFoco(), salvo=()=>lerFoco(id).grupos?.some(g=>g.id===gid);
+    sala.innerHTML=`<small>Grupo público · Comunidade</small><h1>${esc(titulo)}</h1><p class="mensagem">${esc(linhas.join("\n"))}</p>
+      <div class="filtros"><button id="convidar" class="ir">Convidar amigos ↗</button><button class="btn" id="fixar"></button></div>
+      <small>Meu edital · ${esc(EDITAIS[id].nome)}</small>
+      <h3>Conversa</h3><small>Até 100 mensagens, da mais recente para a mais antiga.</small><div id="conversa"></div>
+      ${window.AUTH.logado?'<label>Mensagem pública<textarea rows="3" maxlength="1500" id="textoGrupo"></textarea></label><button class="ir" id="publicarGrupo">Enviar ao grupo</button>':'<a href="#entrar">Entre para responder</a>'}
+      <button class="btn" id="atualizaGrupo">Atualizar conversa</button><p id="erroGrupo" role="status"></p><a href="#comunidade">Abrir Comunidade →</a>`;
+    function conversa({respostas,perfis}){
+      sala.querySelector("#conversa").innerHTML=respostas.map(r=>`<div class="mensagem"><b>${esc(perfis[r.autor]?.name||"Participante")}</b><small>${esc(new Date(Number(r.criado)).toLocaleString("pt-BR"))}</small>${esc(r.texto)}</div>`).join("")||"<p>Inicie a conversa com uma dúvida ou meta.</p>";
+    }
+    conversa({respostas,perfis});
+    const fixar=$("#fixar"),erro=$("#erroGrupo");
+    const rotulo=()=>fixar.textContent=salvo()?"Desafixar do edital":"Fixar no meu edital";
+    rotulo();
+    fixar.onclick=()=>{
+      const d=lerFoco(id);
+      d.grupos=salvo()?d.grupos.filter(g=>g.id!==gid):[...(d.grupos||[]),{id:gid,nome:titulo}];
+      guardarFoco(id,d);rotulo();
+    };
+    $("#convidar").onclick=()=>enviarEstudo("Participe do grupo público "+titulo,linkEstudo("grupo-"+gid));
+    const atualizar=async()=>{
+      try{conversa(await window.AUTH.lerGrupo(gid));erro.textContent="";}
+      catch{erro.textContent="Não foi possível atualizar a conversa.";}
+    };
+    $("#atualizaGrupo").onclick=atualizar;
+    if($("#publicarGrupo"))$("#publicarGrupo").onclick=async ev=>{
+      const campo=$("#textoGrupo"),texto=campo.value.trim(),btn=ev.currentTarget;
+      if(!texto||!db||!meuId){erro.textContent="Confira sua conta e digite uma mensagem.";return;}
+      btn.disabled=true;
+      try{await db.collection("respostas").add({post:gid,autor:meuId,texto,criado:Date.now()});campo.value="";await atualizar();}
+      catch{erro.textContent="Falha ao enviar. Seu texto foi mantido.";}
+      finally{btn.disabled=false;}
+    };
+  }catch{sala.textContent="Não foi possível abrir este grupo. Verifique o link ou tente novamente.";}
+}
+function meuEdital(aba){
+  const id=destinoFoco(),d=lerFoco(id), blocos=itensEdital(id),p=progressoEdital(blocos);
+  const assuntos=blocos.flatMap(b=>b.itens.map(i=>({...i,materia:b.nome})));
+  const abas=[["inicio","Visão geral"],["textos","Caderno"],["livros","Apostilas"],["grupos","Grupos"]];
+  const livro=t=>`<div class="linhaLivro"><a href="#apostila-${t.id}">${esc(t.titulo)}</a>${botaoApostila(t,id)}</div>`;
+  let corpo="";
+  if(aba==="textos"){
+    corpo=`<section class="ficha"><h3>Resumos e anotações</h3>
+      <p>Textos pessoais salvos só neste navegador. Nada é publicado no grupo.</p>
+      <button class="ir" id="novoTexto">+ Novo texto</button>
+      <div id="editorFoco"></div><div id="textosFoco"></div></section>`;
+  }else if(aba==="livros"){
+    const salvos=(d.livros||[]).map(k=>acha(k)?.t).filter(Boolean);
+    corpo=`<section class="ficha"><h3>Minhas apostilas · ${salvos.length}</h3>
+      ${salvos.map(livro).join("")||"<p>Salve uma apostila para encontrá-la aqui.</p>"}
+      <a href="#apostilas">Explorar todas as apostilas →</a></section>
+      ${blocos.map(b=>{const pr=b.itens.filter(i=>i.topico?.status==="pronto");return pr.length?`<details class="ficha"><summary>${esc(b.nome)} · ${pr.length}</summary>${pr.map(i=>livro(i.topico)).join("")}</details>`:"";}).join("")}`;
+  }else if(aba==="grupos")corpo=fichaGrupo(id);
+  else{
+    const proximo=assuntos.find(i=>!st.estudado[i.k]);
+    const erros=caderno(estatisticas()).filter(x=>vencida(x)&&assuntos.some(i=>i.k===x.t.id));
+    corpo=`<section class="ficha"><h3>Seu progresso</h3>
+      <div class="placares"><div><strong>${p.est}/${p.n}</strong>Estudados</div><div><strong>${p.rev}</strong>Revisados</div><div><strong>${erros.length}</strong>Erros para hoje</div></div>
+      <progress max="100" value="${p.pe}"></progress>
+      ${proximo?`<p>Próximo tópico · ${esc(proximo.materia)}</p><h3>${esc(proximo.t)}</h3>${linksItem(proximo)}`:p.n?"<p>Todos os tópicos foram estudados.</p>":"<p>Configure as matérias ou importe o edital no plano de estudos.</p>"}
+      <div class="links"><a href="#edital" id="abrirLista">Ver tópicos</a><a href="#plano">Plano de estudos</a><a href="#erros">Caderno de erros</a></div>
+      ${st.plano?.concurso===id?`<p>Prova em ${dataBR(st.plano.prova+"T12:00:00")} · ${st.plano.horas} h por dia</p>`:st.plano?"<small>O plano ativo é de outro concurso. Trocar o foco mantém seu cronograma.</small>":""}</section>
+      <section class="ficha"><h3>Meu material</h3><div class="links"><a href="#meu-edital-textos">${d.textos?.length||0} textos</a><a href="#meu-edital-livros">${d.livros?.length||0} apostilas salvas</a><a href="#meu-edital-grupos">Estudar com amigos →</a></div></section>`;
+  }
+  moldura("meu-edital",`<div class="foco"><h1>Meu edital</h1><section class="focoTopo"><label>Concurso em foco${seletorConcurso(id)}</label></section>
+    <nav aria-label="Meu edital">${abas.map(([k,n])=>`<a href="#meu-edital${k==="inicio"?"":"-"+k}" ${k===aba?'aria-current="page"':""}>${n}</a>`).join("")}</nav>${corpo}</div>`);
+  $("#concurso").onchange=ev=>{st.edital=st.foco=ev.target.value;salvar();meuEdital(aba);};
+  if($("#abrirLista"))$("#abrirLista").onclick=()=>{st.edital=id;salvar();};
+  if(aba==="livros")ligarLivros(id,()=>meuEdital(aba));
+  if(aba==="grupos")ligarGrupos(id);
+  if(aba!=="textos")return;
+  function listar(){
+    $("#textosFoco").innerHTML=(d.textos||[]).map((x,i)=>`<article><small>${esc(x.tipo)} · ${esc(x.assunto||"Geral")}</small><h3>${esc(x.titulo)}</h3><p class="mensagem">${esc(x.corpo)}</p>
+    <button class="btn" data-editar="${i}">Editar</button> <button class="btn" data-apagar="${i}">Excluir</button></article>`).join("");
+    document.querySelectorAll("[data-editar]").forEach(b=>b.onclick=()=>editar(+b.dataset.editar));
+    document.querySelectorAll("[data-apagar]").forEach(b=>b.onclick=()=>{
+      if(confirm("Excluir este texto deste navegador?")){d.textos.splice(+b.dataset.apagar,1);if(guardarFoco(id,d))meuEdital(aba);}
+    });
+  }
+  function editar(i){
+    if($("#corpoFoco")&&!confirm("Descartar a edição atual?"))return;
+    const x=d.textos?.[i]||{};
+    $("#editorFoco").innerHTML=`<label>Tipo<select id="tipoFoco"><option>Resumo</option><option>Anotação</option></select></label>
+      <label>Assunto<input id="assuntoFoco" list="opcoesFoco" maxlength="300" value="${esc(x.assunto||"")}"></label>
+      <datalist id="opcoesFoco">${assuntos.map(a=>`<option value="${esc(a.materia+" · "+a.t)}"></option>`).join("")}</datalist>
+      <label>Título<input id="tituloFoco" maxlength="120" value="${esc(x.titulo||"")}"></label>
+      <label>Texto<textarea rows="7" maxlength="30000" id="corpoFoco">${esc(x.corpo||"")}</textarea></label>
+      <button class="ir" id="gravarTexto">Salvar texto</button> <button class="btn" id="cancelarTexto">Cancelar</button><p role="status" id="msgTexto"></p>`;
+    $("#tipoFoco").value=x.tipo||"Resumo";
+    $("#cancelarTexto").onclick=()=>$("#editorFoco").replaceChildren();
+    $("#gravarTexto").onclick=()=>{
+      const item={tipo:$("#tipoFoco").value,assunto:$("#assuntoFoco").value.trim(),titulo:$("#tituloFoco").value.trim(),corpo:$("#corpoFoco").value.trim()};
+      if(!item.titulo||!item.corpo){$("#msgTexto").textContent="Preencha o título e o texto.";return;}
+      const textos=[...(d.textos||[])];
+      if(i===undefined)textos.unshift(item);else textos[i]=item;
+      if(guardarFoco(id,{...lerFoco(id),textos})){d.textos=textos;$("#editorFoco").replaceChildren();listar();}
+    };
+    $("#tituloFoco").focus();
+  }
+  $("#novoTexto").onclick=()=>editar();
+  listar();
+}
+
 function paginaEdital(){
   const id=EDITAIS[st.edital]?st.edital:"delegado", ed=EDITAIS[id], blocos=itensEdital(id), p=progressoEdital(blocos);
   const escolhaMaterias=id==="personalizado"?`<section class="ficha"><h3>Matérias do seu edital</h3><div class="escolheMat">${MATS.map(m=>`<label><input type="checkbox" data-mat="${m.id}" ${(st.editalMaterias||[]).includes(m.id)?"checked":""}> ${esc(m.nome)}</label>`).join("")}</div></section>`:"";
   moldura("",`<h1>Edital verticalizado</h1>
     <p><a href="#plano">Enviar meu edital no plano de estudos →</a></p>
-    <div class="escolha"><a href="#edital" aria-current="page">Edital</a><a href="#plano">Plano de estudos</a>${seletorConcurso(id)}</div>
+    <div class="escolha" style="flex-wrap:wrap"><a href="#meu-edital">Meu edital</a><a href="#edital" aria-current="page">Edital</a><a href="#plano">Plano de estudos</a>${seletorConcurso(id)}</div>
     <section class="ficha"><p>${esc(ed.desc)} Confira sempre o edital oficial do seu concurso, porque os conteúdos variam.</p>
       <div class="barras"><div><b>${p.pe}%</b> estudado <small>${p.est} de ${p.n} itens</small><progress max="100" value="${p.pe}"></progress></div>
       <div><b>${p.pr}%</b> revisado <small>${p.rev} de ${p.n} itens</small><progress max="100" value="${p.pr}"></progress></div></div>
@@ -1067,7 +1240,7 @@ function paginaEdital(){
   ligaOrganiza(paginaEdital);
 }
 function ligaOrganiza(redesenha){
-  const c=$("#concurso"); if(c)c.onchange=e=>{st.edital=e.target.value;salvar();redesenha();};
+  const c=$("#concurso"); if(c)c.onchange=e=>{st.foco=st.edital=e.target.value;salvar();redesenha();};
   document.querySelectorAll("[data-marca]").forEach(cb=>cb.onchange=()=>{
     const campo=cb.dataset.marca==="estudado"?"estudado":"revisado"; st[campo] ||= {};
     if(cb.checked)st[campo][cb.dataset.k]=true; else delete st[campo][cb.dataset.k];
@@ -1135,7 +1308,7 @@ function paginaPlano(){
       ${semanas.map((s,i)=>`<details class="ficha semana" ${i<2?"open":""}><summary><b>Semana de ${s.ini.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</b><small>${(()=>{const it=s.dias.flatMap(d=>d.itens.filter(x=>!x.parcial));const n=t=>it.filter(x=>x.tipo===t).length;return [n("estudo")&&n("estudo")+" para estudar",n("revisão")&&n("revisão")+" revisões",n("questões")&&n("questões")+" rodadas de questões"].filter(Boolean).join(" · ")||"Reta final";})()}</small></summary>${s.dias.map(diaHtml).join("")}</details>`).join("")}`;
   }
   moldura("",`<h1>Plano de estudos</h1>
-    <div class="escolha"><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
+    <div class="escolha" style="flex-wrap:wrap"><a href="#meu-edital">Meu edital</a><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
     ${caixaImportacao()}
     ${cfg?corpo+`<details class="ficha"><summary><b>Ajustar data, horas e dias</b></summary>${formulario}</details>`:formulario}`);
   const f=$("#planoForm");
@@ -1150,7 +1323,7 @@ function paginaPlano(){
       try{st.programa=lerLinhas($("#listaPrograma").value);}
       catch(x){er.hidden=false;er.textContent=x.message;$("#importar").open=true;return;}
     }
-    st.plano={concurso:$("#concurso").value,prova,horas,dias}; st.edital=st.plano.concurso; salvar(); scrollTo(0,0); paginaPlano();};
+    st.plano={concurso:$("#concurso").value,prova,horas,dias}; st.foco=st.edital=st.plano.concurso; salvar(); scrollTo(0,0); paginaPlano();};
   ligaOrganiza(paginaPlano);
   ligarImportacao(f);
 }
@@ -1272,18 +1445,22 @@ function render() {
   if(!id&&precisaBoasVindas()){boasVindas();return;}
   const como=id==="como-funciona";
   const apost=id==="apostilas"||id.startsWith("apostila-");
-  const organiza=id==="edital"||id==="plano";
+  const foco=/^meu-edital(?:-(?:textos|livros|grupos))?$/.test(id);
+  const grupo=/^grupo-[0-9a-f-]{36}$/i.test(id);
+  const organiza=foco||grupo||id==="edital"||id==="plano";
   const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-") || apost || organiza || como;
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
   $("#xp").textContent=estatisticas().xp+" XP";
-  $("#rodas").innerHTML=navegacao(rota);
+  $("#rodas").innerHTML=navegacao(foco||grupo?"meu-edital":rota);
   if(acesso)telaAcesso(id==="cadastro");
   else if(id==="erros")errosPagina();
   else if(treino)treinoPagina(id);
   else if(desafio)desafioAmigos(id);
   else if(como)comoFunciona();
+  else if(foco)meuEdital(id.slice(11)||"inicio");
+  else if(grupo)salaGrupo(id.slice(6));
   else if(organiza)(id==="edital"?paginaEdital:paginaPlano)();
   else if(apost)apostilas(id);
   else if (rede) social(id);

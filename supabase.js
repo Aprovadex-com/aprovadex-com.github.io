@@ -131,6 +131,15 @@
 
   window.AUTH = {
     pronto: iniciar,
+    async lerGrupo(id){
+      await iniciar();
+      const p=await sb.from("posts").select("id,texto").eq("id",id).single();
+      if(p.error)throw erro(p.error);
+      const r=await sb.from("respostas").select("id,autor,texto,criado").eq("post",id).order("criado",{ascending:false}).limit(100);
+      if(r.error)throw erro(r.error);
+      const ids=[...new Set(r.data.map(x=>x.autor))];
+      return {post:p.data,respostas:r.data,perfis:ids.length?await user.profiles(ids):{}};
+    },
     get logado() { return !!sessao; },
     get nome() { return meuNome; },
     get email() { return sessao?.user.email || ""; },

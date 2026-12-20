@@ -371,3 +371,18 @@ body.lancador .top,body.lancador #rodas,body.lancador .rodape,body.lancador asid
 #usarPrograma{margin-top:14px}
 .importar [role=status]:empty{display:none}
 .planoForm,.itemEdital,.diaPlano{overflow-wrap:anywhere}
+.foco{overflow-wrap:anywhere}
+.focoTopo{background:linear-gradient(115deg,#0b1a3a,#21448c);color:white;border-radius:18px;padding:18px}
+.foco label{display:block;font-size:14px;font-weight:650;margin:14px 0}
+.focoTopo label{margin:0}
+.foco input,.foco select,.foco textarea{display:block;width:100%;max-width:100%;border:1px solid var(--line);border-radius:11px;padding:11px;background:var(--soft);color:var(--ink);margin-top:6px;font:400 16px/1.4 Inter,sans-serif}
+.foco nav{display:flex;gap:12px;justify-content:space-between;align-items:center;margin:16px 0;overflow:auto}
+.foco nav a{color:var(--mute);white-space:nowrap;font-size:14px;padding:7px 0;border-bottom:3px solid transparent}
+.foco nav [aria-current]{color:var(--h);border-color:var(--acc)}
+.foco .mensagem{white-space:pre-wrap;overflow-wrap:anywhere}
+.foco .linhaLivro,.foco #textosFoco article,#conversa .mensagem{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.linhaLivro{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.linhaLivro button{flex:none}
+.foco h3{margin:10px 0}
+.foco .links{margin-top:16px}
+@media(max-width:540px){.foco nav{gap:6px}.foco nav a{font-size:12px}.linhaLivro{flex-wrap:wrap}#rodas a{font-size:10px}.foco .ficha{padding:15px}.foco .placares strong{font-size:18px}}
