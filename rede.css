@@ -450,3 +450,17 @@ body.lancador .top,body.lancador #rodas,body.lancador .rodape,body.lancador asid
 .infoSocial{padding-inline:15px}.alternar label{font-size:12px}.alternar select{font-size:14px}
 }
 @media(max-width:354px){.top #xp{display:none}}
+
+#linkAlvos{margin-left:auto;color:white;font-weight:700;font-size:14px;padding:6px}
+.top #linkAlvos~#acesso,.top #linkAlvos~#xp{margin-left:0}
+.faixaAlvo{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:14px;background:var(--bg);color:var(--ink)}
+.faixaAlvo b{white-space:nowrap}
+.alvo{border-left:4px solid #ff704e;overflow-wrap:anywhere}
+.alvo h2{font-size:21px;line-height:1.25;margin:8px 0}
+.alvo small{font-weight:700}
+.alvo p,.trecho p{font-size:15px;line-height:1.65;margin:10px 0}
+.alvo details,.trecho{margin:10px 0;border-top:1px solid var(--line);padding-top:10px}
+.alvo summary,.semana .trecho summary,.trecho summary{display:list-item;cursor:pointer;font-weight:600;font-size:15px;color:var(--ink)}
+.alvo .filtros{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.itemEdital:has(.trecho){display:block}
+.trecho{overflow-wrap:anywhere;min-width:0}

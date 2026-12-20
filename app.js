@@ -320,8 +320,10 @@ function cartaoQuestao(q,i,r,numero){
 let materiaBanco = "", bancaBanco = "", posBanco = 0;
 const origemQ = q => q.banca || "Aprovadex";
 function bancoQuestoes() {
-  const materias = MATS.filter(m=>m.topicos.some(t=>t.questoes?.length));
-  const todasQ = todos().filter(({m})=>!materiaBanco || m.id===materiaBanco)
+  const materias = materiasAlvo().filter(m=>m.topicos.some(t=>t.questoes?.length));
+  if(!materias.some(m=>m.id===materiaBanco))materiaBanco="";
+  if(!materias.length){$("#main").innerHTML=faixaAlvo()+"<p>Nenhuma questão disponível para este alvo.</p>";return;}
+  const todasQ = todos().filter(({m,t})=>noAlvo(t)&&(!materiaBanco || m.id===materiaBanco))
     .flatMap(({m,t})=>(t.questoes||[]).map((q,i)=>({m,t,q,i})));
   const bancas = [...new Set(todasQ.map(x=>origemQ(x.q)))].sort();
   if (bancaBanco && !bancas.includes(bancaBanco)) bancaBanco = "";
@@ -444,7 +446,7 @@ const icones={
  raio:"M14 2 4 14h7l-1 8 10-13h-7Z"
 };
 function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="${icones[id]}"/></svg>`;}
-const atalhos=[["","feed","Feed"],["meu-edital","livro","Meu edital"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["perfil","perfil","Perfil"]];
+const atalhos=[["","feed","Feed"],["meu-edital","livro","Meu edital"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["alvos","trofeu","Alvos"]];
 const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
 const editoriais={
  "penal-dolo-culpa":["Dolo eventual ou culpa consciente?","Nos dois casos, a pessoa prevê o resultado. A diferença está na atitude diante do risco.","No dolo eventual, o agente assume o risco de produzir o resultado. Na culpa consciente, confia que conseguirá evitá-lo. A mera previsão, sozinha, não resolve a questão."],
@@ -502,7 +504,7 @@ function vistaPost({m,t},n,aberto){
     <a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a></div>`:""}</article>`;
 }
 function painelPessoal(e){
-  const nomePerfil=dadosSociais().perfil.nome||window.AUTH?.nome||st.apelido||"Estudante";
+  const nomePerfil=window.AUTH?.nome||st.apelido||"Estudante";
   return `<section class="pessoal"><div class="autor"><span class="selo">${esc(nomePerfil.slice(0,1).toUpperCase())}</span><div><b>${esc(nomePerfil)}</b><small>Nível ${1+Math.floor(e.xp/100)} · ${e.xp} XP</small></div></div>
     <progress max="100" value="${e.xp%100}"></progress><small>Faltam ${100-e.xp%100} XP para o próximo nível</small>
     <div class="numeros"><div><b>${e.feitas.length}</b>Questões</div><div><b>${e.feitas.length?Math.round(100*e.certas.length/e.feitas.length)+"%":"—"}</b>Acertos</div></div></section>
@@ -518,158 +520,6 @@ function diagnostico(e){
     <p>${recuperadas} questões recuperadas · ${tentativas.filter(a=>a.flash).length} flashcards respondidos</p>
     <a href="#erros">Abrir caderno de erros →</a></section>`;
 }
-// Espaço de demonstração, separado do progresso sincronizado e da comunidade.
-const exemplos=[
-  {id:"lara",nome:"Lara Nunes",user:"lara.estuda",meta:"Defensoria Pública",bio:"Direitos humanos e revisão por questões.",cor:1,post:"Hoje revisei as garantias fundamentais. Quem topa resolver cinco questões comigo?"},
-  {id:"caio",nome:"Caio Lima",user:"caio.penal",meta:"Delegado de Polícia",bio:"Estudo à noite e gosto de discutir casos práticos.",cor:2,post:"Minha meta da semana é revisar os erros de Processo Penal e comparar os fundamentos das respostas."},
-  {id:"bia",nome:"Bia Alves",user:"bia.oab",meta:"Exame da OAB",bio:"Direito Civil, café e flashcards.",cor:3,post:"Vou começar a revisão de hoje com os prazos de Direito Civil. Que técnica vocês usam para memorizar?"}
-];
-const chaveSocial=()=>LS+":social-demo-v1";
-function dadosSociais(){
-  const inicial={perfil:{},segue:[],likes:[],msgs:[],posts:[],avisos:[],bloqueios:[]};
-  try{return {...inicial,...JSON.parse(localStorage.getItem(chaveSocial()))};}catch{return inicial;}
-}
-function guardarSocial(d){
-  try{localStorage.setItem(chaveSocial(),JSON.stringify(d));return true;}
-  catch{alert("Não foi possível salvar. Verifique o espaço disponível neste navegador.");return false;}
-}
-function pessoas(d){
-  return [{id:"eu",nome:window.AUTH?.nome||st.apelido||"Estudante",user:"meuperfil",meta:"",bio:"",cor:0,...d.perfil},...exemplos];
-}
-function foto(p){
-  const img=/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p.foto||"");
-  return `<span class="retrato tom${Number(p.cor)||0}">${img?`<img src="${p.foto}" alt="">`:esc(p.nome.slice(0,1).toUpperCase())}</span>`;
-}
-function linkPessoa(p){return p.id==="eu"?"#perfil":"#pessoa-"+p.id;}
-function contadorSocial(){
-  const d=dadosSociais();
-  $("#avisosSocial").classList.toggle("pendente",d.avisos.some(x=>x.para==="eu"&&!x.lido));
-}
-function espacoSocial(rota,embutido=false){
-  const d=dadosSociais(),todos=pessoas(d);
-  const pessoa=id=>todos.find(p=>p.id===id)||todos[0];
-  const [tela,alvo,ator]=rota.split("-");
-  const eu=pessoa(ator),p=pessoa(alvo);
-  const par=(a,b)=>a.id+":"+b.id;
-  const bloqueado=b=>d.bloqueios.includes(par(eu,b))||d.bloqueios.includes(par(b,eu));
-  const seguindo=b=>d.segue.includes(par(eu,b));
-  const publicacoes=[...d.posts,...exemplos.map(x=>({id:x.id,autor:x.id,txt:x.post}))];
-  const curtiu=id=>d.likes.includes(eu.id+":"+id);
-  const postsDe=b=>publicacoes.filter(x=>x.autor===b.id);
-  const total=b=>postsDe(b).reduce((n,x)=>n+d.likes.filter(k=>k.endsWith(":"+x.id)).length,0);
-  const seguidos=b=>todos.filter(x=>d.segue.includes(par(b,x)));
-  const seguidores=b=>todos.filter(x=>d.segue.includes(par(x,b)));
-  const url=(t,b)=>"#"+t+"-"+b.id+"-"+eu.id;
-  const seguir=b=>b===eu||bloqueado(b)?"":`<button class="seguir" data-seguir="${b.id}" aria-pressed="${seguindo(b)}">${seguindo(b)?"Seguindo":"+ Seguir"}</button>`;
-  const linha=b=>`<div class="pessoa"><a href="${url("pessoa",b)}">${foto(b)}<span>${esc(b.nome)}<small>@${esc(b.user)}</small></span></a>${seguir(b)}</div>`;
-  const lista=xs=>xs.map(linha).join("")||"<p>Nenhum perfil nesta lista.</p>";
-  const post=x=>`<article class="publicaLocal"><p>${esc(x.txt)}</p><button data-like="${x.id}" aria-pressed="${curtiu(x.id)}">${ico("gostar")} ${curtiu(x.id)?"Curtido":"Curtir"} · ${d.likes.filter(k=>k.endsWith(":"+x.id)).length}</button>
-    ${eu.id==="eu"&&x.autor==="eu"?`<button data-excluir="${x.id}">Excluir</button>`:""}</article>`;
-  function cartao(b){
-    return `<section class="identidade"><div class="faixa tom${Number(b.cor)||0}">${foto(b)}</div>
-    <div class="infoSocial"><div class="topPessoa"><h2>${esc(b.nome)}</h2>${b===eu&&eu.id==="eu"?'<a href="#editar-social">Editar perfil</a>':seguir(b)}</div>
-    <small>@${esc(b.user)}${b.id!=="eu"?" · Exemplo":""}</small>
-    ${b.meta?`<strong>${esc(b.meta)}</strong>`:""}<p>${esc(b.bio)}</p>
-    <div class="contagens"><a href="${url("seguidores",b)}"><b>${seguidores(b).length}</b>Seguidores</a><a href="${url("seguindo",b)}"><b>${seguidos(b).length}</b>Seguindo</a><span><b>${total(b)}</b>Curtidas recebidas</span></div>
-    <div class="atalhosPessoa">${b!==eu?`<a href="${url("chat",b)}">Mensagem</a>`:""}<a href="#pessoas">Encontrar pessoas</a><a href="#mensagens">Mensagens</a></div></div></section>`;
-  }
-  let html="";
-  if(embutido||tela==="pessoa"){
-    html=cartao(p)+`<section class="ficha"><h3>Publicações locais</h3>
-    ${embutido?'<textarea id="textoLocal" maxlength="800" placeholder="Compartilhe uma meta de estudo na simulação" aria-label="Texto da publicação"></textarea><button class="ir" id="postarLocal">Criar post local</button>':""}
-    ${postsDe(p).map(post).join("")}</section>`;
-  }else if(tela==="editar"){
-    html=`<section class="ficha"><h1>Editar perfil</h1>
-    <form id="formSocial"><label>Foto do perfil<input type="file" id="fotoLocal" accept="image/jpeg,image/png,image/webp"></label><button id="semFoto" type="button">Remover foto</button>
-    <label>Nome<input required maxlength="50" name="nome" value="${esc(p.nome)}"></label>
-    <label>Usuário local<input required maxlength="25" pattern="[a-zA-Z0-9._]{3,25}" name="user" value="${esc(p.user)}"></label>
-    <label>Objetivo de estudo<input maxlength="90" name="meta" value="${esc(p.meta)}"></label>
-    <label>Biografia<textarea maxlength="220" name="bio">${esc(p.bio)}</textarea></label>
-    <label>Cor da capa<select name="cor">${["Azul","Verde","Violeta","Vinho"].map((x,i)=>`<option value="${i}" ${p.cor===i?"selected":""}>${x}</option>`).join("")}</select></label>
-    <button class="ir">Salvar neste navegador</button> <a href="#perfil">Cancelar</a><p role="status" id="erroSocial"></p></form></section>`;
-  }else if(tela==="chat"&&p!==eu){
-    const msgs=d.msgs.filter(m=>[par(eu,p),par(p,eu)].includes(m.de+":"+m.para));
-    html=`<section class="ficha"><div class="pessoa"><a href="${url("pessoa",p)}">${foto(p)}${esc(p.nome)}</a><button id="bloquear">${d.bloqueios.includes(par(eu,p))?"Desbloquear":"Bloquear"}</button></div>
-    <div class="baloes">${msgs.map(m=>`<div class="${m.de===eu.id?"saida":"chegada"}">${esc(m.txt)}<small>${new Date(m.data).toLocaleString("pt-BR")}</small></div>`).join("")||"<p>Conversa simulada. Não escreva informações confidenciais.</p>"}</div>
-    ${bloqueado(p)?"<p>Conversa bloqueada.</p>":'<textarea maxlength="1500" aria-label="Mensagem" id="msgLocal" placeholder="Escreva uma mensagem de teste"></textarea><button class="ir" id="enviarLocal">Simular envio</button>'}
-    <p><a href="#chat-${eu.id}-${p.id}">Ver como ${esc(p.nome)} →</a></p>
-    <button id="limparChat">Apagar conversa local</button></section>`;
-  }else if(tela==="avisos"){
-    const avisos=d.avisos.filter(a=>a.para===eu.id);
-    html=`<section class="ficha"><h1>Notificações</h1>${avisos.map(a=>`<p><a href="${url(a.chat?"chat":"pessoa",pessoa(a.de))}">${esc(pessoa(a.de).nome)} ${esc(a.texto)}</a></p>`).join("")||"Nenhuma interação local ainda."}</section>`;
-    avisos.forEach(a=>a.lido=true);guardarSocial(d);
-  }else if(tela==="mensagens"){
-    html=`<section class="ficha"><h1>Mensagens</h1>${todos.filter(b=>b!==eu).map(b=>{
-      const m=d.msgs.findLast(x=>[par(eu,b),par(b,eu)].includes(x.de+":"+x.para));
-      return `<div class="pessoa"><a href="${url("chat",b)}">${foto(b)}<span>${esc(b.nome)}<small>${esc(m?.txt.slice(0,50)||"Iniciar conversa de teste")}</small></span></a></div>`;
-    }).join("")}</section>`;
-  }else{
-    const busca=tela==="pessoas";
-    html=`<section class="ficha"><h1>${busca?"Encontrar pessoas":tela==="seguidores"?"Seguidores":"Seguindo"}</h1>
-    ${busca?'<input type="search" id="buscarPessoa" aria-label="Buscar pessoas" placeholder="Nome, usuário ou objetivo">':""}
-    <div id="resultados">${lista(busca?todos.filter(x=>x!==eu):tela==="seguidores"?seguidores(p):seguidos(p))}</div></section>`;
-  }
-  const conteudo=`<div class="socialLocal"><div class="avisoLocal">Interface em construção.</div>
-    ${!embutido?`<div class="alternar"><a href="#perfil">Meu perfil</a><label>Simular como <select id="ator">${todos.map(b=>`<option value="${b.id}" ${b===eu?"selected":""}>${b.id==="eu"?"Eu":esc(b.nome)}</option>`).join("")}</select></label></div>`:""}${html}</div>`;
-  if(embutido)$("#socialPerfil").innerHTML=conteudo;
-  else moldura("perfil",conteudo);
-  contadorSocial();
-  const raiz=$(".socialLocal");
-  const gravar=()=>{if(guardarSocial(d))espacoSocial(rota,embutido);};
-  const alertar=(para,texto,chat=false)=>{if(para!==eu.id)d.avisos.unshift({de:eu.id,para,texto,chat});};
-  function alternar(arr,k){const i=arr.indexOf(k);if(i<0)arr.push(k);else arr.splice(i,1);return i<0;}
-  if($("#ator"))$("#ator").onchange=e=>{
-    const novo=e.target.value;
-    location.hash=tela==="chat"?"chat-"+(novo===p.id?eu.id:p.id)+"-"+novo:tela==="pessoa"?"pessoa-"+p.id+"-"+novo:"pessoas-eu-"+novo;
-  };
-  if($("#buscarPessoa"))$("#buscarPessoa").oninput=e=>$("#resultados").innerHTML=lista(todos.filter(b=>b!==eu&&semAcento([b.nome,b.user,b.meta].join(" ")).includes(semAcento(e.target.value))));
-  if($(".baloes"))$(".baloes").scrollTop=$(".baloes").scrollHeight;
-  raiz.onclick=ev=>{
-    const b=ev.target.closest("button");if(!b)return;
-    const {seguir,like,excluir}=b.dataset;
-    if(seguir){if(alternar(d.segue,par(eu,pessoa(seguir))))alertar(seguir,"começou a seguir você.");}
-    else if(like){
-      const autor=publicacoes.find(x=>x.id===like).autor;
-      if(alternar(d.likes,eu.id+":"+like))alertar(autor,"curtiu sua publicação.");
-    }else if(excluir){
-      if(!confirm("Excluir esta publicação local?"))return;
-      d.posts=d.posts.filter(x=>x.id!==excluir);d.likes=d.likes.filter(k=>!k.endsWith(":"+excluir));
-    }else if(b.id==="postarLocal"){
-      const txt=$("#textoLocal").value.trim();if(!txt)return;
-      d.posts.unshift({autor:"eu",id:crypto.randomUUID(),txt});
-    }else if(b.id==="enviarLocal"){
-      const txt=$("#msgLocal").value.trim();if(!txt||bloqueado(p))return;
-      d.msgs.push({de:eu.id,para:p.id,txt,data:Date.now()});alertar(p.id,"escreveu uma mensagem.",true);
-    }else if(b.id==="bloquear"){
-      if(alternar(d.bloqueios,par(eu,p)))d.segue=d.segue.filter(k=>k!==par(eu,p)&&k!==par(p,eu));
-    }else if(b.id==="limparChat"){
-      if(!confirm("Apagar esta conversa nos dois lados da simulação?"))return;
-      d.msgs=d.msgs.filter(m=>![par(eu,p),par(p,eu)].includes(m.de+":"+m.para));
-    }else return;
-    gravar();
-  };
-  if($("#formSocial")){
-    $("#semFoto").onclick=()=>{delete d.perfil.foto;$("#fotoLocal").value="";$("#erroSocial").textContent="Salve para remover a foto.";};
-    $("#formSocial").onsubmit=async ev=>{
-      ev.preventDefault();
-      const valores=Object.fromEntries(new FormData(ev.target)),msg=$("#erroSocial"),arquivo=$("#fotoLocal").files[0];
-      valores.nome=valores.nome.trim();valores.cor=Number(valores.cor);
-      if(!valores.nome||exemplos.some(x=>x.user===valores.user.toLowerCase())){msg.textContent="Confira o nome e escolha um usuário diferente dos exemplos.";return;}
-      if(arquivo){
-        try{
-          if(arquivo.size>5000000||!/^image\/(png|jpeg|webp)$/.test(arquivo.type))throw Error();
-          const img=await createImageBitmap(arquivo),c=document.createElement("canvas"),lado=Math.min(img.width,img.height);
-          c.width=c.height=240;c.getContext("2d").drawImage(img,(img.width-lado)/2,(img.height-lado)/2,lado,lado,0,0,240,240);
-          valores.foto=c.toDataURL("image/jpeg",.85);img.close();
-        }catch{msg.textContent="Use uma foto JPG, PNG ou WebP de até 5 MB.";return;}
-      }
-      if(!msg.isConnected)return;
-      d.perfil={...d.perfil,...valores};
-      if(guardarSocial(d))location.hash="perfil";
-    };
-  }
-}
-
 function perfilSocial(e,ranking){
   const linhas=MATS.map(m=>{
     const feitas=e.feitas.filter(x=>x.m===m).length;
@@ -677,8 +527,8 @@ function perfilSocial(e,ranking){
     const xp=e.lista.filter(x=>x.m===m && premiadas()[x.k]).length*10;
     return {m,feitas,certas,xp};
   }).filter(x=>x.feitas||x.xp).sort((a,b)=>b.xp-a.xp||b.certas-a.certas);
-  return `<h1>${ranking?"Ranking por matéria":"Meu perfil"}</h1>
-    ${!ranking?`<div id="socialPerfil"></div><div id="conta">${window.AUTH?"":'<section class="ficha"><b>Perfil de visitante</b><p>Seu progresso fica neste navegador.</p><a href="#entrar">Entrar ou criar conta →</a></section>'}</div><section class="ficha"><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
+  return `<h1>${ranking?"Ranking por matéria":"Meu progresso"}</h1>
+    ${!ranking?`<div id="conta">${window.AUTH?"":'<section class="ficha"><b>Perfil de visitante</b><p>Seu progresso fica neste navegador.</p><a href="#entrar">Entrar ou criar conta →</a></section>'}</div><section class="ficha"><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
     <section class="ficha"><a href="#materias">Matérias</a> · <a href="#ranking">Ranking</a> · <a href="#comunidade">Comunidade</a> · <button id="modoPerfil">Alternar tema</button></section>
     ${!ranking?diagnostico(e):""}
     <section class="ficha"><h3>${ranking?"Seus pontos":"Desempenho por matéria"}</h3>
@@ -692,7 +542,7 @@ function vitrine(){
   const erros=caderno(estatisticas()).filter(x=>x.nivel<5);
   const alvo=erros.find(vencida);
   return `<section class="vitrine"><div class="boas"><h1>Estuda junto, passa junto</h1><a href="#desafio">Desafiar amigos</a></div>
-  <nav class="atalhosEstudo" aria-label="Organização"><a href="#meu-edital">${ico("livro")} Meu edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#como-funciona">${ico("nota")} Como funciona</a></nav>
+  <nav class="atalhosEstudo" aria-label="Organização"><a href="#alvos">${ico("trofeu")} Alvos do momento</a><a href="#meu-edital">${ico("livro")} Meu edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#como-funciona">${ico("nota")} Como funciona</a></nav>
   ${erros.length?`<a class="recomenda" href="${alvo?"#revisar":"#post-"+erros[0].t.id}">${alvo?"Revisar hoje":"Reforce a teoria"} · ${esc((alvo||erros[0]).t.titulo)} →</a>`:""}</section>`;
 }
 async function enviarEstudo(text,url){
@@ -724,7 +574,7 @@ function registrar(t,i,antiga=false){
   erros[k]={nivel,data:antiga?0:+prazo};
 }
 function caderno(e){
-  return e.lista.filter(x=>st.erros?.[x.k]).map(x=>({...x,...st.erros[x.k]}))
+  return e.lista.filter(x=>noAlvo(x.t)&&st.erros?.[x.k]).map(x=>({...x,...st.erros[x.k]}))
     .sort((a,b)=>a.data-b.data);
 }
 const vencida=x=>x.nivel<5 && x.data<=Date.now();
@@ -845,7 +695,7 @@ function treinoPagina(id){
   const assunto=id.replace(/^(flashcards|praticar)-/,"");
   const todosCards=id==="flashcards";
   const base=id.startsWith("revisar")?caderno(e).filter(x=>id==="revisar"?vencida(x):x.nivel<5&&x.t.id===id.slice(8)):e.lista.filter(x=>id.startsWith("refazer-")?x.k===id.slice(8):
-    (todosCards||x.t.id===assunto)&&(!flash||x.q.tipo==="ce"));
+    (todosCards?noAlvo(x.t):x.t.id===assunto)&&(!flash||x.q.tipo==="ce"));
   const titulo=flash?"Flashcards":revisao?"Revisão":"Questões do post";
   moldura(flash?"flashcards":revisao?"erros":"questoes",`<h1>${titulo}</h1>
     ${todosCards?`<div class="filtros"><select id="fcMat" aria-label="Matéria"><option value="">Todas as matérias</option>${opcoesMaterias(base)}</select><label><input type="checkbox" id="fcSalvos"> Só salvos</label><label><input type="checkbox" id="fcErros"> Só os que errei</label></div>`:""}
@@ -899,7 +749,7 @@ function treinoPagina(id){
 
 function desafioAmigos(id){
   const seed=/^desafio-\d{1,8}$/.test(id)?Number(id.slice(8)):Number(new Date().toISOString().slice(0,10).replaceAll("-",""));
-  const lista=estatisticas().lista;
+  const lista=estatisticas().lista.filter(x=>noAlvo(x.t));
   const rodada=Array.from({length:5},(_,i)=>lista[(seed+i*17)%lista.length]);
   let etapa=0,pontos=0;
   function mostrar(){
@@ -941,8 +791,8 @@ function assuntosDe(m){
 const palavrasMapa=n=>n?[n.t,...(n.c||[]).map(palavrasMapa)].join(" "):"";
 function postsPorMateria(){
   const temPost=t=>publicacoes.some(x=>x.t===t);
-  const mats=MATS.filter(m=>!filtroSocial||m.id===filtroSocial).sort((a,b)=>b.topicos.filter(temPost).length-a.topicos.filter(temPost).length);
-  const total=publicacoes.length;
+  const mats=materiasAlvo().filter(m=>!filtroSocial||m.id===filtroSocial).sort((a,b)=>b.topicos.filter(temPost).length-a.topicos.filter(temPost).length);
+  const total=publicacoes.filter(x=>noAlvo(x.t)).length;
   return `<p class="ficha">${total} posts que explicam a matéria, organizados por matéria e assunto, na ordem do edital. Toque em um tópico para ler a explicação completa.</p>
     <input id="buscaPost" class="busca" type="search" placeholder="Buscar assunto" aria-label="Buscar assunto">
     ${mats.map(m=>{
@@ -959,14 +809,14 @@ function social(id){
   const unico=id.startsWith("post-");
   const porMateria=id==="posts";
   const grupo=["salvos","curtidas"].includes(id)?id:"";
-  const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
+  const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):noAlvo(t)&&(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
     <div class="lateral"><nav>${navegacao(id)}</nav>
-    <a href="#pessoas">${ico("perfil")} Pessoas</a><a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
+    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
     ${!grupo&&!unico&&!porMateria?vitrine():""}<div class="escolha"><a href="#" ${!grupo&&!porMateria?'aria-current="page"':""}>Feed jurídico</a><a href="#posts" ${porMateria?'aria-current="page"':""}>Por matéria</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
-    ${unico?"":`<select id="assunto" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.filter(m=>publicacoes.some(x=>x.m===m)).map(m=>`<option value="${m.id}" ${m.id===filtroSocial?"selected":""}>${esc(m.nome)}</option>`).join("")}</select>`}</div>
+    ${unico?"":`<select id="assunto" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.filter(m=>publicacoes.some(x=>x.m===m&&noAlvo(x.t))).map(m=>`<option value="${m.id}" ${m.id===filtroSocial?"selected":""}>${esc(m.nome)}</option>`).join("")}</select>`}</div>
     ${porMateria?postsPorMateria():`${lista.slice(0,limiteFeed).map(x=>vistaPost(x,publicacoes.indexOf(x),unico)).join("")||'<p class="ficha">Nenhuma publicação aqui. <a href="#">Ver feed</a></p>'}
     ${lista.length>limiteFeed?'<button class="btn" id="maisPosts">Mais publicações ↓</button>':""}`}`}</div>
     <div class="direita">${painelPessoal(e)}</div></div>`;
@@ -982,7 +832,7 @@ function social(id){
     if(window.AUTH.aviso)$("#conta").prepend(window.AUTH.aviso);
 
   }
-  if($("#socialPerfil"))espacoSocial("perfil",true);
+
   $("#tema").onclick=()=>{st.tema=document.documentElement.dataset.theme==="dark"?"light":"dark";salvar();render();};
   if($("#modoPerfil")) $("#modoPerfil").onclick=$("#tema").onclick;
   for(const post of document.querySelectorAll("[data-post]")){
@@ -1025,7 +875,7 @@ function apostilas(id){
   let centro;
   if(doc&&doc.t.status==="pronto"){
     const {m,t}=doc;
-    const prontos=m.topicos.filter(x=>x.status==="pronto");
+    const prontos=m.topicos.filter(x=>noAlvo(x)&&x.status==="pronto");
     const k=prontos.indexOf(t),ant=prontos[k-1],prox=prontos[k+1];
     const leis=t.leis||m.leis||[];
     centro=`<div class="escolha noprint"><a href="#apostilas">← Todas as apostilas</a><button class="btn" id="imprimir">Salvar em PDF</button></div>
@@ -1044,11 +894,11 @@ function apostilas(id){
     <div class="vizinhos noprint">${ant?`<a href="#apostila-${ant.id}">← ${esc(ant.titulo)}</a>`:"<span></span>"}${prox?`<a href="#apostila-${prox.id}">${esc(prox.titulo)} →</a>`:""}</div>`;
   } else {
     const prontas=m=>m.topicos.filter(t=>t.status==="pronto").length;
-    const mats=MATS.filter(m=>!filtroApostila||m.id===filtroApostila).sort((a,b)=>(prontas(b)>0)-(prontas(a)>0));
-    const total=todos().filter(x=>x.t.status==="pronto").length;
+    const mats=materiasAlvo().filter(m=>!filtroApostila||m.id===filtroApostila).sort((a,b)=>(prontas(b)>0)-(prontas(a)>0));
+    const total=todos().filter(x=>noAlvo(x.t)&&x.t.status==="pronto").length;
     centro=`<h1>Apostilas</h1>
     <div class="escolha"><a href="#">Feed jurídico</a><a href="#apostilas" aria-current="page">Apostilas</a>
-    <select id="matApostila" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.map(m=>`<option value="${m.id}" ${m.id===filtroApostila?"selected":""}>${esc(m.nome)}</option>`).join("")}</select></div>
+    <select id="matApostila" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${materiasAlvo().map(m=>`<option value="${m.id}" ${m.id===filtroApostila?"selected":""}>${esc(m.nome)}</option>`).join("")}</select></div>
     <p class="ficha">${total} apostilas prontas, organizadas por matéria e na ordem do edital. Cada uma reúne o resumo, a base legal, a referência bibliográfica e um esquema para revisão, e pode ser salva em PDF.</p>
     <input id="buscaApostila" class="busca" type="search" placeholder="Buscar tópico" aria-label="Buscar tópico">
     ${mats.map(m=>{
@@ -1060,7 +910,7 @@ function apostilas(id){
     }).join("")}`;
   }
   $("#main").innerHTML=`<div class="rede"><div class="lateral"><nav>${navegacao("")}</nav>
-    <a href="#pessoas">${ico("perfil")} Pessoas</a><a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
+    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
     <div class="centro">${centro}</div><div class="direita">${painelPessoal(e)}</div></div>`;
   ligarLivros(destinoFoco());
   if($("#imprimir"))$("#imprimir").onclick=()=>window.print();
@@ -1252,7 +1102,114 @@ function ligarImportacao(f){
   };
 }
 
+const certames=window.ALVO_FGV||{};
+const policias=[
+  ["pcto","PC-TO","Tocantins","https://www.to.gov.br/ssp"],
+  ["pcmg","PC-MG","Minas Gerais","https://www.policiacivil.mg.gov.br/"],
+  ["pcgo","PC-GO","Goiás","https://www.policiacivil.go.gov.br/"]
+];
+const carreirasPC=[["investigador","Investigação"],["delegado","Delegado"]];
+for(const [sigla,nome,estado,url] of policias){
+  for(const [modelo,cargo] of carreirasPC){
+    certames[sigla+modelo]={nome:nome+" · "+cargo+" (pré-edital)",modelo,url,prova:""};
+  }
+}
+const portal=id=>certames[id]?.url||"https://conhecimento.fgv.br/concursos/"+id;
+const cacheAlvo=new Map();
+function modulosAlvo(id){
+  if(cacheAlvo.has(id))return cacheAlvo.get(id);
+  if(certames[id].modelo){
+    const grupos=itensEdital(certames[id].modelo).map((b,n)=>{
+      const itens=[];
+      for(let j=0;j<b.itens.length;j+=4){
+        const parte=b.itens.slice(j,j+4);
+        const relacionadas=parte.filter(i=>i.topico?.status==="pronto").map(i=>({t:i.topico,m:i.m}));
+        itens.push({k:id+"-"+n+"-"+j,t:b.nome+" · Bloco "+(j/4+1),materia:b.nome,
+          texto:parte.map(i=>i.t).join(" • "),pre:true,relacionadas,topico:relacionadas[0]?.t,m:relacionadas[0]?.m});
+      }
+      return {nome:b.nome,itens};
+    });
+    cacheAlvo.set(id,grupos);
+    return grupos;
+  }
+  const usados=new Set();
+  const blocos=certames[id].blocos.map(([nome,partes],b)=>{
+    const disciplina=normalEdital(nome).replace("processual","processo");
+    const aulas=MATS.filter(m=>{
+      const titulo=normalEdital(m.nome);
+      return disciplina.includes(titulo)||m.id==="eca"&&disciplina.includes("crianca e")||
+        m.id==="financeiro"&&disciplina.includes("tributario e financeiro");
+    }).flatMap(m=>m.topicos.filter(t=>t.status==="pronto").map(t=>({m,t})));
+    const itens=partes.map((texto,i)=>{
+      const trecho=normalEdital(texto);
+      const relacionadas=aulas.filter(({t})=>{
+        const palavras=normalEdital(t.titulo).split(" ").filter(s=>s.length>3&&!["direito","penal","geral","principios","tipo","processo"].includes(s));
+        const expressao={"penal-principios":"legalidade","penal-erro-tipo":"erro de tipo","penal-dolo-culpa":"dolo","administrativo-1":"principios","constitucional-fundamentos":"direitos e garantias","civil-fundamentos":"pessoas naturais","processo-civil-fundamentos":"normas fundamentais","tributario-fundamentos":"tributos"}[t.id];
+        return !usados.has(t.id)&&(expressao?trecho.includes(expressao):palavras.length&&trecho.includes(palavras[0])&&(palavras.length===1||palavras.slice(1).some(p=>trecho.includes(p))));
+      });
+      relacionadas.forEach(x=>usados.add(x.t.id));
+      return {k:id+"-"+b+"-"+i,t:nome+" · Bloco "+(i+1)+"/"+partes.length,texto,relacionadas,topico:relacionadas[0]?.t,m:relacionadas[0]?.m,materia:nome};
+    });
+    return {nome,itens};
+  });
+  cacheAlvo.set(id,blocos);
+  return blocos;
+}
+for(const [id,c] of Object.entries(certames)){
+  EDITAIS[id]={grupo:"Alvos do momento",nome:c.nome,desc:c.modelo?"Trilha preliminar por carreira. Consulte o órgão para confirmar as exigências do cargo.":"Anexo I da FGV dividido em blocos de estudo. Confira retificações na página oficial."};
+  c.ids=new Set(modulosAlvo(id).flatMap(b=>b.itens.flatMap(i=>i.relacionadas.map(a=>a.t.id))));
+}
+function alvoAtual(){return Object.hasOwn(certames,st.alvo)?certames[st.alvo]:null;}
+function noAlvo(t){return !alvoAtual()||alvoAtual().ids.has(t.id);}
+function materiasAlvo(){
+  return alvoAtual()?MATS.map(m=>({...m,topicos:m.topicos.filter(noAlvo)})).filter(m=>m.topicos.length):MATS;
+}
+function mudarAlvo(id){
+  st.alvo=certames[id]?id:null;
+  materiaBanco=bancaBanco=filtroApostila=filtroSocial="";posBanco=0;
+}
+function faixaAlvo(){
+  const c=alvoAtual();
+  return c?`<a class="faixaAlvo" href="#alvos">Em foco · ${esc(c.nome)} <b>Alterar →</b></a>`:"";
+}
+function paginaAlvos(){
+  const atual=alvoAtual(), hoje=meiaNoite(Date.now());
+  moldura("alvos",`<h1>Alvos do momento</h1>
+  <p class="base">Escolha seu concurso e monte uma rotina com revisões.</p>
+  ${atual?`<section class="ficha"><small>Seu foco atual</small><h3>${esc(atual.nome)}</h3><div class="links"><a href="#plano">Agenda diária</a><a href="#edital">Programa</a><a href="#questoes">Questões</a><a href="#flashcards">Flashcards</a><button class="btn" id="sairAlvo">Mostrar todas as matérias</button></div></section>`:""}
+  <h2>Polícia Civil</h2>
+  <p class="base">Pré-edital · As trilhas usam a mesma base por carreira nos três estados. A data é uma meta sua. Confira cargos, inscrições e matérias no órgão responsável.</p>
+  ${policias.map(([sigla,nome,estado,url])=>`<article class="ficha alvo">
+    <small>Polícia Civil · ${estado}</small><h2>${nome}</h2>
+    ${carreirasPC.map(([modelo,cargo])=>{
+      const id=sigla+modelo, areas=modulosAlvo(id);
+      return `<details><summary>${cargo} · ${areas.length} áreas</summary>
+        ${areas.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}
+        <a class="ir" href="#planejar-${id}">Montar plano de ${cargo} →</a></details>`;
+    }).join("")}
+    <a href="${url}" target="_blank" rel="noopener">Portal oficial ↗</a></article>`).join("")}
+  <h2>Editais da FGV</h2><p class="base">Seleção conferida em 20/12/2026. As datas são previstas. Confira inscrições e retificações na banca.</p>
+  ${Object.entries(certames).filter(([,c])=>!c.modelo).map(([id,c])=>{
+    const dias=Math.round((meiaNoite(c.prova+"T12:00:00")-hoje)/864e5);
+    const blocos=modulosAlvo(id);
+    return `<article class="ficha alvo"><small>FGV · ${dias>0?dias+" dias até a prova":dias===0?"Prova prevista para hoje":"Data prevista já passou"}</small>
+    <h2>${esc(c.nome)}</h2><p>Prova objetiva · ${dataBR(c.prova+"T12:00:00")}</p>
+    <details><summary>O que cai · ${blocos.length} áreas</summary>
+    ${blocos.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}</details>
+    <p>${c.ids.size} aulas relacionadas disponíveis. Os blocos sem aula continuam no cronograma para estudo com material externo.</p>
+    <div class="filtros"><a target="_blank" rel="noopener" href="${portal(id)}">Edital oficial ↗</a>
+    ${dias>0?`<a class="ir" href="#planejar-${id}">Montar plano →</a>`:""}</div></article>`;
+  }).join("")}
+  <section class="ficha"><h3>Outro concurso?</h3><p>Envie seu próprio edital ou escolha um modelo por carreira.</p><a href="#plano">Abrir plano de estudos →</a></section>`);
+  if($("#sairAlvo"))$("#sairAlvo").onclick=()=>{mudarAlvo(null);salvar();paginaAlvos();};
+}
+function linksAlvo(i){
+  return `<details class="trecho"><summary>${i.pre?"Temas sugeridos":"Conteúdo do edital"}</summary><p>${esc(i.texto)}</p></details>
+  ${i.relacionadas.map(({t})=>`<div class="links"><a href="#apostila-${t.id}">${esc(t.titulo)}</a>${t.questoes?.length?`<a href="#praticar-${t.id}">Questões →</a>`:""}</div>`).join("")||'<small>Estude este bloco com material externo.</small>'}`;
+}
+
 function itensEdital(id){
+  if(Object.hasOwn(certames,id))return modulosAlvo(id);
   if(id==="importado")return blocosImportados();
   const ed=EDITAIS[id]; if(!ed)return [];
   const lista=id==="personalizado"?(st.editalMaterias||[]):ed.materias;
@@ -1270,6 +1227,7 @@ function seletorConcurso(atual){
   return `<select id="concurso" aria-label="Concurso">${grupos.map(g=>`<optgroup label="${esc(g)}">${Object.entries(EDITAIS).filter(([,e])=>e.grupo===g).map(([k,e])=>`<option value="${k}" ${k===atual?"selected":""}>${esc(e.nome)}</option>`).join("")}</optgroup>`).join("")}</select>`;
 }
 function linksItem(i){
+  if(i.texto)return linksAlvo(i);
   const t=i.topico; if(!t)return `<small class="semMat">Sem material no site ainda</small>`;
   const nq=t.questoes?.length||0;
   return `<span class="linksItem">${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila</a>`:`<small class="semMat">Apostila em preparação</small>`}${nq?`<a href="#praticar-${t.id}">${nq} questões</a>`:""}</span>`;
@@ -1407,7 +1365,7 @@ function meuEdital(aba){
   }
   moldura("meu-edital",`<div class="foco"><h1>Meu edital</h1><section class="focoTopo"><label>Concurso em foco${seletorConcurso(id)}</label></section>
     <nav aria-label="Meu edital">${abas.map(([k,n])=>`<a href="#meu-edital${k==="inicio"?"":"-"+k}" ${k===aba?'aria-current="page"':""}>${n}</a>`).join("")}</nav>${corpo}</div>`);
-  $("#concurso").onchange=ev=>{st.edital=st.foco=ev.target.value;salvar();meuEdital(aba);};
+  $("#concurso").onchange=ev=>{mudarAlvo(ev.target.value);st.edital=st.foco=ev.target.value;salvar();meuEdital(aba);};
   if($("#abrirLista"))$("#abrirLista").onclick=()=>{st.edital=id;salvar();};
   if(aba==="livros")ligarLivros(id,()=>meuEdital(aba));
   if(aba==="grupos")ligarGrupos(id);
@@ -1449,8 +1407,8 @@ function paginaEdital(){
   const escolhaMaterias=id==="personalizado"?`<section class="ficha"><h3>Matérias do seu edital</h3><div class="escolheMat">${MATS.map(m=>`<label><input type="checkbox" data-mat="${m.id}" ${(st.editalMaterias||[]).includes(m.id)?"checked":""}> ${esc(m.nome)}</label>`).join("")}</div></section>`:"";
   moldura("",`<h1>Edital verticalizado</h1>
     <p><a href="#plano">Enviar meu edital no plano de estudos →</a></p>
-    <div class="escolha" style="flex-wrap:wrap"><a href="#meu-edital">Meu edital</a><a href="#edital" aria-current="page">Edital</a><a href="#plano">Plano de estudos</a>${seletorConcurso(id)}</div>
-    <section class="ficha"><p>${esc(ed.desc)} Confira sempre o edital oficial do seu concurso, porque os conteúdos variam.</p>
+    <div class="escolha" style="flex-wrap:wrap"><a href="#alvos">Alvos</a><a href="#meu-edital">Meu edital</a><a href="#edital" aria-current="page">Edital</a><a href="#plano">Plano de estudos</a>${seletorConcurso(id)}</div>
+    <section class="ficha">${certames[id]?`<a href="${portal(id)}" target="_blank" rel="noopener">${certames[id].modelo?"Portal oficial":"Edital oficial"} ↗</a>`:""}<p>${esc(ed.desc)} Confira sempre o edital oficial do seu concurso, porque os conteúdos variam.</p>
       <div class="barras"><div><b>${p.pe}%</b> estudado <small>${p.est} de ${p.n} itens</small><progress max="100" value="${p.pe}"></progress></div>
       <div><b>${p.pr}%</b> revisado <small>${p.rev} de ${p.n} itens</small><progress max="100" value="${p.pr}"></progress></div></div>
       <a class="ir" href="#plano">Montar meu plano de estudos →</a></section>${escolhaMaterias}
@@ -1462,10 +1420,15 @@ function paginaEdital(){
   ligaOrganiza(paginaEdital);
 }
 function ligaOrganiza(redesenha){
-  const c=$("#concurso"); if(c)c.onchange=e=>{st.foco=st.edital=e.target.value;salvar();redesenha();};
+  const c=$("#concurso"); if(c&&!c.closest("#planoForm"))c.onchange=e=>{mudarAlvo(e.target.value);st.foco=st.edital=e.target.value;salvar();redesenha();};
   document.querySelectorAll("[data-marca]").forEach(cb=>cb.onchange=()=>{
     const campo=cb.dataset.marca==="estudado"?"estudado":"revisado"; st[campo] ||= {};
     if(cb.checked)st[campo][cb.dataset.k]=true; else delete st[campo][cb.dataset.k];
+    if(campo==="estudado"&&certames[cb.dataset.k.split("-")[0]]){
+      st.dataBloco ||= {};
+      if(cb.checked)st.dataBloco[cb.dataset.k]=Date.now();
+      else{delete st.dataBloco[cb.dataset.k];delete st.revisado?.[cb.dataset.k];}
+    }
     if(campo==="revisado"&&cb.checked)st.estudado[cb.dataset.k]=true;
     salvar(); const y=scrollY; redesenha(); scrollTo(0,y);
   });
@@ -1479,18 +1442,27 @@ function montaPlano(cfg){
   // Intercala as matérias para não estudar uma só por semanas seguidas.
   const filas=blocos.map(b=>b.itens.slice()), ordem=[];
   while(filas.some(f=>f.length))filas.forEach(f=>{if(f.length)ordem.push(f.shift());});
-  const dur=i=>i.topico?.status==="pronto"?120:90;
-  const tarefas=[...ordem.filter(i=>!st.estudado[i.k]).map(i=>({i,tipo:"estudo",min:dur(i)})),
+  const dur=i=>i.texto?60:i.topico?.status==="pronto"?120:90;
+  let tarefas=[...ordem.filter(i=>!st.estudado[i.k]).map(i=>({i,tipo:"estudo",min:dur(i)})),
                  ...ordem.filter(i=>!st.revisado?.[i.k]).map(i=>({i,tipo:"revisão",min:45}))];
+  if(certames[cfg.concurso]){
+    tarefas=[];
+    for(const i of ordem){
+      if(!st.estudado[i.k])tarefas.push({i,tipo:"estudo",min:60});
+      if(!st.revisado?.[i.k])tarefas.push({i,tipo:"revisão",min:15});
+    }
+  }
   // Depois de estudar e revisar tudo, os dias restantes viram rodadas de questões por tópico.
   const comQuestoes=ordem.filter(i=>i.topico?.questoes?.length); let giro=0;
   const proximaPratica=()=>comQuestoes.length?{i:comQuestoes[giro++%comQuestoes.length],tipo:"questões",min:40}:null;
   const hoje=meiaNoite(Date.now()), prova=meiaNoite(cfg.prova+"T12:00:00");
   const diasTotais=Math.round((prova-hoje)/864e5);
-  const finalReta=diasTotais>21?7:0;
+  const finalReta=certames[cfg.concurso]?0:diasTotais>21?7:0;
   const vencidas=caderno(estatisticas()).filter(vencida).length;
   const dias=[]; let fila=tarefas.slice(), necessario=tarefas.reduce((s,t)=>s+t.min,0), disponivel=0;
+  const adiar=new Set(ordem.filter(i=>st.dataBloco?.[i.k]>=hoje.getTime()).map(i=>i.k));
   for(let n=0;n<diasTotais;n++){
+    if(n)adiar.clear();
     const d=new Date(hoje); d.setDate(d.getDate()+n);
     if(!cfg.dias.includes(d.getDay()))continue;
     const cap=Math.round(cfg.horas*60); disponivel+=cap;
@@ -1499,17 +1471,25 @@ function montaPlano(cfg){
     const dia={d,itens:[],rev:revisaoMin,reta};
     if(reta){dias.push(dia);continue;}
     let livre=cap-revisaoMin;
-    while(fila.length&&livre>=15){const t=fila[0]; const usa=Math.min(t.min,livre); dia.itens.push({...t,usa,parcial:usa<t.min}); t.min-=usa; livre-=usa; if(t.min<=0)fila.shift();}
+    while(fila.length&&livre>=15){
+      const idx=fila.findIndex(t=>t.tipo!=="revisão"||!adiar.has(t.i.k));
+      if(idx<0)break;
+      const t=fila[idx], usa=Math.min(t.min,livre); dia.itens.push({...t,usa,parcial:usa<t.min}); t.min-=usa; livre-=usa; if(t.min<=0){
+        fila.splice(idx,1);
+        if(certames[cfg.concurso]&&t.tipo==="estudo")adiar.add(t.i.k);
+      }
+    }
     while(!fila.length&&livre>=30){const t=proximaPratica(); if(!t)break; const usa=Math.min(t.min,livre); dia.itens.push({...t,usa}); livre-=usa;}
     dias.push(dia);
   }
   return {dias,sobra:fila,necessario,disponivel,vencidas,diasTotais};
 }
-function paginaPlano(){
-  const cfg=st.plano||null;
+function paginaPlano(escolhido=""){
+  const alvo=certames[escolhido];
+  const cfg=alvo?null:st.plano||null;
   const formulario=`<form id="planoForm" class="ficha planoForm"><h3>${cfg?"Ajustar plano":"Monte seu plano"}</h3>
-    <label>Concurso ${seletorConcurso(EDITAIS[cfg?.concurso]?cfg.concurso:EDITAIS[st.edital]?st.edital:"delegado")}</label>
-    <label>Data da prova <input type="date" id="pProva" required min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" value="${cfg?.prova||""}"></label>
+    <label>Concurso ${seletorConcurso(escolhido||(EDITAIS[cfg?.concurso]?cfg.concurso:EDITAIS[st.edital]?st.edital:"delegado"))}</label>
+    <label>${(alvo||certames[cfg?.concurso])?.modelo?"Data da sua meta de estudo":"Data da prova ou meta"} <input type="date" id="pProva" required min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" value="${alvo?.prova||cfg?.prova||""}"></label>
     <label>Horas de estudo por dia <input type="number" id="pHoras" min="0.5" max="14" step="0.5" required value="${cfg?.horas||3}"></label>
     <fieldset><legend>Dias em que vai estudar</legend>${DIAS.map((n,i)=>`<label class="dia"><input type="checkbox" value="${i}" ${(cfg?.dias||[1,2,3,4,5,6]).includes(i)?"checked":""}> ${n}</label>`).join("")}</fieldset>
     <p class="erro" id="pErro" hidden></p><button class="ir">${cfg?"Atualizar plano":"Gerar plano"}</button></form>`;
@@ -1524,20 +1504,20 @@ function paginaPlano(){
         <small>${esc(x.i.materia||x.i.m?.nome||"")}${(x.i.materia||x.i.m)?" · ":""}${fmtH(x.usa)}${x.parcial?" (continua no próximo dia)":""}</small>${linksItem(x.i)}</li>`).join("")}
       <li class="revDia"><span class="tipo rev">Revisão</span> Caderno de erros e flashcards · ${fmtH(d.rev)}${ehHoje&&P.vencidas?` · <a href="#revisar">${P.vencidas} questões para hoje</a>`:ehHoje?' · <a href="#flashcards">Flashcards</a>':""}</li></ul></div>`;};
     const folga=P.disponivel-P.necessario;
-    corpo=`<section class="ficha resumoPlano"><h3>${esc(EDITAIS[cfg.concurso].nome)}</h3><div class="placares"><div><strong>${P.diasTotais}</strong>dias até a prova</div><div><strong>${fmtH(P.disponivel)}</strong>de estudo previstas</div><div><strong>${fmtH(P.necessario)}</strong>para cobrir o edital</div></div>
-      ${P.sobra.length?`<p class="alerta">Com essa carga horária, ${P.sobra.filter(t=>t.tipo==="estudo").length} tópicos para estudar e ${P.sobra.filter(t=>t.tipo==="revisão").length} revisões ficam de fora do plano. Aumente as horas por dia, inclua mais dias ou priorize as matérias de maior peso.</p>`:folga>0?`<p>O plano cobre o estudo e uma revisão completa do edital, com tempo diário para o caderno de erros. O tempo que sobra vira rodadas de questões${P.diasTotais>21?", e a última semana fica reservada para a reta final":""}.</p>`:""}
-      <p class="base">O plano se reorganiza sozinho: ao marcar um item como estudado aqui, no edital ou na apostila, ele sai da agenda e os seguintes avançam.</p></section>
+    corpo=`<section class="ficha resumoPlano"><h3>${esc(EDITAIS[cfg.concurso].nome)}</h3><div class="placares"><div><strong>${P.diasTotais}</strong>dias até a ${certames[cfg.concurso]?.modelo?"meta":"prova"}</div><div><strong>${fmtH(P.disponivel)}</strong>de estudo previstas</div><div><strong>${fmtH(P.necessario)}</strong>para cobrir o programa</div></div>
+      ${P.sobra.length?`<p class="alerta">Com essa carga horária, ${P.sobra.filter(t=>t.tipo==="estudo").length} tópicos para estudar e ${P.sobra.filter(t=>t.tipo==="revisão").length} revisões ficam de fora do plano. Aumente as horas por dia, inclua mais dias ou priorize as matérias de maior peso.</p>`:folga>0?`<p>O plano cobre o estudo e uma revisão completa do programa, com tempo diário para o caderno de erros. O tempo que sobra vira rodadas de questões${!certames[cfg.concurso]&&P.diasTotais>21?", e a última semana fica reservada para a reta final":""}.</p>`:""}
+      <p class="base">${certames[cfg.concurso]?"Cada bloco prevê 60 minutos de estudo e 15 de revisão a partir do próximo dia de estudo disponível. ":""}O plano se reorganiza sozinho, ao marcar um item como estudado aqui, no edital ou na apostila, ele sai da agenda e os seguintes avançam.</p></section>
       ${semanas.map((s,i)=>`<details class="ficha semana" ${i<2?"open":""}><summary><b>Semana de ${s.ini.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</b><small>${(()=>{const it=s.dias.flatMap(d=>d.itens.filter(x=>!x.parcial));const n=t=>it.filter(x=>x.tipo===t).length;return [n("estudo")&&n("estudo")+" para estudar",n("revisão")&&n("revisão")+" revisões",n("questões")&&n("questões")+" rodadas de questões"].filter(Boolean).join(" · ")||"Reta final";})()}</small></summary>${s.dias.map(diaHtml).join("")}</details>`).join("")}`;
   }
   moldura("",`<h1>Plano de estudos</h1>
-    <div class="escolha" style="flex-wrap:wrap"><a href="#meu-edital">Meu edital</a><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
-    ${caixaImportacao()}
+    <div class="escolha" style="flex-wrap:wrap"><a href="#alvos">Alvos</a><a href="#meu-edital">Meu edital</a><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
+    ${alvo?`<section class="ficha"><h3>${esc(alvo.nome)}</h3><p>${alvo.modelo?"Trilha preliminar. Escolha uma data para concluir os estudos. Ajuste":"Ajuste a data,"} os dias e a carga horária. Ao gerar o plano, o feed, as apostilas, as questões e os flashcards passam a mostrar temas relacionados a este edital. Isso substitui o plano ativo e preserva seu histórico.</p><a href="#alvos">← Outros alvos</a></section>`:caixaImportacao()}
     ${cfg?corpo+`<details class="ficha"><summary><b>Ajustar data, horas e dias</b></summary>${formulario}</details>`:formulario}`);
   const f=$("#planoForm");
   f.onsubmit=e=>{e.preventDefault();
     const dias=[...f.querySelectorAll(".dia input:checked")].map(x=>+x.value), prova=$("#pProva").value, horas=+$("#pHoras").value;
     const er=$("#pErro"); er.hidden=true;
-    if(!prova||new Date(prova+"T12:00:00")<=new Date()){er.hidden=false;er.textContent="Informe uma data de prova futura.";return;}
+    if(!prova||new Date(prova+"T12:00:00")<=new Date()){er.hidden=false;er.textContent="Informe uma data futura.";return;}
     if(!dias.length){er.hidden=false;er.textContent="Escolha pelo menos um dia da semana.";return;}
     if(!(horas>=0.5)){er.hidden=false;er.textContent="Informe as horas por dia.";return;}
     if($("#concurso").value==="personalizado"&&!(st.editalMaterias||[]).length){er.hidden=false;er.innerHTML='Para usar "Monte o seu edital", escolha antes as matérias na aba <a href="#edital">Edital</a>.';st.edital="personalizado";salvar();return;}
@@ -1545,9 +1525,14 @@ function paginaPlano(){
       try{st.programa=lerLinhas($("#listaPrograma").value);}
       catch(x){er.hidden=false;er.textContent=x.message;$("#importar").open=true;return;}
     }
-    st.plano={concurso:$("#concurso").value,prova,horas,dias}; st.foco=st.edital=st.plano.concurso; salvar(); scrollTo(0,0); paginaPlano();};
+    mudarAlvo($("#concurso").value);
+    st.plano={concurso:$("#concurso").value,prova,horas,dias}; st.foco=st.edital=st.plano.concurso; salvar(); if(alvo){location.replace("#plano");return;} scrollTo(0,0); paginaPlano();};
   ligaOrganiza(paginaPlano);
-  ligarImportacao(f);
+  if(alvo)$("#concurso").disabled=true;
+  else{
+    ligarImportacao(f);
+    $("#concurso").addEventListener("change",ev=>{if(certames[ev.target.value])$("#pProva").value=certames[ev.target.value].prova;});
+  }
 }
 
 // Tela de boas-vindas: quem chega sem estar conectado escolhe entre criar conta, entrar ou seguir como visitante.
@@ -1671,15 +1656,18 @@ function render() {
   const grupo=/^grupo-[0-9a-f-]{36}$/i.test(id);
   const organiza=foco||grupo||id==="edital"||id==="plano";
   const simulacao=/^(?:editar-social|(?:pessoas|pessoa|seguidores|seguindo|chat|mensagens|avisos)(?:-(?:eu|lara|caio|bia)){0,2})$/.test(id);
-  contadorSocial();
-  const rede = simulacao || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || organiza || como;
+  if(simulacao){location.replace("#alvos");return;}
+  const planejar=id.startsWith("planejar-")&&Object.hasOwn(certames,id.slice(9));
+  const alvos=planejar||id==="alvos";
+  const rede = alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || organiza || como;
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
   $("#xp").textContent=estatisticas().xp+" XP";
   $("#rodas").innerHTML=navegacao(foco||grupo?"meu-edital":rota);
   if(acesso)telaAcesso(id==="cadastro");
-  else if(simulacao)espacoSocial(id);
+  else if(planejar)paginaPlano(id.slice(9));
+  else if(alvos)paginaAlvos();
   else if(id==="erros")errosPagina();
   else if(treino)treinoPagina(id);
   else if(desafio)desafioAmigos(id);
@@ -1695,6 +1683,8 @@ function render() {
   else if (mat) { location.replace("#" + mat.topicos[0].id); return; }
   else if (ehCom) comunidade();
   else { inicio(); desenhaPrev(); }
+  if(alvoAtual()&&["","posts","flashcards","questoes","erros","apostilas"].includes(id))
+    ($(".centro")||$("#main")).insertAdjacentHTML("afterbegin",faixaAlvo());
   document.body.classList.toggle("home", !x && !ehCom && !banco);
   const nc = $("#nav-com"); if (nc) nc.toggleAttribute("aria-current", ehCom);
   if (id in PAGINAS) { const ni = $("#nav-inicio"), nm = $("#nav-mat"); ni?.removeAttribute("aria-current"); nm?.removeAttribute("aria-current"); menu(""); return; }
