@@ -4,119 +4,119 @@ TOPICO("penal-ilicitude", {
   base: "Código Penal, arts. 23 a 25",
   doutrina: "ARAÚJO, Fábio Roque. Curso de Direito Penal: parte geral. 2. ed. Salvador: Juspodivm, 2019; BITENCOURT, Cezar Roberto. Tratado de Direito Penal. 25. ed. São Paulo: Saraiva, 2019; BRUNO, Aníbal. Comentários ao Código Penal. v. II. Rio de Janeiro: Forense, 1969; CAPEZ, Fernando. Curso de Direito Penal: parte geral. 9. ed. São Paulo: Saraiva, 2005; CARVALHO FILHO, Aloysio de. Comentários ao Código Penal. v. IV. Rio de Janeiro: Forense, 1953; CUNHA, Rogério Sanches. Manual de Direito Penal: parte geral. 4. ed. Salvador: Juspodivm, 2016; ESTEFAM, André. Direito Penal: parte geral. São Paulo: Saraiva, 2010; GONÇALVES, Victor Eduardo Rios; BALTAZAR JUNIOR, José Paulo. Legislação Penal Especial. 2. ed. São Paulo: Saraiva, 2016; HUNGRIA, Nelson; FRAGOSO, Heleno Cláudio. Comentários ao Código Penal. v. I. 5. ed. Rio de Janeiro: Forense, 1977-1978; LISZT, Franz von. Tratado de Direito Penal Alemão. t. I. Campinas: Russell, 2003; MIRABETE, Julio Fabbrini. Manual de Direito Penal. 23. ed. São Paulo: Atlas, 2006; REALE JÚNIOR, Miguel. Teoria do delito. 2. ed. São Paulo: Revista dos Tribunais, 2000; MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. Rio de Janeiro: Método, 2026.",
   resumo: `
+<p><b>Roteiro da aula.</b> Vamos estudar o segundo degrau do conceito analítico de crime. Começamos pelo (1) conceito de ilicitude e pela (2) relação entre tipicidade e ilicitude. Depois vemos o (3) art. 23 e o panorama das excludentes, para então estudar cada uma: (4) estado de necessidade, (5) legítima defesa, (6) estrito cumprimento do dever legal, (7) exercício regular de direito, com os ofendículos, e (8) consentimento do ofendido. Fechamos com o (9) excesso, as (10) descriminantes putativas e um (11) quadro de revisão.</p>
+
 <h3>1. O que é ilicitude</h3>
-<p>Ilicitude (ou antijuridicidade) é a contrariedade entre o fato típico e o ordenamento jurídico como um todo. Pelo conceito analítico tripartido, o crime é fato típico, ilícito e culpável. A ilicitude é o segundo "filtro": um fato pode ser típico (matar alguém) e, ainda assim, ser lícito (matar em legítima defesa).</p>
-<p><b>Ilicitude formal e material.</b> Formal é a simples contradição com a norma. Material é a lesão ou o perigo de lesão ao bem jurídico, isto é, o fato é socialmente danoso.</p>
+<p>Pelo conceito analítico tripartido, que é o adotado pela doutrina majoritária no Brasil, crime é fato <b>típico</b>, <b>ilícito</b> e <b>culpável</b>. Pense nesses três elementos como filtros sucessivos. O primeiro filtro pergunta se a conduta se encaixa em um tipo penal. Passado esse filtro, o segundo pergunta: essa conduta típica é contrária ao direito, ou o ordenamento a autoriza?</p>
+<p>Ilicitude, também chamada de antijuridicidade, é exatamente isso: a <b>contrariedade entre o fato típico e o ordenamento jurídico como um todo</b>. Repare na expressão "como um todo". Não basta olhar para o Código Penal isoladamente, porque uma conduta pode estar descrita em um tipo e, ao mesmo tempo, ser permitida por outra norma.</p>
+<div class="ex">Matar alguém é fato típico (art. 121). Mas quem mata para repelir um agressor que avançava com uma faca age em legítima defesa. O fato continua típico, só que deixa de ser ilícito, e por isso não há crime.</div>
+<p>A doutrina costuma distinguir duas faces da ilicitude. A <b>ilicitude formal</b> é a simples contradição entre a conduta e a norma. A <b>ilicitude material</b> vai além e enxerga o conteúdo dessa contradição: a lesão ou o perigo de lesão a um bem jurídico, ou seja, o fato é socialmente danoso.</p>
 
 <h3>2. Relação entre tipicidade e ilicitude</h3>
-<div class="tabela scroll"><table>
-<tr><th>Teoria</th><th>Ideia central</th></tr>
-<tr><td>Autonomia (Beling)</td><td>Tipicidade e ilicitude são independentes; o tipo não diz nada sobre a ilicitude</td></tr>
-<tr><td><b>Indiciária</b> ou <i>ratio cognoscendi</i> (Mayer)</td><td>Todo fato típico é presumidamente ilícito. A tipicidade é um indício da ilicitude, que cai se houver uma excludente. <b>É a teoria majoritária no Brasil</b></td></tr>
-<tr><td><i>Ratio essendi</i> (Mezger)</td><td>A ilicitude é a essência da tipicidade: fato típico é fato ilícito tipificado</td></tr>
-<tr><td>Elementos negativos do tipo</td><td>As excludentes seriam elementos negativos do tipo: quem age em legítima defesa pratica fato atípico</td></tr>
-<tr><td>Tipicidade conglobante (Zaffaroni)</td><td>Não é típico o que o ordenamento, em conjunto, determina ou fomenta. O estrito cumprimento do dever legal e certas hipóteses de exercício regular de direito passariam a excluir a tipicidade</td></tr>
-</table></div>
-<div class="alerta">Consequência prática da teoria indiciária: como o fato típico se presume ilícito, cabe à defesa trazer elementos que indiquem a excludente. Com a regra do art. 386, VI, do CPP, basta haver <b>fundada dúvida</b> sobre a excludente para que o réu seja absolvido.</div>
+<p>Uma pergunta que as bancas adoram: o que a tipicidade nos diz sobre a ilicitude? Várias teorias tentaram responder, e vale conhecer a evolução para entender por que prevalece a que prevalece.</p>
+<p>A <b>teoria da autonomia</b> (Beling) dizia que os dois elementos são completamente independentes: o tipo é neutro e nada informa sobre a ilicitude. Depois veio a <b>teoria indiciária</b>, ou da <i>ratio cognoscendi</i> (Mayer), segundo a qual a tipicidade é um <b>indício</b> da ilicitude. Se o fato é típico, presume-se ilícito, e essa presunção só cai se aparecer uma causa de justificação. <b>É a teoria majoritária no Brasil.</b></p>
+<p>Outras correntes foram além. Para a teoria da <i>ratio essendi</i> (Mezger), a ilicitude é a própria essência da tipicidade: fato típico seria fato ilícito tipificado. A <b>teoria dos elementos negativos do tipo</b> leva isso ao extremo e afirma que as excludentes funcionam como elementos negativos do tipo, de modo que quem age em legítima defesa praticaria fato atípico. Por fim, a <b>tipicidade conglobante</b> (Zaffaroni) sustenta que não pode ser típico aquilo que o ordenamento, em conjunto, determina ou fomenta. Por essa visão, o estrito cumprimento do dever legal e certas hipóteses de exercício regular de direito deixariam de ser excludentes de ilicitude e passariam a excluir a tipicidade.</p>
+<div class="alerta">Consequência prática da teoria indiciária: como o fato típico se presume ilícito, cabe à defesa trazer elementos que indiquem a excludente. Mas não se exige prova plena. Pelo art. 386, VI, do CPP, basta haver <b>fundada dúvida</b> sobre a existência da excludente para que o réu seja absolvido.</div>
 
 <h3>3. Causas de exclusão da ilicitude</h3>
-<blockquote><b>CP, art. 23.</b> Não há crime quando o agente pratica o fato: I - em estado de necessidade; II - em legítima defesa; III - em estrito cumprimento de dever legal ou no exercício regular de direito.<br><b>Parágrafo único.</b> O agente, em qualquer das hipóteses deste artigo, responderá pelo excesso doloso ou culposo.</blockquote>
-<p>Além das quatro excludentes genéricas do art. 23, há excludentes <b>específicas</b> na Parte Especial, como o aborto necessário e o aborto em caso de estupro (art. 128), a intervenção médica sem consentimento em caso de iminente perigo de vida (art. 146, § 3º, I) e a entrada em casa alheia para prender alguém ou em caso de crime ocorrendo ali (art. 150, § 3º). E há uma excludente <b>supralegal</b>: o consentimento do ofendido.</p>
-<p><b>Elemento subjetivo.</b> Prevalece que toda excludente exige que o agente <b>conheça</b> a situação justificante e aja para se defender, salvar o bem ou cumprir o dever. Quem atira no inimigo para matá-lo e, por acaso, impede que ele mate um terceiro (sem saber disso) não age em legítima defesa.</p>
+<p>Vamos ao texto da lei, que é curto e precisa ser memorizado:</p>
+<blockquote><b>CP, art. 23.</b> Não há crime quando o agente pratica o fato:<br>I - em estado de necessidade;<br>II - em legítima defesa;<br>III - em estrito cumprimento de dever legal ou no exercício regular de direito.<br><b>Parágrafo único.</b> O agente, em qualquer das hipóteses deste artigo, responderá pelo excesso doloso ou culposo.</blockquote>
+<p>Perceba a redação: "não há crime". O legislador não diz que o agente é isento de pena, e essa diferença de linguagem é uma pista que a prova costuma explorar. Quando o CP quer afastar a culpabilidade, ele usa expressões como "é isento de pena" (art. 26, por exemplo). Quando quer afastar a ilicitude, diz "não há crime".</p>
+<p>Essas quatro são as excludentes <b>genéricas</b>, que valem para qualquer crime. Existem também excludentes <b>específicas</b>, espalhadas pela Parte Especial. Alguns exemplos: o aborto necessário e o aborto em caso de gravidez resultante de estupro (art. 128); a intervenção médica ou cirúrgica sem consentimento, justificada por iminente perigo de vida (art. 146, § 3º, I); e a entrada em casa alheia para efetuar prisão ou quando algum crime está ali sendo praticado ou na iminência de o ser (art. 150, § 3º). E há ainda uma excludente <b>supralegal</b>, que não está escrita em lei: o consentimento do ofendido, que veremos adiante.</p>
+<p><b>O elemento subjetivo das excludentes.</b> Prevalece o entendimento de que toda causa de justificação exige que o agente <b>conheça</b> a situação justificante e atue com a finalidade de se defender, de salvar o bem ou de cumprir o dever. Não basta que a situação exista objetivamente.</p>
+<div class="ex">Tício quer matar seu desafeto Mévio e atira nele. Ele não sabe que, naquele exato momento, Mévio estava prestes a esfaquear uma terceira pessoa. Objetivamente, o tiro salvou alguém. Mas Tício não agiu para defender ninguém, agiu para matar. Para a corrente majoritária, não há legítima defesa, e Tício responde pelo homicídio.</div>
 
 <h3>4. Estado de necessidade (art. 24)</h3>
 <blockquote><b>CP, art. 24.</b> Considera-se em estado de necessidade quem pratica o fato para salvar de perigo atual, que não provocou por sua vontade, nem podia de outro modo evitar, direito próprio ou alheio, cujo sacrifício, nas circunstâncias, não era razoável exigir-se.<br><b>§ 1º</b> Não pode alegar estado de necessidade quem tinha o dever legal de enfrentar o perigo.<br><b>§ 2º</b> Embora seja razoável exigir-se o sacrifício do direito ameaçado, a pena poderá ser reduzida de um a dois terços.</blockquote>
-<p>É o conflito entre dois bens jurídicos lícitos, em que um deles precisa ser sacrificado para o outro sobreviver. Não há agressor: há um <b>perigo</b>.</p>
-<div class="tabela scroll"><table>
-<tr><th>Requisito</th><th>O que significa</th></tr>
-<tr><td>Perigo atual</td><td>Presente. A lei não fala em "iminente", mas a doutrina majoritária o admite por extensão</td></tr>
-<tr><td>Não provocado por vontade do agente</td><td>Quem cria dolosamente o perigo não pode invocá-lo. Há divergência quanto ao perigo provocado culposamente</td></tr>
-<tr><td>Inevitabilidade</td><td>Não havia outro meio de afastar o perigo, nem mesmo a fuga</td></tr>
-<tr><td>Direito próprio ou alheio</td><td>Admite-se salvar bem de terceiro</td></tr>
-<tr><td>Razoabilidade do sacrifício</td><td>O bem sacrificado deve ser de valor igual ou inferior ao salvo</td></tr>
-<tr><td>Ausência de dever legal de enfrentar o perigo</td><td>Bombeiro e policial não podem invocá-lo enquanto o perigo for enfrentável</td></tr>
-</table></div>
-<div class="ex">Dois náufragos disputam a única tábua que suporta uma pessoa. O que sobrevive empurrando o outro age em estado de necessidade. Outro caso clássico: o motorista que invade o jardim do vizinho, destruindo as plantas, para não atropelar uma criança.</div>
-<p><b>Teoria adotada.</b> O CP adotou a teoria <b>unitária</b>: o estado de necessidade é sempre justificante (exclui a ilicitude) quando o bem salvo vale o mesmo ou mais que o sacrificado. Se o bem sacrificado valer mais, não há excludente, mas a pena pode ser reduzida (§ 2º). A teoria <b>diferenciadora</b>, que distingue estado de necessidade justificante e exculpante, é adotada pelo Código Penal Militar.</p>
-<p><b>Classificações úteis:</b> <b>agressivo</b> (o agente sacrifica bem de terceiro inocente, que depois pode cobrar a indenização) e <b>defensivo</b> (sacrifica bem de quem causou o perigo); <b>real</b> e <b>putativo</b>; <b>próprio</b> e <b>de terceiro</b>. É possível <b>estado de necessidade contra estado de necessidade</b> (os dois náufragos).</p>
-<p><b>Furto famélico.</b> Subtrair alimento para saciar fome urgente, quando não havia outro meio, pode configurar estado de necessidade.</p>
+<p>A essência do estado de necessidade é o <b>conflito entre dois bens jurídicos lícitos</b>. Os dois merecem proteção, mas, diante de uma situação de perigo, não é possível salvar os dois. O direito, então, permite que um seja sacrificado para que o outro sobreviva. Repare que aqui não existe um agressor: existe um <b>perigo</b>, que pode vir da natureza, de um animal ou até de uma conduta humana.</p>
+<div class="ex">Dois náufragos disputam a única tábua capaz de suportar o peso de uma pessoa. O que sobrevive empurrando o outro age em estado de necessidade. Outro caso clássico: o motorista que desvia o carro e invade o jardim do vizinho, destruindo as plantas, para não atropelar uma criança que atravessou a rua de repente.</div>
+<p>Vamos destrinchar os requisitos que estão escondidos na redação do artigo.</p>
+<p><b>Perigo atual.</b> A lei fala apenas em perigo atual, isto é, presente. Não menciona o perigo iminente, ao contrário do que faz na legítima defesa. Mesmo assim, a doutrina majoritária admite a extensão ao perigo iminente, porque não faz sentido obrigar a pessoa a esperar o perigo se concretizar.</p>
+<p><b>Perigo não provocado por vontade do agente.</b> Quem cria dolosamente a situação de perigo não pode depois invocá-la para se justificar. Imagine quem incendeia o próprio barco e, no desespero, tira o colete salva-vidas de outro passageiro. Quanto ao perigo provocado <b>culposamente</b>, há divergência na doutrina.</p>
+<p><b>Inevitabilidade.</b> O fato só é justificado se não havia outro modo de afastar o perigo. Isso inclui a fuga: se o agente podia simplesmente sair de perto, deveria tê-lo feito. Guarde essa ideia, porque ela será a grande diferença em relação à legítima defesa.</p>
+<p><b>Direito próprio ou alheio.</b> É possível agir para salvar bem de terceiro, e não apenas o próprio.</p>
+<p><b>Razoabilidade do sacrifício.</b> O bem sacrificado deve ter valor igual ou inferior ao bem salvo. Sacrificar uma vida para salvar um objeto não se justifica.</p>
+<p><b>Ausência de dever legal de enfrentar o perigo (§ 1º).</b> O bombeiro não pode deixar a vítima no prédio em chamas alegando que ele próprio corria perigo, e o policial não pode abandonar a ocorrência pelo mesmo motivo. Mas atenção: o dever vale enquanto o perigo for enfrentável. Ninguém é obrigado a um sacrifício heroico e certo da própria vida.</p>
+<p><b>Teoria adotada pelo CP.</b> O Código Penal comum adotou a <b>teoria unitária</b>. Para ela, o estado de necessidade é sempre <b>justificante</b>, ou seja, exclui a ilicitude, desde que o bem salvo valha o mesmo ou mais que o sacrificado. E se o bem sacrificado valer mais? Então não há excludente, mas a pena pode ser reduzida de um a dois terços, como diz o § 2º. Já a <b>teoria diferenciadora</b> distingue o estado de necessidade justificante (bem salvo de maior valor) do exculpante (bens de valor igual ou bem sacrificado de maior valor, em que se afasta a culpabilidade). Essa teoria foi adotada pelo <b>Código Penal Militar</b>.</p>
+<div class="alerta">Se a questão pedir a teoria do CP sobre estado de necessidade, a resposta é a <b>unitária</b>. A diferenciadora é a do Código Penal Militar.</div>
+<p><b>Classificações.</b> O estado de necessidade é <b>agressivo</b> quando o agente sacrifica bem de um terceiro inocente, que nada teve a ver com o perigo. Nesse caso, o terceiro pode cobrar indenização na esfera civil, e quem pagar tem direito de regresso contra o causador do perigo. É <b>defensivo</b> quando o bem sacrificado pertence a quem causou o perigo. Fala-se ainda em estado de necessidade <b>real</b> e <b>putativo</b> (imaginado), e <b>próprio</b> e <b>de terceiro</b>. Por fim, é perfeitamente possível <b>estado de necessidade contra estado de necessidade</b>, como no exemplo dos náufragos: ambos estão protegidos pelo direito.</p>
+<p><b>Furto famélico.</b> É a subtração de alimento para saciar fome urgente, própria ou da família, quando não havia outro meio de obtê-lo. Pode configurar estado de necessidade, desde que presentes os requisitos, sobretudo a atualidade do perigo e a inevitabilidade.</p>
 
 <h3>5. Legítima defesa (art. 25)</h3>
 <blockquote><b>CP, art. 25.</b> Entende-se em legítima defesa quem, usando moderadamente dos meios necessários, repele injusta agressão, atual ou iminente, a direito seu ou de outrem.<br><b>Parágrafo único.</b> Observados os requisitos previstos no caput deste artigo, considera-se também em legítima defesa o agente de segurança pública que repele agressão ou risco de agressão a vítima mantida refém durante a prática de crimes.</blockquote>
-<div class="tabela scroll"><table>
-<tr><th>Requisito</th><th>O que significa</th></tr>
-<tr><td>Agressão injusta</td><td>Conduta humana contrária ao direito. Não precisa ser crime, nem o agressor precisa ser culpável (cabe contra inimputável)</td></tr>
-<tr><td>Atual ou iminente</td><td>Está acontecendo ou prestes a acontecer. Contra agressão passada há vingança; contra agressão futura e incerta, não há legítima defesa</td></tr>
-<tr><td>Direito próprio ou de terceiro</td><td>Qualquer bem jurídico pode ser defendido</td></tr>
-<tr><td>Meios necessários</td><td>O menos lesivo entre os que estavam disponíveis e eram eficazes</td></tr>
-<tr><td>Uso moderado</td><td>Proporcionalidade na reação: cessada a agressão, cessa o direito de reagir</td></tr>
-</table></div>
-<div class="ex">A é atacado por B com uma faca e, tendo apenas um revólver, dispara contra a perna de B, que cai e solta a faca. Há legítima defesa. Se, já com B desarmado e caído, A dá mais três tiros, há excesso, e A responde pelo resultado do excesso.</div>
-<p><b>Agressão de animal.</b> Animal não "agride" no sentido jurídico. Matar o cachorro que ataca é estado de necessidade. Mas se o dono atiçou o animal, ele é usado como instrumento de uma agressão humana, e a reação é legítima defesa.</p>
-<p><b>Fuga.</b> Diferentemente do estado de necessidade, a legítima defesa não exige que o agredido fuja (<i>commodus discessus</i>). Ninguém é obrigado a ser covarde, embora a fuga seja recomendável quando possível sem humilhação, especialmente diante de inimputáveis.</p>
+<p>Se no estado de necessidade há um perigo, na legítima defesa há uma <b>agressão injusta</b>. O fundamento é simples: o direito não precisa ceder diante do injusto. Quem é agredido pode reagir, porque está defendendo a ordem jurídica contra quem a ataca.</p>
+<p><b>Agressão injusta.</b> Agressão é conduta humana. Injusta é a contrária ao direito. Não é preciso que essa agressão seja crime, e não é preciso que o agressor seja culpável. Por isso cabe legítima defesa contra um inimputável, como um doente mental em surto ou um adolescente.</p>
+<p><b>Atual ou iminente.</b> Atual é a agressão que está acontecendo. Iminente é a que está prestes a acontecer. Contra uma agressão que já terminou, não há defesa, há vingança. E contra uma agressão futura e incerta também não há legítima defesa.</p>
+<div class="ex">Se alguém diz "amanhã eu vou te matar", isso não autoriza que a vítima da ameaça mate o autor hoje à noite. A agressão é futura. Já quem vê o desafeto sacar a arma e apontá-la em sua direção está diante de uma agressão iminente e pode reagir antes do disparo.</div>
+<p><b>Direito próprio ou de terceiro.</b> Qualquer bem jurídico pode ser defendido: vida, integridade física, patrimônio, honra, liberdade sexual.</p>
+<p><b>Meios necessários e uso moderado.</b> Meio necessário é o menos lesivo entre os que estavam à disposição do agente e eram eficazes para repelir a agressão. Moderação é a proporcionalidade no uso desse meio. Cessada a agressão, cessa o direito de reagir.</p>
+<div class="ex">A é atacado por B com uma faca. Tendo apenas um revólver à mão, A dispara contra a perna de B, que cai e solta a faca. Há legítima defesa, porque o revólver era o único meio disponível e foi usado com moderação. Mas se, com B já desarmado e caído, A dá mais três tiros, há excesso, e A responde pelo resultado desse excesso.</div>
+<p><b>E o ataque de um animal?</b> Animal não pratica "agressão" no sentido jurídico, porque agressão é conduta humana. Quem mata o cachorro que o ataca age em estado de necessidade. A situação muda se o dono atiçou o animal: nesse caso, o cachorro é apenas o instrumento de uma agressão humana, e a reação passa a ser legítima defesa.</p>
+<p><b>Precisa fugir?</b> Não. Diferentemente do estado de necessidade, a legítima defesa não exige a fuga do agredido, o chamado <i>commodus discessus</i>. O direito não obriga ninguém a ser covarde diante do injusto. A fuga é apenas recomendável quando possível sem humilhação, especialmente quando o agressor é um inimputável.</p>
+<p><b>O parágrafo único.</b> Ele foi incluído pela Lei 13.964/2019 (Pacote Anticrime) e trata do agente de segurança pública que repele agressão a vítima mantida refém. Repare na abertura: "observados os requisitos previstos no caput". Isso significa que a lei não criou uma nova excludente. Ela apenas deixou expresso que essa situação é legítima defesa de terceiro, desde que preenchidos todos os requisitos que já estudamos.</p>
 
 <h4>Situações que caem em prova</h4>
-<div class="tabela scroll"><table>
-<tr><th>Hipótese</th><th>Cabe?</th><th>Por quê</th></tr>
-<tr><td>Legítima defesa contra legítima defesa real (recíproca)</td><td>Não</td><td>Quem se defende legitimamente não agride injustamente</td></tr>
-<tr><td>Legítima defesa real contra legítima defesa putativa</td><td>Sim</td><td>A agressão de quem age em erro é objetivamente injusta</td></tr>
-<tr><td>Putativa contra putativa</td><td>Sim</td><td>Ambos agem em erro</td></tr>
-<tr><td>Legítima defesa sucessiva</td><td>Sim</td><td>É a reação do agressor inicial contra o excesso de quem se defendia</td></tr>
-<tr><td>Contra inimputável (criança, doente mental)</td><td>Sim</td><td>A agressão continua injusta, mas recomenda-se maior cautela</td></tr>
-<tr><td>Contra estado de necessidade</td><td>Não</td><td>A conduta em estado de necessidade é lícita</td></tr>
-<tr><td>Desafio ou duelo</td><td>Não</td><td>Quem aceita o duelo não repele agressão injusta</td></tr>
-<tr><td>"Legítima defesa da honra" em feminicídio</td><td>Não</td><td>O STF a declarou inconstitucional (ADPF 779), vedando sua invocação em qualquer fase do processo</td></tr>
-</table></div>
-<p><b>Parágrafo único (Lei 13.964/2019).</b> A regra do agente de segurança pública diante de vítima feita refém não criou uma nova excludente: ela apenas deixa expresso que essa situação é legítima defesa de terceiro, desde que presentes os requisitos do caput.</p>
+<p>A <b>legítima defesa recíproca</b> (legítima defesa real contra legítima defesa real) é impossível. Pense bem: se um dos dois se defende legitimamente, é porque o outro agrediu injustamente. Não dá para ambos estarem certos ao mesmo tempo.</p>
+<p>Já a <b>legítima defesa real contra legítima defesa putativa</b> é possível. Quem age em legítima defesa putativa imagina uma agressão que não existe e, no fundo, está agredindo injustamente alguém. Essa agressão é objetivamente injusta, e o atacado pode se defender. Pelo mesmo raciocínio, cabe <b>putativa contra putativa</b>, porque ambos agem em erro.</p>
+<p>A <b>legítima defesa sucessiva</b> ocorre quando o agressor inicial reage contra o excesso de quem se defendia. A partir do momento em que a defesa se tornou excessiva, ela virou agressão injusta, e o agressor original pode se defender dela.</p>
+<p><b>Contra estado de necessidade</b> não cabe legítima defesa, pois quem age em estado de necessidade pratica conduta lícita. Também não há legítima defesa no <b>desafio ou duelo</b>: quem aceita o duelo não está repelindo uma agressão injusta, está participando voluntariamente de um combate.</p>
+<div class="alerta">A chamada "legítima defesa da honra" não pode ser invocada para justificar feminicídio. O STF, na ADPF 779, declarou a tese inconstitucional, por violar a dignidade da pessoa humana, a proteção à vida e a igualdade de gênero, e vedou seu uso pela defesa, pela acusação, pela autoridade policial e pelo juízo em qualquer fase do processo, inclusive no plenário do júri.</div>
 
 <h4>Estado de necessidade x legítima defesa</h4>
-<div class="tabela scroll"><table>
-<tr><th>Estado de necessidade</th><th>Legítima defesa</th></tr>
-<tr><td>Conflito entre bens lícitos</td><td>Repulsa a uma agressão ilícita</td></tr>
-<tr><td>Origem: perigo (fato natural, animal, conduta humana)</td><td>Origem: agressão humana injusta</td></tr>
-<tr><td>A conduta pode atingir terceiro inocente</td><td>A reação se dirige ao agressor</td></tr>
-<tr><td>Exige inevitabilidade (inclusive fuga)</td><td>Não exige fuga</td></tr>
-</table></div>
+<p>Agora que você estudou as duas, compare. No estado de necessidade há um <b>conflito entre bens lícitos</b>, gerado por um perigo que pode ter qualquer origem (fato natural, animal, conduta humana), e a conduta pode atingir um terceiro inocente. Por isso a lei é mais exigente e pede inevitabilidade, inclusive com a fuga. Na legítima defesa há a <b>repulsa a uma agressão ilícita</b>, sempre humana, e a reação se dirige contra o próprio agressor. Por isso a lei é mais generosa e não exige a fuga.</p>
 
 <h3>6. Estrito cumprimento do dever legal</h3>
-<p>Quem cumpre um dever imposto por lei (em sentido amplo: lei, decreto, regulamento) não pratica ato ilícito. Exemplos: o policial que prende em flagrante, usando a força necessária; o oficial de justiça que arromba a porta para cumprir ordem judicial de busca.</p>
+<p>Seria absurdo o ordenamento impor um dever a alguém e, ao mesmo tempo, puni-lo por cumpri-lo. Daí a excludente: quem cumpre um dever imposto por lei não pratica ato ilícito. "Lei", aqui, deve ser entendida em sentido amplo, abrangendo também decretos e regulamentos.</p>
+<div class="ex">O policial que prende alguém em flagrante, usando apenas a força necessária, pratica um constrangimento à liberdade, que é fato típico, mas está no estrito cumprimento do dever legal. O mesmo vale para o oficial de justiça que arromba a porta para cumprir uma ordem judicial de busca e apreensão.</div>
+<p>Alguns pontos merecem destaque:</p>
 <ul>
-<li>O cumprimento deve ser <b>estrito</b>: o abuso gera excesso e pode configurar abuso de autoridade.</li>
-<li>Normalmente o agente é público, mas o particular também pode estar no cumprimento de dever legal (o advogado que se recusa a depor sobre fatos cobertos por sigilo profissional).</li>
-<li>Comunica-se aos coautores e partícipes que saibam da situação.</li>
-<li>Não cabe em crimes culposos, pois a lei não impõe a ninguém o dever de agir com imprudência.</li>
+<li>O cumprimento precisa ser <b>estrito</b>. Tudo o que ultrapassa o necessário é excesso e pode configurar, inclusive, crime de abuso de autoridade.</li>
+<li>Normalmente o agente é público, mas o particular também pode estar cumprindo dever legal. É o caso do advogado que se recusa a depor sobre fatos protegidos pelo sigilo profissional.</li>
+<li>A excludente se comunica aos coautores e partícipes que tenham conhecimento da situação.</li>
+<li>Não se aplica aos crimes culposos, porque nenhuma lei impõe a alguém o dever de agir com imprudência, negligência ou imperícia.</li>
 </ul>
-<p>Para a teoria da tipicidade conglobante, essa hipótese excluiria a própria tipicidade, pois não faz sentido o ordenamento mandar fazer e, ao mesmo tempo, proibir.</p>
+<p>Lembre que, para a tipicidade conglobante, essa hipótese nem chegaria ao filtro da ilicitude: o fato já seria atípico, porque o ordenamento não pode mandar fazer e, ao mesmo tempo, proibir.</p>
 
 <h3>7. Exercício regular de direito</h3>
-<p>Quem exerce um direito previsto no ordenamento, dentro dos seus limites, não comete crime. Exemplos: a prisão em flagrante feita por qualquer do povo (art. 301 do CPP); o desforço imediato do possuidor esbulhado (art. 1.210, § 1º, do CC); as lesões dentro das regras de esportes violentos, como boxe e MMA; as intervenções médicas e cirúrgicas consentidas.</p>
-<div class="alerta">O castigo físico de filhos não é mais exercício regular do direito de correção. A Lei 13.010/2014 (Lei Menino Bernardo) incluiu no ECA o direito da criança e do adolescente de serem educados sem castigo físico ou tratamento cruel ou degradante (art. 18-A).</div>
+<p>Aqui a lógica é parecida com a anterior, só que trocamos o dever pela faculdade. Quem exerce um direito previsto no ordenamento, dentro dos seus limites, não comete crime. A palavra-chave é <b>regular</b>: o exercício abusivo deixa de estar protegido.</p>
+<div class="ex">São exemplos: a prisão em flagrante feita por qualquer do povo, autorizada pelo art. 301 do CPP; o desforço imediato do possuidor esbulhado, que pode retomar a posse por sua própria força, desde que o faça logo (art. 1.210, § 1º, do Código Civil); as lesões ocorridas dentro das regras de esportes violentos, como boxe e MMA; e as intervenções médicas e cirúrgicas consentidas pelo paciente.</div>
+<div class="alerta">O castigo físico de filhos não é mais exercício regular do direito de correção. A Lei 13.010/2014, conhecida como Lei Menino Bernardo, incluiu no ECA o art. 18-A, que assegura à criança e ao adolescente o direito de serem educados sem o uso de castigo físico ou de tratamento cruel ou degradante.</div>
 
 <h4>Ofendículos</h4>
-<p>São aparatos preordenados para defender bens: cacos de vidro no muro, cerca elétrica, cão de guarda, lanças no portão. Devem ser visíveis e proporcionais. Quanto à natureza, há duas leituras: para uns, é exercício regular de direito (quando instalado); para outros, legítima defesa preordenada (quando funciona contra o invasor). Um caminho conciliador diz que a instalação é exercício regular de direito e o acionamento é legítima defesa.</p>
-<div class="ex">Cerca elétrica sinalizada, com voltagem que causa apenas choque, atinge um ladrão que pulava o muro: não há crime. Já uma armadilha com espingarda que dispara automaticamente quando alguém abre a porta é desproporcional e pode gerar responsabilidade penal, inclusive se atingir um inocente.</div>
+<p>Ofendículos são aparatos preparados com antecedência para defender bens, normalmente o patrimônio: cacos de vidro no alto do muro, cerca elétrica, lanças no portão, cão de guarda. Para serem lícitos, devem ser <b>visíveis</b> (ou ao menos sinalizados) e <b>proporcionais</b>.</p>
+<p>Quanto à natureza jurídica, há duas leituras. Para uma corrente, o ofendículo é exercício regular de direito, porque o proprietário tem o direito de proteger o que é seu. Para outra, é legítima defesa preordenada, já que ele só atua quando há uma agressão injusta em curso. Há ainda uma posição conciliadora, bastante cobrada: a <b>instalação</b> do aparato é exercício regular de direito, e o seu <b>acionamento</b> contra o invasor é legítima defesa.</p>
+<div class="ex">Uma cerca elétrica sinalizada, com voltagem que causa apenas um choque, atinge o ladrão que pulava o muro: não há crime. Já uma espingarda armada para disparar automaticamente quando alguém abre a porta é desproporcional. Se ela matar o invasor, ou pior, um inocente como o filho que chegou mais cedo, o dono pode responder penalmente.</div>
 
 <h3>8. Consentimento do ofendido (excludente supralegal)</h3>
-<p>O consentimento pode ter dois efeitos:</p>
-<ul>
-<li><b>Exclui a tipicidade</b> quando o dissenso da vítima é elementar do tipo. Na violação de domicílio, entrar "contra a vontade" do morador é parte do crime; com o consentimento, o fato é atípico.</li>
-<li><b>Exclui a ilicitude</b> nos demais casos, como causa supralegal, se presentes os requisitos.</li>
-</ul>
-<p>Requisitos: bem jurídico <b>disponível</b> (patrimônio, por exemplo; a vida não é disponível); vítima <b>capaz</b> de consentir; consentimento <b>livre</b>, sem vício; dado <b>antes ou durante</b> a conduta (o consentimento posterior não exclui o crime, embora possa repercutir em crimes de ação privada pela renúncia ou perdão).</p>
+<p>O consentimento do ofendido não está previsto no art. 23, mas é amplamente aceito pela doutrina e pela jurisprudência. O detalhe que cai em prova é que ele pode produzir <b>dois efeitos diferentes</b>, conforme o tipo penal.</p>
+<p>Ele <b>exclui a tipicidade</b> quando o dissenso da vítima é elementar do tipo. Veja a violação de domicílio: o art. 150 pune quem entra em casa alheia "contra a vontade expressa ou tácita de quem de direito". Se o morador consente, falta uma elementar, e o fato é atípico. Nos demais casos, o consentimento <b>exclui a ilicitude</b>, como causa supralegal, desde que presentes os requisitos.</p>
+<p>E quais são os requisitos? O bem jurídico precisa ser <b>disponível</b> (o patrimônio é; a vida não é). A vítima precisa ser <b>capaz</b> de consentir. O consentimento deve ser <b>livre</b>, sem coação, fraude ou erro. E deve ser dado <b>antes ou durante</b> a conduta. O consentimento posterior não apaga o crime, embora possa ter reflexos nos crimes de ação privada, por meio da renúncia ou do perdão.</p>
 
 <h3>9. Excesso</h3>
-<p>Em todas as excludentes, o agente responde pelo excesso (art. 23, parágrafo único). Ele pode ser:</p>
-<div class="tabela scroll"><table>
-<tr><th>Espécie</th><th>Explicação</th><th>Consequência</th></tr>
-<tr><td>Doloso (consciente)</td><td>O agente sabe que a agressão cessou e continua reagindo</td><td>Responde pelo resultado do excesso a título de dolo</td></tr>
-<tr><td>Culposo (inconsciente)</td><td>O agente se excede por erro evitável na avaliação da situação</td><td>Responde por culpa, se houver forma culposa</td></tr>
-<tr><td>Exculpante</td><td>O excesso decorre de medo, susto ou perturbação de ânimo intensos, que tornam inexigível outra conduta</td><td>Afasta a culpabilidade (causa supralegal). No CPM há previsão expressa</td></tr>
-<tr><td>Intensivo</td><td>Excesso na intensidade da reação enquanto a agressão ainda ocorre</td><td>Responde pelo excesso</td></tr>
-<tr><td>Extensivo</td><td>A reação continua depois que a agressão cessou</td><td>Responde pelo excesso</td></tr>
-</table></div>
+<p>O parágrafo único do art. 23 deixa claro que, em qualquer excludente, o agente responde pelo excesso doloso ou culposo. A ideia é que a justificação cobre a conduta até o limite do necessário. O que passar disso volta a ser ilícito.</p>
+<p>O excesso <b>doloso</b>, ou consciente, ocorre quando o agente sabe que a agressão cessou e continua reagindo, por raiva ou vingança. Ele responde pelo resultado do excesso a título de dolo. O excesso <b>culposo</b>, ou inconsciente, ocorre quando o agente se excede por um erro evitável na avaliação da situação: ele acha, por descuido, que ainda precisa reagir. Responde por culpa, se o crime tiver forma culposa.</p>
+<p>Há ainda o excesso <b>exculpante</b>. Ele decorre de medo, susto ou perturbação de ânimo tão intensos que não se poderia exigir do agente outra conduta. Nesse caso, afasta-se a culpabilidade, por inexigibilidade de conduta diversa, como causa supralegal. No Código Penal Militar há previsão expressa dessa hipótese.</p>
+<p>Por fim, quanto ao momento, o excesso pode ser <b>intensivo</b>, quando a reação é exagerada na intensidade enquanto a agressão ainda está acontecendo, ou <b>extensivo</b>, quando a reação continua depois que a agressão já cessou. Em ambos o agente responde pelo excesso.</p>
+<div class="ex">Pedro é atacado a socos por um homem franzino e reage com golpes de barra de ferro na cabeça dele enquanto a briga ainda acontece: excesso intensivo. Pedro repele o ataque com um empurrão, o agressor cai desacordado, e Pedro então passa a chutá-lo: excesso extensivo.</div>
 
 <h3>10. Descriminantes putativas</h3>
-<p>Quando o agente imagina estar em uma situação de excludente que não existe (legítima defesa putativa, por exemplo), a ilicitude não é excluída, porque a agressão não existia. O tratamento é dado pelo erro: se o erro recai sobre os pressupostos de fato, é erro de tipo permissivo (art. 20, § 1º); se recai sobre a existência ou os limites da excludente, é erro de proibição indireto (art. 21). Veja a apostila de <a href="#apostila-penal-erro-tipo">erro de tipo e descriminantes putativas</a>.</p>
+<p>Para fechar, um ponto que liga esta matéria à teoria do erro. Putativo é o que existe apenas na imaginação. Quando o agente pensa estar diante de uma situação de excludente que não existe, como quem atira em alguém que apenas levou a mão ao bolso para pegar o celular, imaginando que sacaria uma arma, a ilicitude <b>não</b> é excluída, porque a agressão não existia de fato.</p>
+<p>O tratamento é dado pela teoria do erro. Se o erro recai sobre os <b>pressupostos de fato</b> da excludente, há erro de tipo permissivo (art. 20, § 1º). Se recai sobre a <b>existência</b> ou os <b>limites</b> da excludente, há erro de proibição indireto (art. 21). Esse assunto é aprofundado na apostila de <a href="#apostila-penal-erro-tipo">erro de tipo e descriminantes putativas</a>.</p>
+
+<h3>11. Quadro de revisão</h3>
+<div class="tabela scroll"><table>
+<tr><th>Tema</th><th>O que levar para a prova</th></tr>
+<tr><td>Relação tipicidade x ilicitude</td><td>Teoria indiciária (<i>ratio cognoscendi</i>) é a majoritária; fundada dúvida sobre excludente absolve (CPP, art. 386, VI)</td></tr>
+<tr><td>Excludentes</td><td>Genéricas (art. 23), específicas (Parte Especial) e supralegal (consentimento do ofendido); exigem elemento subjetivo</td></tr>
+<tr><td>Estado de necessidade</td><td>Perigo atual, não provocado dolosamente, inevitável, sacrifício razoável; sem dever legal de enfrentar; teoria unitária no CP</td></tr>
+<tr><td>Legítima defesa</td><td>Agressão injusta, atual ou iminente; meios necessários usados com moderação; não exige fuga; não cabe a recíproca</td></tr>
+<tr><td>Legítima defesa da honra</td><td>Inconstitucional (ADPF 779)</td></tr>
+<tr><td>Estrito cumprimento do dever legal</td><td>Dever em sentido amplo; não cabe em crime culposo; comunica-se a quem sabe da situação</td></tr>
+<tr><td>Exercício regular de direito</td><td>Flagrante por particular, desforço imediato, esportes, cirurgias; castigo físico de filhos não está incluído</td></tr>
+<tr><td>Ofendículos</td><td>Instalação: exercício regular de direito; acionamento: legítima defesa (corrente conciliadora)</td></tr>
+<tr><td>Consentimento</td><td>Exclui a tipicidade se o dissenso é elementar; senão, a ilicitude; bem disponível, vítima capaz, antes ou durante a conduta</td></tr>
+<tr><td>Excesso</td><td>Doloso, culposo, exculpante; intensivo ou extensivo</td></tr>
+</table></div>
 `,
   mapa: {
     t: "Ilicitude",

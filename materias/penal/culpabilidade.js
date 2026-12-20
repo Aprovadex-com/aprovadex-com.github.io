@@ -4,93 +4,89 @@ TOPICO("penal-culpabilidade", {
   base: "Código Penal, arts. 21, 22 e 26 a 28; CF, art. 228",
   doutrina: "ARAÚJO, Fábio Roque. Curso de Direito Penal: parte geral. 2. ed. Salvador: Juspodivm, 2019; BITENCOURT, Cezar Roberto. Tratado de Direito Penal. 25. ed. São Paulo: Saraiva, 2019; BRUNO, Aníbal. Comentários ao Código Penal. v. II. Rio de Janeiro: Forense, 1969; CAPEZ, Fernando. Curso de Direito Penal: parte geral. 9. ed. São Paulo: Saraiva, 2005; CARVALHO FILHO, Aloysio de. Comentários ao Código Penal. v. IV. Rio de Janeiro: Forense, 1953; CUNHA, Rogério Sanches. Manual de Direito Penal: parte geral. 4. ed. Salvador: Juspodivm, 2016; ESTEFAM, André. Direito Penal: parte geral. São Paulo: Saraiva, 2010; GONÇALVES, Victor Eduardo Rios; BALTAZAR JUNIOR, José Paulo. Legislação Penal Especial. 2. ed. São Paulo: Saraiva, 2016; HUNGRIA, Nelson; FRAGOSO, Heleno Cláudio. Comentários ao Código Penal. v. I. 5. ed. Rio de Janeiro: Forense, 1977-1978; LISZT, Franz von. Tratado de Direito Penal Alemão. t. I. Campinas: Russell, 2003; MIRABETE, Julio Fabbrini. Manual de Direito Penal. 23. ed. São Paulo: Atlas, 2006; REALE JÚNIOR, Miguel. Teoria do delito. 2. ed. São Paulo: Revista dos Tribunais, 2000; MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. Rio de Janeiro: Método, 2026.",
   resumo: `
+<p><b>Roteiro da aula.</b> Chegamos ao terceiro degrau do conceito analítico de crime. Vamos ver (1) o que é culpabilidade, (2) como as teorias evoluíram até a normativa pura, adotada pelo CP, e (3) alguns conceitos complementares, como a coculpabilidade. Depois estudamos os três elementos: (4) imputabilidade, com doença mental, menoridade, emoção, paixão e embriaguez; (5) potencial consciência da ilicitude, com o erro de proibição; e (6) exigibilidade de conduta diversa, com a coação moral irresistível e a obediência hierárquica. Fechamos com um (7) quadro de revisão das dirimentes.</p>
+
 <h3>1. O que é culpabilidade</h3>
-<p>Culpabilidade é o <b>juízo de reprovação</b> que recai sobre o autor de um fato típico e ilícito. A pergunta que ela responde é: <i>era possível exigir que essa pessoa, nessas circunstâncias, agisse de outro modo?</i> Se não era, o fato continua típico e ilícito, mas o agente fica isento de pena.</p>
-<p>Para quem adota o conceito tripartido (majoritário), a culpabilidade é elemento do crime. Para a corrente bipartida, é pressuposto de aplicação da pena. Na prova, a diferença aparece quando se pergunta se o inimputável "comete crime": para os tripartidos, pratica apenas fato típico e ilícito (injusto penal).</p>
-<p>O termo culpabilidade tem ainda dois outros sentidos: como <b>princípio</b> (vedação da responsabilidade penal objetiva) e como <b>medida da pena</b> (circunstância judicial do art. 59).</p>
+<p>Até aqui, nos dois primeiros filtros, olhamos para o <b>fato</b>: ele é típico? É contrário ao direito? Na culpabilidade, o foco muda para o <b>autor</b>. Culpabilidade é o <b>juízo de reprovação</b> que recai sobre quem praticou um fato típico e ilícito. A pergunta que ela responde é: era possível exigir que essa pessoa, nessas circunstâncias, agisse de outro modo?</p>
+<p>Se a resposta for não, o fato continua típico e ilícito, mas o agente fica <b>isento de pena</b>. Repare na expressão, que é a marca registrada das causas que afastam a culpabilidade no Código Penal. Quando a lei quer excluir a ilicitude, diz "não há crime". Quando quer excluir a culpabilidade, diz "é isento de pena".</p>
+<p>Para quem adota o conceito <b>tripartido</b>, que é o majoritário, a culpabilidade é elemento do crime. Para a corrente <b>bipartida</b>, ela é apenas pressuposto de aplicação da pena, e o crime seria somente fato típico e ilícito. Essa diferença aparece na prova quando se pergunta se o inimputável "comete crime". Para os tripartidos, ele pratica apenas um fato típico e ilícito, o chamado <b>injusto penal</b>, mas não um crime completo.</p>
+<p>Atenção também aos outros sentidos da palavra. Culpabilidade pode ser um <b>princípio</b>, que proíbe a responsabilidade penal objetiva (ninguém responde por resultado que não causou com dolo ou culpa), e pode ser <b>medida da pena</b>, como uma das circunstâncias judiciais do art. 59.</p>
 
 <h3>2. Evolução das teorias</h3>
-<div class="tabela scroll"><table>
-<tr><th>Teoria</th><th>Sistema</th><th>Elementos da culpabilidade</th></tr>
-<tr><td>Psicológica</td><td>Clássico (causalista)</td><td>Imputabilidade como pressuposto; dolo e culpa eram as próprias espécies de culpabilidade</td></tr>
-<tr><td>Psicológico-normativa</td><td>Neoclássico</td><td>Imputabilidade, dolo e culpa e exigibilidade de conduta diversa. O dolo era normativo (incluía a consciência atual da ilicitude)</td></tr>
-<tr><td><b>Normativa pura</b></td><td>Finalista (adotado pelo CP)</td><td>Imputabilidade, potencial consciência da ilicitude e exigibilidade de conduta diversa. Dolo e culpa migraram para o fato típico</td></tr>
-</table></div>
-<p>A normativa pura se divide em <b>extremada</b> e <b>limitada</b>, conforme o tratamento das descriminantes putativas. O CP adotou a <b>limitada</b>: o erro sobre os pressupostos de fato de uma excludente é erro de tipo permissivo (item 19 da Exposição de Motivos da Parte Geral).</p>
+<p>Entender a evolução ajuda a entender por que dolo e culpa estão hoje no fato típico, e não na culpabilidade.</p>
+<p>No sistema <b>clássico</b>, ou causalista, vigorava a <b>teoria psicológica</b>. A culpabilidade era o vínculo psicológico entre o autor e o resultado. A imputabilidade funcionava como pressuposto, e o dolo e a culpa eram as próprias espécies de culpabilidade.</p>
+<p>No sistema <b>neoclássico</b> surgiu a <b>teoria psicológico-normativa</b>. Percebeu-se que só o vínculo psicológico não bastava: era preciso um juízo de valor, de reprovação. A culpabilidade passou a ter imputabilidade, dolo e culpa e exigibilidade de conduta diversa. O dolo, nessa fase, era <b>normativo</b>, porque incluía a consciência atual da ilicitude.</p>
+<p>Com o <b>finalismo</b> de Welzel, adotado pela reforma da Parte Geral de 1984, veio a <b>teoria normativa pura</b>. O dolo e a culpa migraram para a conduta, ou seja, para o fato típico. O dolo ficou "natural", sem a consciência da ilicitude. Na culpabilidade restaram apenas elementos normativos: <b>imputabilidade</b>, <b>potencial consciência da ilicitude</b> e <b>exigibilidade de conduta diversa</b>. São esses os três elementos que estudaremos.</p>
+<p>A teoria normativa pura ainda se divide em <b>extremada</b> e <b>limitada</b>. A diferença está no tratamento das descriminantes putativas. Para a extremada, todo erro sobre causa de justificação é erro de proibição. Para a <b>limitada</b>, que foi a adotada pelo CP, o erro sobre os <b>pressupostos de fato</b> de uma excludente é erro de tipo permissivo (art. 20, § 1º). Isso está dito expressamente no item 19 da Exposição de Motivos da Parte Geral.</p>
+<div class="alerta">Teoria da culpabilidade adotada pelo CP: <b>normativa pura, na vertente limitada</b>.</div>
 
 <h3>3. Conceitos complementares</h3>
-<ul>
-<li><b>Culpabilidade do fato x do autor.</b> O direito penal brasileiro reprova o que a pessoa <b>fez</b>, e não quem ela <b>é</b>. Punir pelo modo de vida ou pela personalidade seria direito penal do autor.</li>
-<li><b>Coculpabilidade.</b> Reconhece que o Estado também tem parcela de responsabilidade quando falhou em dar oportunidades ao agente (educação, trabalho, moradia). Pode ser invocada como atenuante inominada do art. 66.</li>
-<li><b>Coculpabilidade às avessas.</b> É a crítica ao tratamento mais brando dado a crimes de pessoas de alto poder econômico, ou mais severo a condutas típicas dos marginalizados. Alguns defendem que quem teve todas as oportunidades merece reprovação maior.</li>
-</ul>
+<p><b>Culpabilidade do fato x culpabilidade do autor.</b> O direito penal brasileiro reprova o que a pessoa <b>fez</b>, e não quem ela <b>é</b>. Punir alguém pelo seu modo de vida, pela sua personalidade ou pelo grupo a que pertence seria adotar um direito penal do autor, incompatível com um Estado democrático de direito.</p>
+<p><b>Coculpabilidade.</b> A ideia, associada a Zaffaroni, é que o Estado também tem parcela de responsabilidade quando falhou em oferecer ao agente oportunidades mínimas, como educação, trabalho e moradia. Quem cresceu sem nada disso teria um espaço de autodeterminação menor, e a reprovação deveria ser proporcionalmente menor. Na prática, a coculpabilidade pode ser invocada como <b>atenuante inominada</b> do art. 66 do CP.</p>
+<p><b>Coculpabilidade às avessas.</b> É uma crítica ao sistema. Ela aponta o tratamento mais brando dado aos crimes de pessoas de alto poder econômico, ou mais severo a condutas típicas dos marginalizados. Alguns autores usam a expressão também para defender que quem teve todas as oportunidades e ainda assim delinquiu merece reprovação maior.</p>
 
 <h3>4. Elemento 1: imputabilidade</h3>
-<p>Imputável é quem tem, ao tempo da conduta, capacidade de <b>entender</b> o caráter ilícito do fato e de <b>determinar-se</b> de acordo com esse entendimento. O CP não define a imputabilidade; define as hipóteses de inimputabilidade.</p>
+<p>Imputável é quem tem, ao tempo da conduta, capacidade de <b>entender</b> o caráter ilícito do fato e de <b>determinar-se</b> de acordo com esse entendimento. São, portanto, dois aspectos: um intelectual (entender) e um volitivo (controlar a própria vontade). Curiosamente, o CP não define a imputabilidade. Ele define as hipóteses de <b>inimputabilidade</b>, e por exclusão chegamos ao imputável.</p>
+
 <h4>4.1. Doença mental ou desenvolvimento mental incompleto ou retardado</h4>
 <blockquote><b>CP, art. 26.</b> É isento de pena o agente que, por doença mental ou desenvolvimento mental incompleto ou retardado, era, ao tempo da ação ou da omissão, inteiramente incapaz de entender o caráter ilícito do fato ou de determinar-se de acordo com esse entendimento.<br><b>Parágrafo único.</b> A pena pode ser reduzida de um a dois terços, se o agente, em virtude de perturbação de saúde mental ou por desenvolvimento mental incompleto ou retardado não era inteiramente capaz de entender o caráter ilícito do fato ou de determinar-se de acordo com esse entendimento.</blockquote>
-<p>O critério é <b>biopsicológico</b>: não basta a doença (critério biológico); é preciso que, por causa dela, o agente fosse incapaz de entender ou de se autodeterminar no momento do fato (critério psicológico).</p>
-<div class="tabela scroll"><table>
-<tr><th></th><th>Inimputável (art. 26, caput)</th><th>Semi-imputável (art. 26, parágrafo único)</th></tr>
-<tr><td>Capacidade</td><td>Inteiramente incapaz</td><td>Não inteiramente capaz</td></tr>
-<tr><td>Sentença</td><td>Absolutória imprópria (art. 386, parágrafo único, III, do CPP)</td><td>Condenatória</td></tr>
-<tr><td>Consequência</td><td>Medida de segurança</td><td>Pena reduzida de 1/3 a 2/3 <b>ou</b> substituição por medida de segurança, se necessitar de tratamento (art. 98)</td></tr>
-</table></div>
-<p>O Brasil adota o sistema <b>vicariante</b>: aplica-se pena ou medida de segurança, nunca as duas (o antigo sistema do duplo binário foi abolido em 1984).</p>
+<p>O critério adotado aqui é o <b>biopsicológico</b>. Não basta ter a doença (aspecto biológico). É preciso que, por causa dela, o agente fosse incapaz de entender ou de se autodeterminar <b>no momento do fato</b> (aspecto psicológico). Uma pessoa com esquizofrenia controlada por medicação, que pratica um furto plenamente lúcida, é imputável.</p>
+<p>Perceba a diferença entre o caput e o parágrafo único. No caput, o agente era <b>inteiramente incapaz</b>: é o inimputável. Ele recebe uma sentença <b>absolutória imprópria</b> (art. 386, parágrafo único, III, do CPP), assim chamada porque absolve mas aplica medida de segurança. No parágrafo único, o agente <b>não era inteiramente capaz</b>: é o semi-imputável. Ele é condenado, e o juiz reduz a pena de um a dois terços <b>ou</b>, se ele necessitar de especial tratamento curativo, substitui a pena por medida de segurança (art. 98).</p>
+<p>Repare no "ou". O Brasil adota o sistema <b>vicariante</b>: aplica-se pena ou medida de segurança, nunca as duas ao mesmo tempo. O antigo sistema do <b>duplo binário</b>, que permitia somar pena e medida de segurança, foi abolido pela reforma de 1984.</p>
+
 <h4>4.2. Menoridade</h4>
-<p>Os menores de 18 anos são penalmente inimputáveis, sujeitos à legislação especial (art. 27 do CP e art. 228 da CF). O critério é puramente <b>biológico</b>: há presunção absoluta de incapacidade, ainda que o adolescente seja plenamente capaz de entender o que faz. Eles respondem por ato infracional, nos termos do ECA. A idade é aferida no momento da conduta (teoria da atividade): quem atira um dia antes de completar 18 anos é inimputável, ainda que a vítima morra depois.</p>
+<p>Os menores de 18 anos são penalmente inimputáveis e ficam sujeitos às normas da legislação especial. A regra está no art. 27 do CP e foi elevada ao plano constitucional pelo art. 228 da CF. Eles respondem por <b>ato infracional</b>, nos termos do ECA.</p>
+<p>Aqui o critério é puramente <b>biológico</b>. Há uma presunção absoluta de incapacidade, que não admite prova em contrário. Não importa que o adolescente de 17 anos seja brilhante e saiba perfeitamente o que está fazendo: ele é inimputável.</p>
+<p>A idade é verificada no momento da <b>conduta</b>, pela teoria da atividade (art. 4º do CP). Quem atira um dia antes de completar 18 anos é inimputável, ainda que a vítima só morra semanas depois.</p>
+
 <h4>4.3. Emoção, paixão e embriaguez (art. 28)</h4>
-<p>A emoção e a paixão <b>não excluem</b> a imputabilidade (art. 28, I). Podem, no máximo, atenuar a pena (art. 65, III, c) ou funcionar como privilégio (homicídio sob domínio de violenta emoção, art. 121, § 1º).</p>
-<div class="tabela scroll"><table>
-<tr><th>Embriaguez</th><th>Como ocorre</th><th>Efeito</th></tr>
-<tr><td>Voluntária</td><td>O agente quer se embriagar</td><td>Não exclui a imputabilidade (art. 28, II)</td></tr>
-<tr><td>Culposa</td><td>Bebe sem querer se embriagar, mas se excede por imprudência</td><td>Não exclui a imputabilidade</td></tr>
-<tr><td>Preordenada</td><td>Embriaga-se para tomar coragem e cometer o crime</td><td>Não exclui e ainda agrava a pena (art. 61, II, l)</td></tr>
-<tr><td>Acidental completa</td><td>Caso fortuito ou força maior (foi dopado, ingeriu sem saber)</td><td>Isenta de pena se o agente era inteiramente incapaz (art. 28, § 1º)</td></tr>
-<tr><td>Acidental incompleta</td><td>Idem, mas com capacidade apenas reduzida</td><td>Reduz a pena de 1/3 a 2/3 (art. 28, § 2º)</td></tr>
-<tr><td>Patológica</td><td>Alcoolismo crônico, doença</td><td>Tratada como doença mental (art. 26)</td></tr>
-</table></div>
-<p><b>Teoria da <i>actio libera in causa</i>.</b> Explica por que o embriagado voluntário responde: a análise da imputabilidade é transferida para o momento em que ele, ainda lúcido, decidiu beber. A ação foi "livre na causa". A crítica é que, levada ao extremo, ela geraria responsabilidade objetiva quando o crime não era nem previsível no momento em que o agente bebeu.</p>
-<div class="ex">Um rapaz bebe muito em uma festa e, totalmente embriagado, agride outro convidado. Responde normalmente pela lesão corporal. Já a moça que teve droga colocada na bebida sem saber, e, completamente alterada, danifica o carro de alguém, fica isenta de pena (embriaguez acidental completa).</div>
-<p><b>Drogas.</b> A Lei 11.343/2006 tem regra própria: é isento de pena quem, em razão de dependência ou sob efeito de droga proveniente de caso fortuito ou força maior, era inteiramente incapaz de entender o caráter ilícito do fato (art. 45), com redução de 1/3 a 2/3 se a capacidade for apenas reduzida (art. 46).</p>
+<p>Vamos começar pela emoção e pela paixão. Emoção é um estado súbito e passageiro (a raiva no momento da briga). Paixão é um sentimento duradouro (o ciúme, o ódio cultivado por anos). Nenhuma das duas exclui a imputabilidade, como diz o art. 28, I. Podem, no máximo, atenuar a pena (art. 65, III, c) ou funcionar como privilégio, como no homicídio cometido sob o domínio de violenta emoção, logo em seguida a injusta provocação da vítima (art. 121, § 1º).</p>
+<p>Agora a embriaguez, que é tema certo em prova. O art. 28, II, diz que a embriaguez <b>voluntária ou culposa</b>, pelo álcool ou substância de efeitos análogos, não exclui a imputabilidade. A embriaguez voluntária é a de quem quer se embriagar. A culposa é a de quem bebe sem a intenção de ficar embriagado, mas se excede por imprudência. Em ambos os casos, o agente responde normalmente.</p>
+<p>Existe ainda a embriaguez <b>preordenada</b>: a pessoa se embriaga justamente para tomar coragem e cometer o crime. Essa, além de não excluir a imputabilidade, é <b>agravante</b> (art. 61, II, l).</p>
+<p>A única embriaguez que pode isentar de pena é a <b>acidental</b>, proveniente de caso fortuito ou força maior. Pense em quem foi dopado ou ingeriu a substância sem saber. Leia os parágrafos do art. 28:</p>
+<blockquote><b>CP, art. 28, § 1º</b> É isento de pena o agente que, por embriaguez completa, proveniente de caso fortuito ou força maior, era, ao tempo da ação ou da omissão, inteiramente incapaz de entender o caráter ilícito do fato ou de determinar-se de acordo com esse entendimento.<br><b>§ 2º</b> A pena pode ser reduzida de um a dois terços, se o agente, por embriaguez, proveniente de caso fortuito ou força maior, não possuía, ao tempo da ação ou da omissão, a plena capacidade de entender o caráter ilícito do fato ou de determinar-se de acordo com esse entendimento.</blockquote>
+<p>Ou seja: acidental e <b>completa</b>, isenta de pena; acidental e <b>incompleta</b>, reduz de um a dois terços. Por fim, a embriaguez <b>patológica</b>, ligada ao alcoolismo crônico, é tratada como doença mental, pelo art. 26.</p>
+<div class="ex">Um rapaz bebe demais em uma festa e, totalmente embriagado, agride outro convidado. Responde normalmente pela lesão corporal, porque sua embriaguez foi voluntária. Já a moça que teve uma droga colocada na bebida sem saber e, completamente alterada, danifica o carro de alguém, fica isenta de pena: sua embriaguez foi acidental e completa.</div>
+<p><b>Teoria da <i>actio libera in causa</i>.</b> Você pode estar se perguntando: se o rapaz estava totalmente embriagado no momento da agressão, como pode ser imputável? A resposta está nessa teoria. A análise da imputabilidade é transferida para o momento em que ele, ainda lúcido, decidiu beber. A ação foi "livre na causa". A crítica que se faz é que, levada ao extremo, ela geraria responsabilidade penal objetiva nos casos em que o crime não era sequer previsível no momento em que o agente começou a beber.</p>
+<p><b>Drogas.</b> A Lei 11.343/2006 tem regra própria. É isento de pena quem, em razão de <b>dependência</b> ou sob o efeito de droga proveniente de caso fortuito ou força maior, era inteiramente incapaz de entender o caráter ilícito do fato ou de determinar-se de acordo com esse entendimento (art. 45). Se a capacidade era apenas reduzida, a pena diminui de um a dois terços (art. 46). Repare que, aqui, a dependência também pode isentar de pena.</p>
 
 <h3>5. Elemento 2: potencial consciência da ilicitude</h3>
-<p>Não se exige que o agente saiba que o fato é crime, nem que conheça o artigo de lei. Basta que tivesse <b>condições</b> de saber, pela vida em sociedade, que aquilo é errado ("consciência profana do injusto").</p>
+<p>Para reprovar alguém, é preciso que essa pessoa pudesse saber que estava fazendo algo errado. Mas atenção à palavra "potencial". Não se exige que o agente saiba que o fato é crime, nem que conheça o número do artigo. Basta que ele tivesse <b>condições</b> de saber, pela vida em sociedade, que aquilo é proibido. A doutrina chama isso de "consciência profana do injusto", isto é, a consciência do leigo.</p>
 <blockquote><b>CP, art. 21.</b> O desconhecimento da lei é inescusável. O erro sobre a ilicitude do fato, se inevitável, isenta de pena; se evitável, poderá diminuí-la de um sexto a um terço.<br><b>Parágrafo único.</b> Considera-se evitável o erro se o agente atua ou se omite sem a consciência da ilicitude do fato, quando lhe era possível, nas circunstâncias, ter ou atingir essa consciência.</blockquote>
-<p><b>Desconhecimento da lei x erro de proibição.</b> Não saber que existe uma lei é irrelevante (no máximo, atenuante: art. 65, II). O erro de proibição é outra coisa: o agente conhece os fatos, mas avalia mal a <b>ilicitude</b> da conduta.</p>
-<div class="tabela scroll"><table>
-<tr><th>Espécie</th><th>Explicação</th><th>Exemplo</th></tr>
-<tr><td>Direto</td><td>O agente acha que a conduta é permitida</td><td>Turista estrangeiro que porta pequena quantidade de maconha, lícita em seu país, acreditando que aqui também seja</td></tr>
-<tr><td>Indireto (descriminante putativa por erro de proibição)</td><td>Sabe que a conduta é proibida, mas acha que há uma excludente a seu favor, ou erra sobre seus limites</td><td>O credor que acha ter direito de tomar à força o bem do devedor para se pagar</td></tr>
-<tr><td>Mandamental</td><td>Erro sobre o dever de agir nos crimes omissivos</td><td>Quem não socorre por achar que não tem obrigação de fazê-lo</td></tr>
-</table></div>
-<div class="tabela scroll"><table>
-<tr><th>Erro de proibição</th><th>Efeito</th></tr>
-<tr><td>Inevitável (escusável)</td><td>Isenta de pena (exclui a culpabilidade)</td></tr>
-<tr><td>Evitável (inescusável)</td><td>Pena reduzida de 1/6 a 1/3</td></tr>
-</table></div>
-<div class="alerta">Compare as frações: erro de proibição evitável reduz de <b>1/6 a 1/3</b>; semi-imputabilidade e embriaguez acidental incompleta reduzem de <b>1/3 a 2/3</b>. E não confunda com o erro de tipo: o erro de tipo exclui o dolo; o erro de proibição atinge a culpabilidade.</div>
+<p>Repare que o artigo começa separando duas coisas. O <b>desconhecimento da lei</b> é inescusável: não adianta alegar que não sabia que existia uma lei proibindo. No máximo, funciona como atenuante (art. 65, II). Já o <b>erro de proibição</b> é outra coisa: o agente conhece perfeitamente os fatos, sabe o que está fazendo, mas avalia mal a <b>ilicitude</b> da sua conduta. Ele acha que aquilo é permitido.</p>
+<p>O erro de proibição tem três espécies. No erro de proibição <b>direto</b>, o agente acredita que a conduta é permitida.</p>
+<div class="ex">Um turista estrangeiro porta pequena quantidade de maconha, lícita em seu país, acreditando que aqui também seja permitido. Ele sabe que está portando a droga, mas erra sobre a proibição.</div>
+<p>No erro de proibição <b>indireto</b>, o agente sabe que a conduta em si é proibida, mas acha que há uma excludente a seu favor ou erra sobre os limites de uma excludente que existe. É a descriminante putativa por erro de proibição.</p>
+<div class="ex">O credor sabe que tomar coisa alheia é proibido, mas acredita que tem o direito de tomar à força o bem do devedor para se pagar. Ele imagina uma causa de justificação que o direito não reconhece.</div>
+<p>No erro de proibição <b>mandamental</b>, o erro recai sobre o dever de agir nos crimes omissivos: a pessoa não presta socorro porque acha que não tem obrigação de fazê-lo.</p>
+<p>E as consequências? Se o erro era <b>inevitável</b> (escusável), ou seja, qualquer pessoa naquelas circunstâncias teria errado, o agente fica isento de pena, porque falta a culpabilidade. Se era <b>evitável</b> (inescusável), porque o agente poderia ter atingido a consciência da ilicitude com um mínimo de esforço, ele responde, mas com a pena reduzida de um sexto a um terço.</p>
+<div class="alerta">Compare as frações, que são muito cobradas: erro de proibição evitável reduz de <b>1/6 a 1/3</b>; semi-imputabilidade e embriaguez acidental incompleta reduzem de <b>1/3 a 2/3</b>. E não confunda com o erro de tipo: o erro de tipo exclui o <b>dolo</b> (atinge o fato típico); o erro de proibição atinge a <b>culpabilidade</b>.</div>
 
 <h3>6. Elemento 3: exigibilidade de conduta diversa</h3>
-<p>Só se reprova quem podia agir de outra maneira. O CP traz duas hipóteses expressas de inexigibilidade:</p>
+<p>O último elemento parte de uma ideia de justiça: só se pode reprovar quem podia agir de outra maneira. O direito não exige heroísmo. O CP traz duas hipóteses expressas em que não se pode exigir conduta diferente:</p>
 <blockquote><b>CP, art. 22.</b> Se o fato é cometido sob coação irresistível ou em estrita obediência a ordem, não manifestamente ilegal, de superior hierárquico, só é punível o autor da coação ou da ordem.</blockquote>
-<h4>6.1. Coação moral irresistível</h4>
-<p>A coação do art. 22 é a <b>moral</b> (ameaça grave). A coação <b>física</b> irresistível (<i>vis absoluta</i>) é outra coisa: elimina a vontade e, portanto, a própria conduta, tornando o fato atípico para o coagido.</p>
-<div class="ex">Criminosos sequestram a família do gerente do banco e ameaçam matá-la se ele não abrir o cofre. O gerente que entrega o dinheiro age sob coação moral irresistível: fica isento de pena, e o coator responde pelo crime (autoria mediata) e ainda pelo constrangimento ou tortura contra o coagido.</div>
-<p>Se a coação for <b>resistível</b>, o coagido responde pelo crime, com a atenuante do art. 65, III, c, e o coator com a agravante do art. 62, II.</p>
-<h4>6.2. Obediência hierárquica</h4>
-<p>Requisitos: relação de <b>direito público</b> (não vale entre patrão e empregado ou na relação familiar), ordem de superior <b>não manifestamente ilegal</b> e cumprimento estrito. Se a ordem é manifestamente ilegal (mandar torturar), ambos respondem: o superior com a agravante do art. 62, III, e o subordinado com a atenuante do art. 65, III, c.</p>
-<h4>6.3. Causas supralegais</h4>
-<p>A inexigibilidade de conduta diversa é admitida também como causa <b>supralegal</b> de exclusão da culpabilidade, em situações extremas não previstas na lei. Exemplos discutidos: o excesso exculpante na legítima defesa, provocado por pavor; a desobediência civil; o conflito de deveres.</p>
 
-<h3>7. Resumo das dirimentes</h3>
-<p>As causas que excluem a culpabilidade são chamadas de <b>dirimentes</b> (ou eximentes). O agente fica "isento de pena". Já as que excluem a ilicitude são <b>justificantes</b> ("não há crime").</p>
+<h4>6.1. Coação moral irresistível</h4>
+<p>Cuidado com uma distinção fundamental. A coação do art. 22 é a <b>moral</b>, feita por meio de grave ameaça. O coagido ainda tem vontade, só que ela está viciada. Já a coação <b>física</b> irresistível (<i>vis absoluta</i>) elimina completamente a vontade. Pense em alguém que tem a mão segurada à força e é obrigado a apertar o gatilho. Aqui não há sequer conduta, e o fato é atípico para o coagido.</p>
+<div class="ex">Criminosos sequestram a família do gerente do banco e ameaçam matá-la se ele não abrir o cofre. O gerente que entrega o dinheiro age sob coação moral irresistível e fica isento de pena. O coator responde pelo crime como autor mediato e ainda pelo crime praticado contra o próprio coagido, como o constrangimento ou a tortura.</div>
+<p>E se a coação fosse <b>resistível</b>? Então era possível exigir que o coagido resistisse. Ele responde pelo crime, mas com a atenuante do art. 65, III, c. O coator responde com a agravante do art. 62, II.</p>
+
+<h4>6.2. Obediência hierárquica</h4>
+<p>A segunda hipótese exige três requisitos. Primeiro, uma relação de <b>direito público</b>. Não vale entre patrão e empregado, nem na relação familiar ou religiosa. Segundo, uma ordem de superior que <b>não seja manifestamente ilegal</b>. Terceiro, o cumprimento <b>estrito</b> dessa ordem.</p>
+<p>O ponto central é a ilegalidade manifesta. Se a ordem tem aparência de legalidade, o subordinado não tinha como perceber o problema, e só o superior responde. Mas se a ordem é manifestamente ilegal, como mandar torturar um preso, ninguém pode alegar que apenas obedeceu. Ambos respondem: o superior com a agravante do art. 62, III, e o subordinado com a atenuante do art. 65, III, c.</p>
+
+<h4>6.3. Causas supralegais</h4>
+<p>A doutrina e a jurisprudência admitem a inexigibilidade de conduta diversa também como causa <b>supralegal</b> de exclusão da culpabilidade, para situações extremas que a lei não previu. São exemplos discutidos o excesso exculpante na legítima defesa, provocado por pavor ou susto intensos; a desobediência civil; e o conflito de deveres, em que o agente só pode cumprir um de dois deveres igualmente relevantes.</p>
+
+<h3>7. Quadro de revisão das dirimentes</h3>
+<p>As causas que excluem a culpabilidade são chamadas de <b>dirimentes</b> ou <b>eximentes</b>, e o agente fica "isento de pena". As que excluem a ilicitude são as <b>justificantes</b>, e a lei diz que "não há crime".</p>
 <div class="tabela scroll"><table>
 <tr><th>Elemento</th><th>Causas que o excluem</th></tr>
-<tr><td>Imputabilidade</td><td>Doença mental (art. 26), menoridade (art. 27), embriaguez acidental completa (art. 28, § 1º), dependência de drogas (art. 45 da Lei 11.343/2006)</td></tr>
+<tr><td>Imputabilidade</td><td>Doença mental (art. 26), menoridade (art. 27), embriaguez acidental completa (art. 28, § 1º), dependência ou efeito de drogas por caso fortuito (art. 45 da Lei 11.343/2006)</td></tr>
 <tr><td>Potencial consciência da ilicitude</td><td>Erro de proibição inevitável (art. 21)</td></tr>
 <tr><td>Exigibilidade de conduta diversa</td><td>Coação moral irresistível e obediência hierárquica (art. 22); causas supralegais</td></tr>
 </table></div>
+<div class="dica"><b>Dica:</b> para memorizar os critérios de inimputabilidade, lembre que a doença mental usa o critério <b>biopsicológico</b> (doença mais incapacidade no momento do fato) e a menoridade usa o critério <b>biológico</b> (basta a idade).</div>
 `,
   mapa: {
     t: "Culpabilidade",
