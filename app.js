@@ -530,6 +530,7 @@ function vitrine(){
   const erros=caderno(estatisticas()).filter(x=>x.nivel<5);
   const alvo=erros.find(vencida);
   return `<section class="vitrine"><div class="boas"><h1>Estuda junto, passa junto</h1><a href="#desafio">Desafiar amigos</a></div>
+  <nav class="atalhosEstudo" aria-label="Organização"><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#apostilas">${ico("livro")} Apostilas</a></nav>
   ${erros.length?`<a class="recomenda" href="${alvo?"#revisar":"#post-"+erros[0].t.id}">${alvo?"Revisar hoje":"Reforce a teoria"} · ${esc((alvo||erros[0]).t.titulo)} →</a>`:""}</section>`;
 }
 async function enviarEstudo(text,url){
@@ -569,7 +570,7 @@ const rotulo=(q,v)=>q.tipo==="ce"?(v?"Certo":"Errado"):q.alternativas[v];
 const opcoesMaterias=lista=>[...new Set(lista.map(x=>x.m))].map(m=>`<option value="${m.id}">${esc(m.nome)} (${lista.filter(x=>x.m===m).length})</option>`).join("");
 function moldura(rota,html){
   $("#main").innerHTML=`<div class="rede estudos"><div class="lateral"><nav>${navegacao(rota)}</nav>
-    <a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a></div>
+    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital" ${location.hash==="#edital"?'aria-current="page"':""}>${ico("questao")} Edital</a><a href="#plano" ${location.hash==="#plano"?'aria-current="page"':""}>${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a></div>
     <div class="centro">${html}</div><div class="direita">${painelPessoal(estatisticas())}</div></div>`;
 }
 function resumoErros(e){
@@ -743,7 +744,7 @@ function social(id){
   const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
     <div class="lateral"><nav>${navegacao(id)}</nav>
-    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a>
+    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
     ${!grupo&&!unico?vitrine():""}<div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
@@ -835,7 +836,7 @@ function apostilas(id){
     }).join("")}`;
   }
   $("#main").innerHTML=`<div class="rede"><div class="lateral"><nav>${navegacao("")}</nav>
-    <a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
+    <a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
     <div class="centro">${centro}</div><div class="direita">${painelPessoal(e)}</div></div>`;
   if($("#imprimir"))$("#imprimir").onclick=()=>window.print();
   if($("#matApostila"))$("#matApostila").onchange=ev=>{filtroApostila=ev.target.value;apostilas(id);};
@@ -843,6 +844,136 @@ function apostilas(id){
     const q=semAcento(ev.target.value.trim()).replace(/(ao|oes|aes)$/,"");
     document.querySelectorAll(".breveMat").forEach(sec=>sec.hidden=!!q);document.querySelectorAll(".estante:not(.breveMat)").forEach(sec=>{let n=0;sec.querySelectorAll("li").forEach(li=>{const ok=!q||li.dataset.busca.includes(q);li.hidden=!ok;n+=ok;});sec.hidden=!n;});
   };
+}
+
+// Edital verticalizado e plano de estudos.
+// Os modelos reúnem as matérias usuais de cada carreira; o estudante deve conferir o edital oficial do seu concurso.
+const EDITAIS={
+  delegado:{nome:"Delegado de Polícia Civil",desc:"Modelo com as matérias usuais dos concursos de Delegado de Polícia Civil.",
+    materias:["penal","processo-penal","constitucional","administrativo","especial","humanos","civil"],
+    extras:{"Criminologia":["Conceito, objeto e métodos","Escolas criminológicas","Vitimologia"],"Medicina Legal":["Traumatologia forense","Tanatologia","Sexologia forense"]}},
+  analista:{nome:"Analista Judiciário (Área Judiciária)",desc:"Modelo com as matérias usuais dos concursos de Analista Judiciário dos tribunais.",
+    materias:["portugues","constitucional","administrativo","civil","processo-civil","penal","processo-penal","humanos"],
+    extras:{"Legislação do servidor":["Lei 8.112/1990: regime jurídico dos servidores","Lei 9.784/1999: processo administrativo federal"]}},
+  oab:{nome:"Exame da OAB (1ª fase)",desc:"Modelo com as matérias da prova objetiva do Exame de Ordem.",
+    materias:["etica","constitucional","humanos","internacional","tributario","financeiro","administrativo","ambiental","civil","eca","consumidor","empresarial","processo-civil","penal","processo-penal","trabalho","processo-trabalho","previdenciario","eleitoral"],
+    extras:{"Filosofia do Direito":["Correntes do pensamento jurídico","Justiça e direito"]}}
+};
+const chaveExtra=(m,t)=>"x-"+semAcento(m+"-"+t).replace(/[^a-z0-9]+/g,"-");
+function itensEdital(id){
+  const ed=EDITAIS[id]; if(!ed)return [];
+  const blocos=ed.materias.map(mid=>MATS.find(m=>m.id===mid)).filter(Boolean).map(m=>({nome:m.nome,id:m.id,itens:m.topicos.map(t=>({k:t.id,t:t.titulo,topico:t,m}))}));
+  for(const [nome,lista] of Object.entries(ed.extras||{}))blocos.push({nome,id:chaveExtra(nome,""),itens:lista.map(t=>({k:chaveExtra(nome,t),t,topico:null}))});
+  return blocos;
+}
+function progressoEdital(blocos){
+  const itens=blocos.flatMap(b=>b.itens), n=itens.length||1;
+  const est=itens.filter(i=>st.estudado[i.k]).length, rev=itens.filter(i=>st.revisado?.[i.k]).length;
+  return {n:itens.length,est,rev,pe:Math.round(100*est/n),pr:Math.round(100*rev/n)};
+}
+function seletorConcurso(atual){
+  return `<select id="concurso" aria-label="Concurso">${Object.entries(EDITAIS).map(([k,e])=>`<option value="${k}" ${k===atual?"selected":""}>${esc(e.nome)}</option>`).join("")}</select>`;
+}
+function linksItem(i){
+  const t=i.topico; if(!t)return `<small class="semMat">Sem material no site ainda</small>`;
+  const nq=t.questoes?.length||0;
+  return `<span class="linksItem">${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila</a>`:`<small class="semMat">Apostila em preparação</small>`}${nq?`<a href="#praticar-${t.id}">${nq} questões</a>`:""}</span>`;
+}
+function paginaEdital(){
+  const id=st.edital||"delegado", ed=EDITAIS[id], blocos=itensEdital(id), p=progressoEdital(blocos);
+  moldura("",`<h1>Edital verticalizado</h1>
+    <div class="escolha"><a href="#edital" aria-current="page">Edital</a><a href="#plano">Plano de estudos</a>${seletorConcurso(id)}</div>
+    <section class="ficha"><p>${esc(ed.desc)} Confira sempre o edital oficial do seu concurso, porque os conteúdos variam.</p>
+      <div class="barras"><div><b>${p.pe}%</b> estudado <small>${p.est} de ${p.n} itens</small><progress max="100" value="${p.pe}"></progress></div>
+      <div><b>${p.pr}%</b> revisado <small>${p.rev} de ${p.n} itens</small><progress max="100" value="${p.pr}"></progress></div></div>
+      <a class="ir" href="#plano">Montar meu plano de estudos →</a></section>
+    ${blocos.map(b=>{const q=progressoEdital([b]);return `<details class="ficha blocoEdital" ${q.pe<100?"open":""}><summary><b>${esc(b.nome)}</b><small>${q.est}/${q.n} estudados · ${q.rev} revisados</small></summary>
+      <ol>${b.itens.map(i=>`<li><div class="itemEdital"><span>${esc(i.t)}</span>${linksItem(i)}</div>
+        <div class="marcas"><label><input type="checkbox" data-marca="estudado" data-k="${i.k}" ${st.estudado[i.k]?"checked":""}> Estudado</label>
+        <label><input type="checkbox" data-marca="revisado" data-k="${i.k}" ${st.revisado?.[i.k]?"checked":""}> Revisado</label></div></li>`).join("")}</ol></details>`;}).join("")}`);
+  ligaOrganiza(paginaEdital);
+}
+function ligaOrganiza(redesenha){
+  const c=$("#concurso"); if(c)c.onchange=e=>{st.edital=e.target.value;salvar();redesenha();};
+  document.querySelectorAll("[data-marca]").forEach(cb=>cb.onchange=()=>{
+    const campo=cb.dataset.marca==="estudado"?"estudado":"revisado"; st[campo] ||= {};
+    if(cb.checked)st[campo][cb.dataset.k]=true; else delete st[campo][cb.dataset.k];
+    if(campo==="revisado"&&cb.checked)st.estudado[cb.dataset.k]=true;
+    salvar(); const y=scrollY; redesenha(); scrollTo(0,y);
+  });
+}
+const DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const meiaNoite=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x;};
+const fmtDia=d=>d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".","");
+const fmtH=min=>{const h=Math.floor(min/60),m=Math.round(min%60);return h?`${h}h${m?String(m).padStart(2,"0"):""}`:`${m} min`;};
+function montaPlano(cfg){
+  const blocos=itensEdital(cfg.concurso);
+  // Intercala as matérias para não estudar uma só por semanas seguidas.
+  const filas=blocos.map(b=>b.itens.slice()), ordem=[];
+  while(filas.some(f=>f.length))filas.forEach(f=>{if(f.length)ordem.push(f.shift());});
+  const dur=i=>i.topico?.status==="pronto"?120:90;
+  const tarefas=[...ordem.filter(i=>!st.estudado[i.k]).map(i=>({i,tipo:"estudo",min:dur(i)})),
+                 ...ordem.filter(i=>!st.revisado?.[i.k]).map(i=>({i,tipo:"revisão",min:45}))];
+  // Depois de estudar e revisar tudo, os dias restantes viram rodadas de questões por tópico.
+  const comQuestoes=ordem.filter(i=>i.topico?.questoes?.length); let giro=0;
+  const proximaPratica=()=>comQuestoes.length?{i:comQuestoes[giro++%comQuestoes.length],tipo:"questões",min:40}:null;
+  const hoje=meiaNoite(Date.now()), prova=meiaNoite(cfg.prova+"T12:00:00");
+  const diasTotais=Math.round((prova-hoje)/864e5);
+  const finalReta=diasTotais>21?7:0;
+  const vencidas=caderno(estatisticas()).filter(vencida).length;
+  const dias=[]; let fila=tarefas.slice(), necessario=tarefas.reduce((s,t)=>s+t.min,0), disponivel=0;
+  for(let n=0;n<diasTotais;n++){
+    const d=new Date(hoje); d.setDate(d.getDate()+n);
+    if(!cfg.dias.includes(d.getDay()))continue;
+    const cap=Math.round(cfg.horas*60); disponivel+=cap;
+    const reta=n>=diasTotais-finalReta;
+    const revisaoMin=Math.max(15,Math.round(cap*0.2));
+    const dia={d,itens:[],rev:revisaoMin,reta};
+    if(reta){dias.push(dia);continue;}
+    let livre=cap-revisaoMin;
+    while(fila.length&&livre>=30){const t=fila[0]; const usa=Math.min(t.min,livre); dia.itens.push({...t,usa,parcial:usa<t.min}); t.min-=usa; livre-=usa; if(t.min<=0)fila.shift();}
+    while(!fila.length&&livre>=30){const t=proximaPratica(); if(!t)break; const usa=Math.min(t.min,livre); dia.itens.push({...t,usa}); livre-=usa;}
+    dias.push(dia);
+  }
+  return {dias,sobra:fila,necessario,disponivel,vencidas,diasTotais};
+}
+function paginaPlano(){
+  const cfg=st.plano||null;
+  const formulario=`<form id="planoForm" class="ficha planoForm"><h3>${cfg?"Ajustar plano":"Monte seu plano"}</h3>
+    <label>Concurso ${seletorConcurso(cfg?.concurso||st.edital||"delegado")}</label>
+    <label>Data da prova <input type="date" id="pProva" required min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" value="${cfg?.prova||""}"></label>
+    <label>Horas de estudo por dia <input type="number" id="pHoras" min="0.5" max="14" step="0.5" required value="${cfg?.horas||3}"></label>
+    <fieldset><legend>Dias em que vai estudar</legend>${DIAS.map((n,i)=>`<label class="dia"><input type="checkbox" value="${i}" ${(cfg?.dias||[1,2,3,4,5,6]).includes(i)?"checked":""}> ${n}</label>`).join("")}</fieldset>
+    <p class="erro" id="pErro" hidden></p><button class="ir">${cfg?"Atualizar plano":"Gerar plano"}</button></form>`;
+  let corpo="";
+  if(cfg){
+    const P=montaPlano(cfg), hojeTxt=meiaNoite(Date.now()).getTime();
+    const semanas=[]; P.dias.forEach(d=>{const ini=new Date(d.d);ini.setDate(ini.getDate()-((ini.getDay()+6)%7));const k=ini.getTime();(semanas.find(s=>s.k===k)||semanas[semanas.push({k,ini,dias:[]})-1]).dias.push(d);});
+    const diaHtml=d=>{const ehHoje=d.d.getTime()===hojeTxt;
+      return `<div class="diaPlano ${ehHoje?"hoje":""}"><h4>${ehHoje?"Hoje · ":""}${fmtDia(d.d)}</h4>
+      ${d.reta?`<p class="reta">Reta final: refaça questões, revise o caderno de erros e leia os esquemas das apostilas.</p>`:""}
+      <ul>${d.itens.map(x=>`<li>${x.tipo==="questões"?`<span class="tipo qst">Questões</span> ${esc(x.i.t)}`:`<label><input type="checkbox" data-marca="${x.tipo==="estudo"?"estudado":"revisado"}" data-k="${x.i.k}"> <span class="tipo ${x.tipo==="estudo"?"est":"rev"}">${x.tipo==="estudo"?"Estudar":"Revisar"}</span> ${esc(x.i.t)}</label>`}
+        <small>${esc(x.i.topico?.m?.nome||"")}${x.i.topico?.m?" · ":""}${fmtH(x.usa)}${x.parcial?" (continua no próximo dia)":""}</small>${linksItem(x.i)}</li>`).join("")}
+      <li class="revDia"><span class="tipo rev">Revisão</span> Caderno de erros e flashcards · ${fmtH(d.rev)}${ehHoje&&P.vencidas?` · <a href="#revisar">${P.vencidas} questões para hoje</a>`:ehHoje?' · <a href="#flashcards">Flashcards</a>':""}</li></ul></div>`;};
+    const folga=P.disponivel-P.necessario;
+    corpo=`<section class="ficha resumoPlano"><div class="placares"><div><strong>${P.diasTotais}</strong>dias até a prova</div><div><strong>${fmtH(P.disponivel)}</strong>de estudo previstas</div><div><strong>${fmtH(P.necessario)}</strong>para cobrir o edital</div></div>
+      ${P.sobra.length?`<p class="alerta">Com essa carga horária, ${P.sobra.filter(t=>t.tipo==="estudo").length} tópicos para estudar e ${P.sobra.filter(t=>t.tipo==="revisão").length} revisões ficam de fora do plano. Aumente as horas por dia, inclua mais dias ou priorize as matérias de maior peso.</p>`:folga>0?`<p>O plano cobre o estudo e uma revisão completa do edital, com tempo diário para o caderno de erros. O tempo que sobra vira rodadas de questões${P.diasTotais>21?", e a última semana fica reservada para a reta final":""}.</p>`:""}
+      <p class="base">O plano se reorganiza sozinho: ao marcar um item como estudado aqui, no edital ou na apostila, ele sai da agenda e os seguintes avançam.</p></section>
+      ${semanas.map((s,i)=>`<details class="ficha semana" ${i<2?"open":""}><summary><b>Semana de ${s.ini.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</b><small>${(()=>{const it=s.dias.flatMap(d=>d.itens.filter(x=>!x.parcial));const n=t=>it.filter(x=>x.tipo===t).length;return [n("estudo")&&n("estudo")+" para estudar",n("revisão")&&n("revisão")+" revisões",n("questões")&&n("questões")+" rodadas de questões"].filter(Boolean).join(" · ")||"Reta final";})()}</small></summary>${s.dias.map(diaHtml).join("")}</details>`).join("")}`;
+  }
+  moldura("",`<h1>Plano de estudos</h1>
+    <div class="escolha"><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
+    ${cfg?corpo+`<details class="ficha"><summary><b>Ajustar data, horas e dias</b></summary>${formulario}</details>`:formulario}`);
+  const f=$("#planoForm");
+  f.onsubmit=e=>{e.preventDefault();
+    const dias=[...f.querySelectorAll(".dia input:checked")].map(x=>+x.value), prova=$("#pProva").value, horas=+$("#pHoras").value;
+    const er=$("#pErro"); er.hidden=true;
+    if(!prova||new Date(prova+"T12:00:00")<=new Date()){er.hidden=false;er.textContent="Informe uma data de prova futura.";return;}
+    if(!dias.length){er.hidden=false;er.textContent="Escolha pelo menos um dia da semana.";return;}
+    if(!(horas>=0.5)){er.hidden=false;er.textContent="Informe as horas por dia.";return;}
+    st.plano={concurso:$("#concurso").value,prova,horas,dias}; st.edital=st.plano.concurso; salvar(); scrollTo(0,0); paginaPlano();};
+  ligaOrganiza(paginaPlano);
+  const c=$("#concurso"); if(c)c.onchange=null;
 }
 
 const GOOGLE_G=`<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
@@ -900,7 +1031,8 @@ function render() {
   const rota=id.startsWith("flashcards")?"flashcards":id.startsWith("praticar-")?"questoes":estudo?"erros":id;
   const desafio=id==="desafio"||id.startsWith("desafio-");
   const apost=id==="apostilas"||id.startsWith("apostila-");
-  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-") || apost;
+  const organiza=id==="edital"||id==="plano";
+  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-") || apost || organiza;
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
@@ -910,6 +1042,7 @@ function render() {
   else if(id==="erros")errosPagina();
   else if(treino)treinoPagina(id);
   else if(desafio)desafioAmigos(id);
+  else if(organiza)(id==="edital"?paginaEdital:paginaPlano)();
   else if(apost)apostilas(id);
   else if (rede) social(id);
   else if (banco) bancoQuestoes();

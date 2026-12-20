@@ -268,3 +268,46 @@ body:not(.dados) .direita{display:none}
  .convite h1{margin:14px 0 0;font-size:26px}
  .convite .arte{width:96px;right:10px;bottom:6px}
 }
+/* Edital verticalizado e plano de estudos */
+.atalhosEstudo{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.atalhosEstudo a{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:light-dark(#e1e8fb,#192b50);color:var(--h);font-weight:650;font-size:13px}
+.atalhosEstudo .ico{width:16px;height:16px}
+.escolha select#concurso{max-width:55%}
+.barras{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0 16px}
+.barras b{font-size:24px;color:var(--h)}
+.blocoEdital summary,.semana summary{display:flex;justify-content:space-between;align-items:baseline;gap:10px;cursor:pointer;list-style:none}
+.blocoEdital summary::-webkit-details-marker,.semana summary::-webkit-details-marker{display:none}
+.blocoEdital summary:after,.semana summary:after{content:"▾";color:var(--mute);margin-left:6px}
+.blocoEdital:not([open]) summary:after,.semana:not([open]) summary:after{content:"▸"}
+.blocoEdital ol{margin:12px 0 0;padding-left:22px}
+.blocoEdital li{padding:10px 0;border-bottom:1px solid var(--line)}
+.blocoEdital li:last-child{border-bottom:0}
+.itemEdital{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.linksItem{display:inline-flex;gap:12px;font-size:13px;font-weight:650}
+.linksItem a{color:var(--acc2)}
+.semMat{display:inline!important;color:var(--mute);font-size:12px!important;font-weight:500}
+.marcas{display:flex;gap:18px;margin-top:6px;font-size:14px;color:var(--mute)}
+.marcas label,.diaPlano label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.marcas input,.diaPlano input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc)}
+.planoForm label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+.planoForm input[type=date],.planoForm input[type=number],.planoForm select{display:block;width:100%;max-width:none!important;margin:6px 0 0!important;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.planoForm fieldset{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.planoForm legend{font-weight:600;font-size:14px;padding:0 4px}
+.planoForm .dia{display:inline-flex;align-items:center;gap:5px;margin:0;font-weight:500}
+.planoForm .erro{color:light-dark(#9b2c17,#ffb4a3);font-size:14px}
+.resumoPlano .alerta{background:light-dark(#fff1ee,#3a1d1a);padding:10px 12px;border-radius:10px;color:light-dark(#9b2c17,#ffb4a3);font-size:14px}
+.diaPlano{border-top:1px solid var(--line);padding:12px 0}
+.diaPlano h4{margin:0 0 8px;font-size:15px;text-transform:capitalize;color:var(--h)}
+.diaPlano.hoje{background:light-dark(#fff6ec,#2a2416);margin:0 -14px;padding:12px 14px;border-radius:12px;border-top:0}
+.diaPlano ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.diaPlano li{font-size:14px}
+.diaPlano li small{margin:2px 0 2px 24px}
+.diaPlano .linksItem{margin-left:24px}
+.tipo{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:6px;margin-right:4px}
+.tipo.est{background:light-dark(#e1e8fb,#192b50);color:var(--h)}
+.tipo.rev{background:#ff6a4d22;color:var(--acc2)}
+.revDia{color:var(--mute)}
+.reta{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--acc2)}
+@media(max-width:600px){.barras{grid-template-columns:1fr}.escolha select#concurso{max-width:48%}}
+.tipo.qst{background:#1aa06d22;color:light-dark(#0d7a50,#6ee0b0)}
+.rede .ficha a.ir,.rede a.ir{color:#fff}
