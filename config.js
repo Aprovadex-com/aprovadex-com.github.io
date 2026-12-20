@@ -4,5 +4,5 @@
 window.APROVADEX_SUPABASE = {
   url: "https://psxzkchzgppqfgspoeeb.supabase.co",
   chave: "sb_publishable_MxvM-ERrUEft7Wtt4N9n-g_VhFBzvqk",
-  google: false // mude para true depois de ativar o Google no Supabase
+  google: true // login com Google ativado no Supabase
 };
