@@ -609,7 +609,7 @@ function espacoSocial(rota,embutido=false){
     ${busca?'<input type="search" id="buscarPessoa" aria-label="Buscar pessoas" placeholder="Nome, usuário ou objetivo">':""}
     <div id="resultados">${lista(busca?todos.filter(x=>x!==eu):tela==="seguidores"?seguidores(p):seguidos(p))}</div></section>`;
   }
-  const conteudo=`<div class="socialLocal"><div class="avisoLocal"><b>Demonstração local</b> · Perfis de exemplo. Nada é enviado a outras pessoas. Quem usar este navegador pode ver os dados.</div>
+  const conteudo=`<div class="socialLocal"><div class="avisoLocal">Interface em construção.</div>
     ${!embutido?`<div class="alternar"><a href="#perfil">Meu perfil</a><label>Simular como <select id="ator">${todos.map(b=>`<option value="${b.id}" ${b===eu?"selected":""}>${b.id==="eu"?"Eu":esc(b.nome)}</option>`).join("")}</select></label></div>`:""}${html}</div>`;
   if(embutido)$("#socialPerfil").innerHTML=conteudo;
   else moldura("perfil",conteudo);
