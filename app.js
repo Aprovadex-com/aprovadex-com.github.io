@@ -443,7 +443,8 @@ const icones={
  nota:"M3 4h18v13H9l-6 4Z M7 9h10M7 13h6",
  enviar:"M3 10 21 3l-7 18-3-8Z M11 13 21 3",
  trofeu:"M7 3h10v6a5 5 0 0 1-10 0ZM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 2v6m-5 1h10",
- raio:"M14 2 4 14h7l-1 8 10-13h-7Z"
+ raio:"M14 2 4 14h7l-1 8 10-13h-7Z",
+ lei:"M12 3v18M6 21h12M4 7h16M4 7l-3 7a3 3 0 0 0 6 0ZM20 7l-3 7a3 3 0 0 0 6 0Z"
 };
 function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="${icones[id]}"/></svg>`;}
 const atalhos=[["","feed","Feed"],["meu-edital","livro","Meu edital"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["alvos","trofeu","Alvos"]];
@@ -542,7 +543,7 @@ function vitrine(){
   const erros=caderno(estatisticas()).filter(x=>x.nivel<5);
   const alvo=erros.find(vencida);
   return `<section class="vitrine"><div class="boas"><h1>Estuda junto, passa junto</h1><a href="#desafio">Desafiar amigos</a></div>
-  <nav class="atalhosEstudo" aria-label="Organização"><a href="#alvos">${ico("trofeu")} Alvos do momento</a><a href="#meu-edital">${ico("livro")} Meu edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#como-funciona">${ico("nota")} Como funciona</a></nav>
+  <nav class="atalhosEstudo" aria-label="Organização"><a href="#alvos">${ico("trofeu")} Alvos do momento</a><a href="#meu-edital">${ico("livro")} Meu edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#como-funciona">${ico("nota")} Como funciona</a></nav>
   ${erros.length?`<a class="recomenda" href="${alvo?"#revisar":"#post-"+erros[0].t.id}">${alvo?"Revisar hoje":"Reforce a teoria"} · ${esc((alvo||erros[0]).t.titulo)} →</a>`:""}</section>`;
 }
 async function enviarEstudo(text,url){
@@ -583,7 +584,7 @@ const rotulo=(q,v)=>q.tipo==="ce"?(v?"Certo":"Errado"):q.alternativas[v];
 const opcoesMaterias=lista=>[...new Set(lista.map(x=>x.m))].map(m=>`<option value="${m.id}">${esc(m.nome)} (${lista.filter(x=>x.m===m).length})</option>`).join("");
 function moldura(rota,html){
   $("#main").innerHTML=`<div class="rede estudos"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao(rota)}</nav>
-    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital" ${location.hash==="#edital"?'aria-current="page"':""}>${ico("questao")} Edital</a><a href="#plano" ${location.hash==="#plano"?'aria-current="page"':""}>${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#como-funciona" ${location.hash==="#como-funciona"?'aria-current="page"':""}>${ico("nota")} Como funciona</a></div>
+    <a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital" ${location.hash==="#edital"?'aria-current="page"':""}>${ico("questao")} Edital</a><a href="#plano" ${location.hash==="#plano"?'aria-current="page"':""}>${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#como-funciona" ${location.hash==="#como-funciona"?'aria-current="page"':""}>${ico("nota")} Como funciona</a></div>
     <div class="centro">${html}</div><div class="direita">${painelPessoal(estatisticas())}</div></div>`;
 }
 function resumoErros(e){
@@ -812,7 +813,7 @@ function social(id){
   const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):noAlvo(t)&&(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
     <div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao(id)}</nav>
-    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
+    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
     ${!grupo&&!unico&&!porMateria?vitrine():""}<div class="escolha"><a href="#" ${!grupo&&!porMateria?'aria-current="page"':""}>Feed jurídico</a><a href="#posts" ${porMateria?'aria-current="page"':""}>Por matéria</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
@@ -910,7 +911,7 @@ function apostilas(id){
     }).join("")}`;
   }
   $("#main").innerHTML=`<div class="rede"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao("")}</nav>
-    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
+    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
     <div class="centro">${centro}</div><div class="direita">${painelPessoal(e)}</div></div>`;
   ligarLivros(destinoFoco());
   if($("#imprimir"))$("#imprimir").onclick=()=>window.print();
@@ -1676,6 +1677,7 @@ function render() {
 
   const como=id==="como-funciona";
   const apost=id==="apostilas"||id.startsWith("apostila-");
+  const legis=id==="legislacao"||id.startsWith("lei-");
   const foco=/^meu-edital(?:-(?:textos|livros|grupos))?$/.test(id);
   const grupo=/^grupo-[0-9a-f-]{36}$/i.test(id);
   const organiza=foco||grupo||id==="edital"||id==="plano";
@@ -1683,7 +1685,7 @@ function render() {
   if(simulacao){location.replace("#alvos");return;}
   const planejar=id.startsWith("planejar-")&&Object.hasOwn(certames,id.slice(9));
   const alvos=planejar||id==="alvos";
-  const rede = alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || organiza || como;
+  const rede = alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como;
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
@@ -1700,6 +1702,7 @@ function render() {
   else if(grupo)salaGrupo(id.slice(6));
   else if(organiza)(id==="edital"?paginaEdital:paginaPlano)();
   else if(apost)apostilas(id);
+  else if(legis)paginaLegislacao(id,{$,esc,ico,semAcento,estatisticas,navegacao,painelPessoal});
   else if (rede) social(id);
   else if (banco) bancoQuestoes();
   else if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];

@@ -500,3 +500,32 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
 .comoFunciona details a,.sobreVoltar{color:#ff9c86;white-space:normal}
 .comoFunciona .avisos li{color:#bdcbe5}
 .sobreVoltar{display:inline-block;margin-top:32px;font-weight:700}
+/* Legislação explicada */
+.leiCard{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:inherit}
+.leiCard b{color:var(--h);font-size:17px}.leiCard.breve{opacity:.65}
+.leiCapa small{letter-spacing:.08em;font-weight:800;color:var(--acc2)}.leiCapa h1{margin:4px 0 6px}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;margin:10px 0 0}
+.leiBarra{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.leiBarra .busca{flex:1 1 100%;margin:0}.leiBarra label{font-size:14px;display:flex;gap:6px;align-items:center}
+.leiSumario summary{cursor:pointer;font-weight:700;color:var(--h)}
+.leiSumario div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:8px;max-height:50vh;overflow:auto}
+.leiSumario button{background:none;border:0;text-align:left;padding:5px 0;color:var(--acc2);cursor:pointer;font:inherit;font-size:14px}
+.ltit{font-size:15px;letter-spacing:.04em;text-align:center;color:var(--h);margin:28px 0 12px;padding:10px;border-top:2px solid var(--line);border-bottom:2px solid var(--line)}
+.lartigo{background:light-dark(#fff,#0f1d3a);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px;scroll-margin-top:90px}
+.lartigo.lestrela{border-left:4px solid #f2b705}
+.lrubrica{font-style:italic;font-weight:600;color:var(--mute);margin:0 0 6px}
+.ltexto{position:relative;line-height:1.6}.ltexto p{margin:0 0 6px;text-align:justify}
+.lstar{position:absolute;left:-30px;top:0;color:#f2b705;font-size:18px}
+@media(max-width:700px){.lstar{position:static;margin-right:4px}}
+.lart{color:var(--h);font-size:17px}
+.lpar,.lpena{padding-left:14px}.linc{padding-left:28px}.lali{padding-left:44px}
+.lrub{font-style:italic;font-weight:600;color:var(--mute);margin:10px 0 4px !important}
+.lnum{color:light-dark(#7b2cbf,#c99bff);font-weight:700}
+.lneg{color:light-dark(#d9480f,#ff9a5c);font-weight:700}
+.lstarL{color:#d4a000;font-weight:700}.lredL,.lred,.lrev{color:var(--mute);font-size:12px}
+.lrevog{color:var(--mute)}
+.lnota{margin-top:10px;background:light-dark(#f3f6fc,#0b1730);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.6}
+.lnota p{margin:0 0 8px}.lnota p:last-child{margin-bottom:0}
+.lnotaTit{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2)}
+.lsum{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;background:light-dark(#eef8f1,#0d2a1d);margin-left:-14px;margin-right:-14px;margin-bottom:-10px;padding:8px 14px;border-radius:0 0 10px 10px}
+.leiCorpo.semNotas .lnota{display:none}
