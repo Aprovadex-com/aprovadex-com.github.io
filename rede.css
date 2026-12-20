@@ -400,3 +400,10 @@ body.lancador .top,body.lancador #rodas,body.lancador .rodape,body.lancador asid
 .rede .motivos button[data-motivo],.motivos button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
 .rede .motivos button[aria-pressed="true"],.motivos button[aria-pressed="true"]{background:var(--h);border-color:var(--h);color:#fff}
 .fracos .assuntoDia{margin-top:10px}
+
+.textoBase{margin:0 0 10px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:rgba(127,127,127,.05)}
+.textoBase summary{cursor:pointer;font-weight:700;font-size:14px}
+.textoBase ol{margin:8px 0 6px;padding-left:2.6em;font-size:13.5px;line-height:1.5}
+.textoBase li{padding-left:4px}
+.textoBase li::marker{font-size:11px;color:var(--mute)}
+.textoBase small{display:block;font-size:12px;opacity:.75}

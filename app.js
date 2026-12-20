@@ -303,11 +303,12 @@ function explicacao(q,t){
   return `<div class="explica">${x.e?`<h4>Entenda</h4><p>${esc(x.e)}</p>`:""}${x.x?`<div class="exemploCard"><h4>Exemplo</h4><p>${esc(x.x)}</p></div>`:""}${x.p?`<div class="naProva"><h4>Na prova</h4><p>${esc(x.p)}</p></div>`:""}
     <h4>Fundamento</h4><p>${esc(q.comentario)}</p>${t?.base?`<small>${esc(t.base)}</small>`:""}${t?.status==="pronto"?`<a href="#post-${t.id}">Rever a teoria deste assunto →</a>`:""}</div>`;
 }
+const textoBase=q=>q.texto?`<details class="textoBase"><summary>Ler o texto${q.texto.titulo?" · "+esc(q.texto.titulo):""}</summary><ol>${q.texto.linhas.map(l=>`<li>${esc(l)}</li>`).join("")}</ol>${q.texto.fonte?`<small>${esc(q.texto.fonte)}</small>`:""}</details>`:"";
 function cartaoQuestao(q,i,r,numero){
     const L = "ABCDE";
     const feita = i in r, v = r[i];
     const ops = q.tipo === "ce" ? [[true, "Certo"], [false, "Errado"]] : q.alternativas.map((a, k) => [k, `<b>${L[k]})</b> <span>${esc(a)}</span>`]);
-    return `<div class="q"><div class="tag">Questão ${numero} · ${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</div>${q.fonte ? `<div class="fonteQ">${esc(q.fonte)}</div>` : ""}<p>${esc(q.enunciado)}</p>
+    return `<div class="q"><div class="tag">Questão ${numero} · ${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</div>${q.fonte ? `<div class="fonteQ">${esc(q.fonte)}</div>` : ""}${textoBase(q)}<p>${esc(q.enunciado)}</p>
     <div class="ops ${q.tipo}">${ops.map(([val, lab]) => {
       let c = "";
       if (feita) { if (val === q.gabarito) c = "certa"; else if (val === v) c = "errada"; }
@@ -674,7 +675,7 @@ function errosPagina(){
     $("#falhas").innerHTML=lista.filter(x=>(!$("#origemErro").value||fontesErro(x.k).includes($("#origemErro").value))&&(!mat||mat===x.m.id)&&(!$("#motivoErro").value||($("#motivoErro").value==="sem"?!st.motivos?.[x.k]:st.motivos?.[x.k]===$("#motivoErro").value))&&(!estado||(estado==="dia"?vencida(x):estado==="pend"?x.nivel<5:x.nivel===5))).map(x=>{
       const {m,t,i,q,k}=x, h=st.historico[k], falhas=h.filter(a=>!a.ok);
       return `<article class="ficha"><small>${esc(m.nome)} · Questão ${i+1}</small><h3>${esc(t.titulo)}</h3>
-        <small>Erros em ${esc(fontesErro(k).join(" e "))}</small><p class="prazo">${prazoTexto(x)} · ${x.nivel}/5 revisões</p><p>${esc(q.enunciado)}</p>
+        <small>Erros em ${esc(fontesErro(k).join(" e "))}</small><p class="prazo">${prazoTexto(x)} · ${x.nivel}/5 revisões</p>${textoBase(q)}<p>${esc(q.enunciado)}</p>
         <p>Último erro: ${esc(rotulo(q,falhas.at(-1).v))}</p>
         ${motivosHTML(k)}
         <details><summary>Gabarito e explicação</summary><b>Gabarito: ${esc(rotulo(q,q.gabarito))}</b>${explicacao(q,t)}</details>
@@ -775,6 +776,7 @@ function desafioAmigos(id){
 // Assuntos: agrupam os tópicos de cada matéria na aba de posts por matéria.
 const ASSUNTOS={
   penal:[["Introdução e aplicação da lei penal",["penal-fundamentos","penal-principios","penal-aplicacao"]],["Teoria do crime",["penal-fato-tipico","penal-dolo-culpa","penal-erro-tipo","penal-iter","penal-ilicitude","penal-culpabilidade","penal-concurso-pessoas"]],["Teoria da pena",["penal-penas","penal-dosimetria","penal-prd-multa","penal-concurso-crimes","penal-sursis-lc","penal-efeitos-ms"]],["Ação penal e punibilidade",["penal-acao","penal-punibilidade"]],["Parte especial",["penal-pessoa","penal-patrimonio","penal-dignidade-sexual","penal-familia","penal-incolumidade","penal-fe-publica","penal-adm","penal-outros"]]],
+  portugues:[["Leitura e texto",["portugues-1"]],["Ortografia",["portugues-2"]],["Morfologia",["portugues-3"]],["Sintaxe",["portugues-8","portugues-4","portugues-5","portugues-7"]],["Pontuação",["portugues-6"]]],
   "processo-penal":[["Fundamentos e princípios",["processo-penal-fundamentos","pp-principios"]],["Investigação e ação penal",["pp-inquerito","pp-acao","pp-anpp"]],["Jurisdição e competência",["pp-competencia"]],["Provas",["pp-provas"]],["Prisões e medidas cautelares",["pp-prisoes"]],["Procedimentos",["pp-procedimentos"]],["Nulidades e recursos",["pp-nulidades","pp-recursos"]]]
 };
 function assuntosDe(m){
