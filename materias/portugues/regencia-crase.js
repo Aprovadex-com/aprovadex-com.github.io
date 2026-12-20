@@ -49,8 +49,8 @@ TOPICO("portugues-5", {
 
 <h3>5. Regência e pronome relativo</h3>
 <p>Quando o verbo da oração adjetiva exige preposição, ela vai para antes do pronome relativo. Essa é a construção mais cobrada.</p>
-<div class="ex"><b>Exemplo:</b> "a marchinha de que eu gosto" (gostar de); "promessas das quais não me esqueci" (esquecer-se de); "o poço no qual caíram as chaves" (cair em); "o cargo a que aspiro" (aspirar a); "o filme a cuja estreia assisti" (assistir a).</div>
-<div class="alerta"><b>Atenção para a prova:</b> <b>onde</b> só para lugar físico, com verbo que pede "em" (a cidade onde moro). <b>Aonde</b> só com verbo de movimento que pede "a" (aonde você vai?). "Numa época aonde..." e "uma situação onde..." estão errados: use "em que".</div>
+<div class="ex">"a marchinha de que eu gosto" (gostar de); "promessas das quais não me esqueci" (esquecer-se de); "o poço no qual caíram as chaves" (cair em); "o cargo a que aspiro" (aspirar a); "o filme a cuja estreia assisti" (assistir a).</div>
+<div class="alerta"><b>onde</b> só para lugar físico, com verbo que pede "em" (a cidade onde moro). <b>Aonde</b> só com verbo de movimento que pede "a" (aonde você vai?). "Numa época aonde..." e "uma situação onde..." estão errados: use "em que".</div>
 
 <h3>6. Crase: a regra de ouro</h3>
 <p>Crase é a fusão de duas vogais "a": a <b>preposição</b> (exigida pelo regente) e o <b>artigo feminino</b> (exigido pelo substantivo) ou o "a" inicial de aquele, aquela, aquilo, a qual. Só há crase quando as duas coisas estão presentes.</p>
@@ -80,7 +80,7 @@ TOPICO("portugues-5", {
 <tr><td>Casa (lar), terra (chão firme) e distância sem determinação</td><td>voltou a casa cedo; os marinheiros desceram a terra</td></tr>
 <tr><td>Nome de cidade sem determinante</td><td>vou a Brasília (mas: à Brasília de JK)</td></tr>
 </table></div>
-<div class="ex"><b>Exemplo:</b> "Estudava de manhã, e as tardes passava perambulando de uma praça a outra" (FCC, TRT-19). "As tardes" é objeto direto de "passava" (passava as tardes): não há preposição, logo não há crase. Em "de uma praça a outra" não há artigo.</div>
+<div class="ex">"Estudava de manhã, e as tardes passava perambulando de uma praça a outra" (FCC, TRT-19). "As tardes" é objeto direto de "passava" (passava as tardes): não há preposição, logo não há crase. Em "de uma praça a outra" não há artigo.</div>
 
 <h3>9. Crase facultativa</h3>
 <ul>
@@ -88,7 +88,7 @@ TOPICO("portugues-5", {
 <li>Antes de nome próprio feminino de pessoa: falei a(à) Maria.</li>
 <li>Depois de "até": fui até a(à) porta.</li>
 </ul>
-<div class="alerta"><b>Atenção para a prova:</b> a Cebraspe costuma afirmar que uma crase é facultativa quando ela é obrigatória. "Atividades ligadas às artes plásticas, à literatura, à música" (PC-BA, 2013): todas obrigatórias, porque "ligado" exige "a" e cada substantivo tem artigo. Facultativa, só nos três casos acima.</div>
+<div class="alerta">a Cebraspe costuma afirmar que uma crase é facultativa quando ela é obrigatória. "Atividades ligadas às artes plásticas, à literatura, à música" (PC-BA, 2013): todas obrigatórias, porque "ligado" exige "a" e cada substantivo tem artigo. Facultativa, só nos três casos acima.</div>
 
 <h3>10. Testes rápidos</h3>
 <ol>

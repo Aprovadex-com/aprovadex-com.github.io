@@ -18,7 +18,7 @@ TOPICO("portugues-8", {
 <tr><td>Indeterminado</td><td>Existe, mas não se quer ou não se pode identificar: verbo na 3ª do plural sem referente, ou VTI/VI + se</td><td>Roubaram meu carro. Precisa-se de técnicos.</td></tr>
 <tr><td>Oração sem sujeito</td><td>Verbos impessoais</td><td>Há candidatos. Faz frio. Choveu.</td></tr>
 </table></div>
-<div class="alerta"><b>Atenção para a prova:</b> sujeito posposto é o maior truque. "E aí aconteceu <b>uma inovação</b>": acontecer não tem objeto; "uma inovação" é o sujeito. Teste: passe para o plural e veja se o verbo acompanha (aconteceram inovações).</div>
+<div class="alerta">sujeito posposto é o maior truque. "E aí aconteceu <b>uma inovação</b>": acontecer não tem objeto; "uma inovação" é o sujeito. Teste: passe para o plural e veja se o verbo acompanha (aconteceram inovações).</div>
 
 <h3>3. Predicado e predicativo</h3>
 <ul>
@@ -68,7 +68,7 @@ TOPICO("portugues-8", {
 <tr><td>Predicativa</td><td>Predicativo (depois de "ser")</td><td>Minha vontade é <b>que encontre o seu caminho</b>.</td></tr>
 <tr><td>Apositiva</td><td>Aposto (depois de dois-pontos)</td><td>Só quero isto: <b>que você seja feliz</b>.</td></tr>
 </table></div>
-<div class="alerta"><b>Atenção para a prova:</b> nas estruturas "é + adjetivo + que", "parece que", "convém que", "foi anunciado que", a oração com "que" é <b>subjetiva</b>. A principal não tem outro sujeito.</div>
+<div class="alerta">nas estruturas "é + adjetivo + que", "parece que", "convém que", "foi anunciado que", a oração com "que" é <b>subjetiva</b>. A principal não tem outro sujeito.</div>
 
 <h3>8. Orações subordinadas adjetivas</h3>
 <p>Funcionam como adjunto adnominal e começam por pronome relativo (que, o qual, quem, cujo, onde). Podem ser <b>restritivas</b> (sem vírgula, limitam o antecedente) ou <b>explicativas</b> (com vírgula, acrescentam informação sobre todo o antecedente). A diferença de sentido está na apostila de <a href="#apostila-portugues-6">Pontuação</a>.</p>

@@ -14,7 +14,7 @@ TOPICO("portugues-1", {
 <tr><td>Comandos típicos</td><td>"segundo o texto", "de acordo com o autor", "o texto informa"</td><td>"infere-se", "depreende-se", "conclui-se", "o texto sugere"</td></tr>
 <tr><td>Limite</td><td>A resposta está escrita no texto, às vezes com outras palavras</td><td>A conclusão precisa ser autorizada pelo texto; opinião pessoal e conhecimento externo não contam</td></tr>
 </table></div>
-<div class="alerta"><b>Atenção para a prova:</b> inferir não é imaginar. A alternativa certa é aquela que o texto <b>obriga</b> a aceitar. Se ela depende de "talvez", de conhecimento de mundo ou de exagero, está errada.</div>
+<div class="alerta">inferir não é imaginar. A alternativa certa é aquela que o texto <b>obriga</b> a aceitar. Se ela depende de "talvez", de conhecimento de mundo ou de exagero, está errada.</div>
 
 <h3>2. Como ler o texto na prova</h3>
 <ol>
@@ -44,7 +44,7 @@ TOPICO("portugues-1", {
 <li><b>Catáfora:</b> antecipa algo que virá. "O problema é <b>este</b>: faltam recursos."</li>
 <li><b>Elipse:</b> omissão de termo recuperável. "Fui ao fórum e (eu) protocolei a petição."</li>
 </ul>
-<div class="ex"><b>Exemplo:</b> na prova de Auditor da SEFAZ-RS (2019), a Cebraspe perguntou a que remetia o "Isso" de "Isso se tornou um atentado contra o princípio de simplificação". A resposta era o fato de contribuintes e advogados precisarem estudar 27 legislações diferentes, que estava na frase imediatamente anterior, e não o tema geral do parágrafo.</div>
+<div class="ex">na prova de Auditor da SEFAZ-RS (2019), a Cebraspe perguntou a que remetia o "Isso" de "Isso se tornou um atentado contra o princípio de simplificação". A resposta era o fato de contribuintes e advogados precisarem estudar 27 legislações diferentes, que estava na frase imediatamente anterior, e não o tema geral do parágrafo.</div>
 <div class="dica"><b>Dica:</b> para achar o referente, substitua o pronome pelo candidato e releia. Se a frase continuar fazendo sentido e mantiver a informação, achou.</div>
 <p>Pronomes demonstrativos no texto: <b>este/isto</b> para o que vai ser dito (catáfora) ou para o último elemento citado; <b>esse/isso</b> para o que já foi dito (anáfora). Em enumerações de dois termos: "aquele" retoma o primeiro, "este" o último.</p>
 
@@ -63,7 +63,7 @@ TOPICO("portugues-1", {
 <tr><td>Proporção</td><td>à medida que, à proporção que, quanto mais... (tanto) mais</td></tr>
 <tr><td>Conformidade</td><td>conforme, segundo, consoante, como (= conforme)</td></tr>
 </table></div>
-<div class="alerta"><b>Atenção para a prova:</b> na troca de conectivos, a banca verifica duas coisas: se a <b>relação de sentido</b> se mantém e se a <b>estrutura</b> continua correta. "Embora" exige subjuntivo (embora seja); "apesar de" pede infinitivo ou substantivo (apesar de ser); "caso" pede subjuntivo (caso não conduzam).</div>
+<div class="alerta">na troca de conectivos, a banca verifica duas coisas: se a <b>relação de sentido</b> se mantém e se a <b>estrutura</b> continua correta. "Embora" exige subjuntivo (embora seja); "apesar de" pede infinitivo ou substantivo (apesar de ser); "caso" pede subjuntivo (caso não conduzam).</div>
 
 <h3>5. Coerência e progressão</h3>
 <p>Coerência é a lógica do texto: as ideias não se contradizem, há relação entre elas e o texto avança, acrescentando informação nova ao que já foi dito (progressão). Um texto pode ser coeso e incoerente, e vice-versa.</p>
@@ -78,7 +78,7 @@ TOPICO("portugues-1", {
 <li><b>Sentido:</b> o conectivo novo tem o mesmo valor? Algum advérbio (só, ainda, já, também) foi acrescentado ou retirado? A voz passiva mudou quem pratica a ação?</li>
 <li><b>Correção:</b> concordância, regência, crase, pontuação e colocação pronominal continuam certas depois da troca?</li>
 </ol>
-<div class="ex"><b>Exemplo:</b> "A prisão, <b>em vez de</b> devolver indivíduos corrigidos, espalha delinquentes" não pode virar "<b>Conquanto</b> devolva indivíduos corrigidos, a prisão dissemina delinquentes". "Conquanto" (= embora) afirma que a prisão devolve indivíduos corrigidos, o contrário do original.</div>
+<div class="ex">"A prisão, <b>em vez de</b> devolver indivíduos corrigidos, espalha delinquentes" não pode virar "<b>Conquanto</b> devolva indivíduos corrigidos, a prisão dissemina delinquentes". "Conquanto" (= embora) afirma que a prisão devolve indivíduos corrigidos, o contrário do original.</div>
 <div class="dica"><b>Dica:</b> palavras como "ainda", "já", "só", "mesmo" e "até" mudam de sentido conforme o contexto. No texto da SEFAZ-RS, "gera <b>ainda</b> dificuldades" significava "além disso", e não "até agora".</div>
 
 <h3>7. Os erros que a banca planta</h3>
@@ -99,7 +99,7 @@ TOPICO("portugues-1", {
 <li>Procure a palavra que torna o item falso: advérbio absoluto, conectivo trocado, sujeito diferente.</li>
 <li>Na dúvida razoável, lembre que um erro anula um acerto. Deixar em branco é estratégia legítima.</li>
 </ol>
-<div class="alerta"><b>Atenção para a prova:</b> na Cebraspe, recursos expressivos (metáfora, sinestesia, ironia) não dependem da pessoa do discurso. Itens que dizem que um recurso só é possível em primeira pessoa, ou que é "inviável" em outro tipo de texto, tendem a estar errados.</div>
+<div class="alerta">na Cebraspe, recursos expressivos (metáfora, sinestesia, ironia) não dependem da pessoa do discurso. Itens que dizem que um recurso só é possível em primeira pessoa, ou que é "inviável" em outro tipo de texto, tendem a estar errados.</div>
 `,
   mapa: {
     t: "Interpretação de textos",

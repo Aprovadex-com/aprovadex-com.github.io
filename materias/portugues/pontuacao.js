@@ -15,7 +15,7 @@ TOPICO("portugues-6", {
 <li>Entre <b>verbo e complemento</b>: "Judith Butler afirma<b>,</b> que..." está errado.</li>
 <li>Entre <b>nome e complemento nominal</b> ou adjunto adnominal: "a produção cultural<b>,</b> dos povos ameríndios".</li>
 </ul>
-<div class="alerta"><b>Atenção para a prova:</b> vírgulas duplas podem isolar um termo intercalado entre sujeito e verbo ("O conjunto de ações, quando voluntário, pode ser..."). O que se proíbe é uma vírgula sozinha separando os dois.</div>
+<div class="alerta">vírgulas duplas podem isolar um termo intercalado entre sujeito e verbo ("O conjunto de ações, quando voluntário, pode ser..."). O que se proíbe é uma vírgula sozinha separando os dois.</div>
 
 <h3>3. Vírgula nos termos da oração</h3>
 <div class="tabela scroll"><table>
@@ -47,7 +47,7 @@ TOPICO("portugues-6", {
 <tr><td>Sentido</td><td>Informação adicional sobre todo o antecedente</td><td>Limita o antecedente a uma parte</td></tr>
 <tr><td>Exemplo</td><td>Os alunos, que estudaram, passaram. (todos estudaram e todos passaram)</td><td>Os alunos que estudaram passaram. (só os que estudaram)</td></tr>
 </table></div>
-<div class="ex"><b>Exemplo:</b> "um país como o Brasil, que apresenta tradições e costumes muito variados" (Cebraspe, PC-BA, 2013). Tirar a vírgula tornaria a oração restritiva, sugerindo que haveria vários "Brasis". A vírgula é obrigatória e sua retirada muda o sentido.</div>
+<div class="ex">"um país como o Brasil, que apresenta tradições e costumes muito variados" (Cebraspe, PC-BA, 2013). Tirar a vírgula tornaria a oração restritiva, sugerindo que haveria vários "Brasis". A vírgula é obrigatória e sua retirada muda o sentido.</div>
 
 <h3>6. Ponto e vírgula</h3>
 <ul>
@@ -58,8 +58,8 @@ TOPICO("portugues-6", {
 
 <h3>7. Dois-pontos</h3>
 <p>Introduzem: <b>enumeração</b> (as opções são três: x, y e z); <b>explicação, síntese ou consequência</b> do que veio antes; <b>citação</b> ou fala; <b>aposto</b>.</p>
-<div class="ex"><b>Exemplo:</b> "a mulher deixaria de lado seus afazeres e seus cuidados com o marido<b>:</b> ameaças não só à organização doméstica como também à estabilidade do matrimônio" (Cebraspe, TJ-PA, 2020). Os dois-pontos introduzem uma explicação que resume o que veio antes.</div>
-<div class="alerta"><b>Atenção para a prova:</b> não se usam dois-pontos entre a conjunção e a oração que ela introduz ("defendem a ideia de que<b>:</b> o objetivo..." está errado), nem entre o verbo e o complemento sem que haja enumeração ou citação.</div>
+<div class="ex">"a mulher deixaria de lado seus afazeres e seus cuidados com o marido<b>:</b> ameaças não só à organização doméstica como também à estabilidade do matrimônio" (Cebraspe, TJ-PA, 2020). Os dois-pontos introduzem uma explicação que resume o que veio antes.</div>
+<div class="alerta">não se usam dois-pontos entre a conjunção e a oração que ela introduz ("defendem a ideia de que<b>:</b> o objetivo..." está errado), nem entre o verbo e o complemento sem que haja enumeração ou citação.</div>
 
 <h3>8. Travessão, parênteses e aspas</h3>
 <ul>

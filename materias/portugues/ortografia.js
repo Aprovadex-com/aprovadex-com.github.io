@@ -28,7 +28,7 @@ TOPICO("portugues-2", {
 <li><b>Hiatos "eem" e "oo":</b> sem acento (creem, leem, veem, deem, voo, enjoo).</li>
 <li><b>Acento diferencial:</b> caiu em para (verbo), pelo, pera, polo. Permaneceram: <b>pôr</b> (verbo) x por (preposição); <b>pôde</b> (passado) x pode (presente); têm/vêm (plural) x tem/vem (singular). "Fôrma" ficou facultativo.</li>
 </ul>
-<div class="alerta"><b>Atenção para a prova:</b> derivados de ter e vir seguem a regra própria: ele detém, eles detêm; ele intervém, eles intervêm (acento agudo no singular, circunflexo no plural).</div>
+<div class="alerta">derivados de ter e vir seguem a regra própria: ele detém, eles detêm; ele intervém, eles intervêm (acento agudo no singular, circunflexo no plural).</div>
 
 <h3>3. Hífen com prefixos</h3>
 <div class="tabela scroll"><table>
@@ -80,7 +80,7 @@ TOPICO("portugues-2", {
 <tr><td>intenção / intensão</td><td>propósito / intensidade</td></tr>
 <tr><td>ao encontro de / de encontro a</td><td>a favor de, em direção a / contra, em choque com</td></tr>
 </table></div>
-<div class="ex"><b>Exemplo:</b> "Os cardápios devem vir <b>de encontro</b> às necessidades do cliente" está errado: o sentido pretendido é atender, ou seja, ir <b>ao encontro</b> delas (FGV, BANESTES, 2018).</div>
+<div class="ex">"Os cardápios devem vir <b>de encontro</b> às necessidades do cliente" está errado: o sentido pretendido é atender, ou seja, ir <b>ao encontro</b> delas (FGV, BANESTES, 2018).</div>
 
 <h3>7. Pares que confundem</h3>
 <ul>

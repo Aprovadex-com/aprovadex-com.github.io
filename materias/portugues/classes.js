@@ -33,8 +33,8 @@ TOPICO("portugues-3", {
 <tr><td>Indefinidos</td><td>algum, nenhum, todo, outro, qualquer, ninguém, tudo</td><td>"Algum" depois do substantivo vale "nenhum": "livro algum"</td></tr>
 <tr><td>Interrogativos</td><td>que, quem, qual, quanto</td><td>Iniciam perguntas diretas ou indiretas</td></tr>
 </table></div>
-<div class="ex"><b>Exemplo:</b> em "Nada encontraria senão <b>o</b> que há para encontrar", o "o" equivale a "aquilo": é pronome demonstrativo, não artigo. Teste: se couber "aquilo", "aquele" ou "aquela", é demonstrativo.</div>
-<div class="alerta"><b>Atenção para a prova:</b> <b>cujo</b> indica posse, concorda com a coisa possuída e nunca é seguido de artigo: "o autor cujo livro li" (nunca "cujo o livro"). Se o verbo pedir preposição, ela vem antes: "o filme a cuja estreia assisti".</div>
+<div class="ex">em "Nada encontraria senão <b>o</b> que há para encontrar", o "o" equivale a "aquilo": é pronome demonstrativo, não artigo. Teste: se couber "aquilo", "aquele" ou "aquela", é demonstrativo.</div>
+<div class="alerta"><b>cujo</b> indica posse, concorda com a coisa possuída e nunca é seguido de artigo: "o autor cujo livro li" (nunca "cujo o livro"). Se o verbo pedir preposição, ela vem antes: "o filme a cuja estreia assisti".</div>
 
 <h3>4. As funções da palavra "que"</h3>
 <div class="tabela scroll"><table>
@@ -73,8 +73,8 @@ TOPICO("portugues-3", {
 
 <h3>8. Conjunção</h3>
 <p><b>Coordenativas</b> ligam orações independentes (aditivas, adversativas, alternativas, conclusivas, explicativas). <b>Subordinativas</b> ligam oração dependente à principal (integrantes e adverbiais: causais, concessivas, condicionais, temporais, finais, consecutivas, comparativas, conformativas, proporcionais). O quadro completo das relações está na apostila de <a href="#apostila-portugues-1">Interpretação de textos</a>.</p>
-<div class="ex"><b>Exemplo:</b> "<b>Desde que</b> a urna eletrônica foi adotada, votar passou a ser simples" (Cebraspe, TRE-BA, 2017): verbo no indicativo e ideia de marco inicial, logo valor temporal. Em "Saio, desde que você venha", com subjuntivo, o valor é condicional.</div>
-<div class="alerta"><b>Atenção para a prova:</b> o "e" nem sempre é aditivo. Em "Todos se assustam, o tempo passa, <b>e</b> pouca ação ocorre", ele tem valor adversativo (= mas).</div>
+<div class="ex">"<b>Desde que</b> a urna eletrônica foi adotada, votar passou a ser simples" (Cebraspe, TRE-BA, 2017): verbo no indicativo e ideia de marco inicial, logo valor temporal. Em "Saio, desde que você venha", com subjuntivo, o valor é condicional.</div>
+<div class="alerta">o "e" nem sempre é aditivo. Em "Todos se assustam, o tempo passa, <b>e</b> pouca ação ocorre", ele tem valor adversativo (= mas).</div>
 
 <h3>9. As funções da palavra "se"</h3>
 <div class="tabela scroll"><table>

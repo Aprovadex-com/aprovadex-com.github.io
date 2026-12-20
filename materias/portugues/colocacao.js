@@ -33,7 +33,7 @@ TOPICO("portugues-7", {
 
 <h3>4. Mesóclise</h3>
 <p>Só ocorre com verbo no <b>futuro do presente</b> ou no <b>futuro do pretérito</b>, quando não houver palavra atrativa: "Convidar-te-ei"; "Dar-lhe-ia". Havendo atrativo, próclise: "Não te convidarei"; "que lhe daria".</p>
-<div class="alerta"><b>Atenção para a prova:</b> ênclise com verbo no futuro é sempre erro: "daria-lhe", "convidarei-te". Ou mesóclise, ou próclise.</div>
+<div class="alerta">ênclise com verbo no futuro é sempre erro: "daria-lhe", "convidarei-te". Ou mesóclise, ou próclise.</div>
 
 <h3>5. Locuções verbais</h3>
 <div class="tabela scroll"><table>
@@ -41,7 +41,7 @@ TOPICO("portugues-7", {
 <tr><td>Auxiliar + infinitivo ou gerúndio</td><td>Devem esforçar-se / devem-se esforçar / devem se esforçar (Brasil)</td><td>Não se devem esforçar / não devem esforçar-se</td></tr>
 <tr><td>Auxiliar + particípio</td><td>Têm-se mantido / se têm mantido</td><td>Não se têm mantido</td></tr>
 </table></div>
-<div class="ex"><b>Exemplo:</b> "As empresas têm mantido-se atentas" está errado (Cesgranrio, Banco do Brasil, 2018). <b>Nunca</b> se coloca pronome depois de particípio. O correto é "têm-se mantido" ou "se têm mantido".</div>
+<div class="ex">"As empresas têm mantido-se atentas" está errado (Cesgranrio, Banco do Brasil, 2018). <b>Nunca</b> se coloca pronome depois de particípio. O correto é "têm-se mantido" ou "se têm mantido".</div>
 
 <h3>6. Substituição de complementos por pronomes</h3>
 <p>A FCC e a Cebraspe cobram muito a troca de um complemento por pronome. Primeiro classifique o complemento; depois escolha a forma e a posição.</p>
@@ -52,7 +52,7 @@ TOPICO("portugues-7", {
 <tr><td>Verbo terminado em r, s, z</td><td>lo, la, los, las (cai a consoante)</td><td>vender + as = vendê-las; fiz + o = fi-lo</td></tr>
 <tr><td>Verbo terminado em som nasal (m, ão, õe)</td><td>no, na, nos, nas</td><td>adaptaram + a = adaptaram-na; põe + o = põe-no</td></tr>
 </table></div>
-<div class="alerta"><b>Atenção para a prova:</b> "lhe" não substitui objeto direto ("convenceu-lhe" está errado) e não se usa ênclise com "lhe" em futuro ("daria-lhe" está errado). Verbos que pedem "a" de coisa (assistir ao jogo, aspirar ao cargo) não aceitam "lhe": "assistir a ele".</div>
+<div class="alerta">"lhe" não substitui objeto direto ("convenceu-lhe" está errado) e não se usa ênclise com "lhe" em futuro ("daria-lhe" está errado). Verbos que pedem "a" de coisa (assistir ao jogo, aspirar ao cargo) não aceitam "lhe": "assistir a ele".</div>
 
 <h3>7. Revisão em uma tabela</h3>
 <div class="tabela scroll"><table>

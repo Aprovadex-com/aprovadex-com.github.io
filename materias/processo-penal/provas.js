@@ -5,152 +5,117 @@ TOPICO("pp-provas", {
   doutrina: "REIS, Alexandre Cebrian Araújo; GONÇALVES, Victor Eduardo Rios. Direito processual penal esquematizado. Coord. Pedro Lenza. 15. ed. 2026.",
   atualizacao: "Inclui o Tema 977 do STF (acesso a dados de celular, 2025), o HC 208.240 (busca pessoal, 2024) e a nova redação do Tema 1.041 (correspondência, 2023).",
   resumo: `
-<p><b>Roteiro:</b> 1. Noções gerais e sistemas de apreciação · 2. Ônus da prova · 3. Provas ilícitas · 4. Cadeia de custódia e perícia · 5. Interrogatório e confissão · 6. Ofendido e testemunhas · 7. Reconhecimento, acareação, documentos e indícios · 8. Busca e apreensão · 9. Dados, correspondência e interceptação.</p>
+<p><b>Roteiro:</b> 1. Prova e elemento informativo · 2. Sistemas de apreciação · 3. Ônus da prova · 4. Provas ilícitas · 5. Cadeia de custódia e perícia · 6. Interrogatório e confissão · 7. Ofendido e testemunhas · 8. Reconhecimento, acareação, documentos e indícios · 9. Busca e apreensão · 10. Celular, correspondência e interceptação · 11. Quadro de revisão.</p>
 
-<h3>1. Noções gerais</h3>
-<p>Prova é tudo aquilo que serve para formar a convicção do juiz sobre os fatos. Distingue-se de <b>elemento informativo</b>, que é o dado colhido na investigação, sem contraditório.</p>
-<blockquote>Art. 155 do CPP: o juiz forma sua convicção pela livre apreciação da prova produzida em contraditório judicial, não podendo fundamentar a decisão <b>exclusivamente</b> nos elementos informativos da investigação, ressalvadas as provas <b>cautelares, não repetíveis e antecipadas</b>.</blockquote>
+<h3>1. Prova e elemento informativo</h3>
+<p>O processo penal existe para reconstruir um fato passado. O juiz não estava lá quando o crime aconteceu; ele precisa ser convencido do que ocorreu. Prova é tudo aquilo que serve para formar essa convicção.</p>
+<p>Aqui está a primeira distinção que você precisa dominar. O que é produzido no <b>processo</b>, diante do juiz e com a participação das duas partes, é <b>prova</b>. O que é colhido no <b>inquérito</b>, sem contraditório, é <b>elemento informativo</b>. Os dois têm valores diferentes, e o art. 155 explica por quê:</p>
+<blockquote><b>CPP, art. 155.</b> O juiz formará sua convicção pela livre apreciação da prova produzida em contraditório judicial, não podendo fundamentar sua decisão exclusivamente nos elementos informativos colhidos na investigação, ressalvadas as provas cautelares, não repetíveis e antecipadas.<br>Parágrafo único. Somente quanto ao estado das pessoas serão observadas as restrições estabelecidas na lei civil.</blockquote>
+<p>Repare na palavra <b>"exclusivamente"</b>. O juiz pode usar o que veio do inquérito, mas não pode condenar <b>só</b> com base nisso. O elemento informativo pode reforçar uma conclusão apoiada em provas judiciais, mas nunca sustentá-la sozinho.</p>
+<div class="ex">uma condenação apoiada apenas no depoimento da vítima prestado na delegacia, sem nenhuma confirmação em juízo, viola o art. 155. Já um laudo de exame de local feito logo após o crime pode ser usado, porque não há como refazê-lo depois.</div>
+<p>As três exceções do final do artigo merecem atenção. As provas <b>cautelares</b> são produzidas com urgência, pelo risco de se perderem, e o contraditório sobre elas é diferido, ou seja, feito depois; o exemplo clássico é a interceptação telefônica. As provas <b>não repetíveis</b> são aquelas que não podem ser refeitas, como a perícia em uma lesão que vai desaparecer. As provas <b>antecipadas</b> são produzidas antes do momento normal, mas diante do juiz e com contraditório real, como a oitiva de uma testemunha muito idosa ou gravemente doente (art. 225).</p>
+
+<h3>2. Sistemas de apreciação</h3>
+<p>Como o juiz deve valorar as provas? A história conhece três sistemas. No da <b>prova tarifada</b>, a lei fixa o valor de cada prova, como se fosse uma tabela de pontos. No da <b>íntima convicção</b>, o julgador decide sem precisar explicar por quê. No do <b>livre convencimento motivado</b> (ou persuasão racional), o juiz é livre para valorar as provas, mas precisa fundamentar sua decisão.</p>
+<p>O Brasil adota, como regra, o <b>livre convencimento motivado</b> (art. 93, IX, da CF, e art. 155 do CPP). A íntima convicção sobrevive no <b>Tribunal do Júri</b>: os jurados votam em sigilo e não explicam seus votos. E há resquícios da prova tarifada, como a regra de que o estado das pessoas se prova pela lei civil (parágrafo único do art. 155) e a exigência do exame de corpo de delito nos crimes que deixam vestígios (art. 158).</p>
+<div class="ex">para provar que a vítima era menor de 14 anos no estupro de vulnerável, não basta a palavra de uma testemunha: a idade é questão de estado da pessoa e se prova por documento, como a certidão de nascimento.</div>
+
+<h3>3. Ônus da prova</h3>
+<blockquote><b>CPP, art. 156.</b> A prova da alegação incumbirá a quem a fizer, sendo, porém, facultado ao juiz de ofício:<br>I - ordenar, mesmo antes de iniciada a ação penal, a produção antecipada de provas consideradas urgentes e relevantes, observando a necessidade, adequação e proporcionalidade da medida;<br>II - determinar, no curso da instrução, ou antes de proferir sentença, a realização de diligências para dirimir dúvida sobre ponto relevante.</blockquote>
+<p>Na prática, quem acusa precisa provar a autoria, a materialidade e o dolo ou a culpa. A defesa que alega uma excludente, como a legítima defesa, deve trazer elementos dela, mas isso não inverte o jogo: se ao final houver <b>dúvida razoável</b>, o réu é absolvido (art. 386, VI e VII). É a presunção de inocência funcionando como regra de julgamento.</p>
+<p>E os poderes do juiz? Depois do Pacote Anticrime, o art. 3º-A consagrou o sistema acusatório e proibiu o juiz de substituir a atuação probatória do órgão de acusação. O STF, nas ADIs sobre o tema, entendeu que o juiz pode determinar diligências de forma <b>supletiva</b>, para esclarecer dúvida sobre ponto relevante, mas não pode agir como um investigador nem suprir a omissão do Ministério Público.</p>
+
+<h3>4. Provas ilícitas</h3>
+<blockquote><b>CF, art. 5º, LVI.</b> são inadmissíveis, no processo, as provas obtidas por meios ilícitos;</blockquote>
+<blockquote><b>CPP, art. 157.</b> São inadmissíveis, devendo ser desentranhadas do processo, as provas ilícitas, assim entendidas as obtidas em violação a normas constitucionais ou legais.<br>§ 1º São também inadmissíveis as provas derivadas das ilícitas, salvo quando não evidenciado o nexo de causalidade entre umas e outras, ou quando as derivadas puderem ser obtidas por uma fonte independente das primeiras.<br>§ 2º Considera-se fonte independente aquela que por si só, seguindo os trâmites típicos e de praxe, próprios da investigação ou instrução criminal, seria capaz de conduzir ao fato objeto da prova.<br>§ 3º Preclusa a decisão de desentranhamento da prova declarada inadmissível, esta será inutilizada por decisão judicial, facultado às partes acompanhar o incidente.</blockquote>
+<p>Por que excluir uma prova que mostra a verdade? Porque o Estado não pode chegar à verdade a qualquer preço. Se a polícia pudesse usar o que obteve por tortura ou invasão ilegal de domicílio, teria todo o incentivo para continuar fazendo isso.</p>
+<p>O § 1º consagra a <b>teoria dos frutos da árvore envenenada</b>: se a árvore (a prova original) está contaminada, os frutos (as provas que dela derivam) também estão. Mas o próprio parágrafo traz limites. Se não há <b>nexo causal</b> entre a prova ilícita e a outra, a segunda é válida. E se a prova derivada pudesse ser obtida por uma <b>fonte independente</b>, também é válida.</p>
+<p>Repare num detalhe técnico que cai em prova: o § 2º, ao definir "fonte independente", na verdade descreve o que a doutrina chama de <b>descoberta inevitável</b> (a prova seria alcançada de qualquer forma, pelos trâmites normais da investigação). A fonte independente, para a doutrina, é a prova obtida efetivamente por outro caminho lícito e autônomo.</p>
+<div class="ex">a polícia tortura o preso, que revela onde escondeu a arma do crime. A confissão é ilícita, e a arma é prova derivada. Se, porém, já havia um mandado de busca em curso naquele imóvel, expedido por outros motivos, a arma seria encontrada de qualquer modo: aplica-se a descoberta inevitável, e a arma é válida.</div>
+<p>E a prova ilícita <b>a favor do réu</b>? A doutrina e a jurisprudência a admitem, com base na proporcionalidade. Entre a ilicitude da prova e a condenação de um inocente, o sistema prefere evitar a injustiça maior.</p>
+<div class="alerta">o § 5º do art. 157, incluído pelo Pacote Anticrime, dizia que o juiz que conhecesse prova inadmissível não poderia proferir a sentença. Esse parágrafo foi <b>declarado inconstitucional</b> pelo STF nas ADIs 6.298, 6.299, 6.300 e 6.305. Afirmar que ele está em vigor é erro.</div>
+
+<h3>5. Cadeia de custódia e perícia</h3>
+<p>Imagine que a polícia apreende um pó branco e o laudo diz que é cocaína. Como ter certeza de que o pó analisado no laboratório é o mesmo que foi apreendido? Essa é a função da cadeia de custódia, criada pelo Pacote Anticrime:</p>
+<blockquote><b>CPP, art. 158-A.</b> Considera-se cadeia de custódia o conjunto de todos os procedimentos utilizados para manter e documentar a história cronológica do vestígio coletado em locais ou em vítimas de crimes, para rastrear sua posse e manuseio a partir de seu reconhecimento até o descarte.</blockquote>
+<p>O art. 158-B lista dez etapas: reconhecimento, isolamento, fixação, coleta, acondicionamento, transporte, recebimento, processamento, armazenamento e descarte.</p>
+<div class="dica"><b>Dica:</b> para decorar as etapas, pense no caminho físico do vestígio. Alguém o <b>reconhece</b>, <b>isola</b> o local, <b>fixa</b> (descreve e fotografa), <b>coleta</b>, <b>acondiciona</b>, <b>transporta</b>, a central <b>recebe</b>, o perito <b>processa</b>, o material é guardado (<b>armazenamento</b>) e, por fim, <b>descartado</b>.</div>
+<p>E se a cadeia for quebrada? Prevalece no STJ que isso não gera nulidade automática. O juiz deve avaliar a irregularidade junto com as demais provas para decidir se aquele vestígio continua confiável.</p>
+<p><b>Exame de corpo de delito.</b> Corpo de delito é o conjunto de vestígios deixados pelo crime. Quando eles existem, a perícia é obrigatória:</p>
+<blockquote><b>CPP, art. 158.</b> Quando a infração deixar vestígios, será indispensável o exame de corpo de delito, direto ou indireto, não podendo supri-lo a confissão do acusado.<br><b>CPP, art. 167.</b> Não sendo possível o exame de corpo de delito, por haverem desaparecido os vestígios, a prova testemunhal poderá suprir-lhe a falta.</blockquote>
+<p>Perceba a lógica: nem a confissão substitui a perícia, porque a confissão pode ser falsa. Mas, se os vestígios desapareceram, a prova testemunhal pode suprir a falta. O exame <b>direto</b> é feito sobre os próprios vestígios; o <b>indireto</b> é feito a partir de outros dados, como prontuários médicos.</p>
+<p>O exame tem prioridade quando o crime envolver violência doméstica e familiar contra a mulher ou violência contra criança, adolescente, idoso ou pessoa com deficiência (art. 158, parágrafo único). A perícia é feita por <b>um perito oficial</b>, com diploma de curso superior; na falta dele, por <b>duas pessoas idôneas</b>, com diploma superior, preferencialmente na área (art. 159 e § 1º). As partes podem formular quesitos e indicar assistente técnico, que atua depois de admitido pelo juiz e de concluídos os exames (art. 159, §§ 3º e 4º). E o juiz não fica preso ao laudo: pode aceitá-lo ou rejeitá-lo, no todo ou em parte (art. 182).</p>
+
+<h3>6. Interrogatório e confissão</h3>
+<p>O interrogatório é o momento em que o acusado fala ao juiz. Ele é meio de prova, mas é sobretudo <b>meio de defesa</b>: é a oportunidade de o réu apresentar sua versão dos fatos.</p>
+<blockquote><b>CPP, art. 186.</b> Depois de devidamente qualificado e cientificado do inteiro teor da acusação, o acusado será informado pelo juiz, antes de iniciar o interrogatório, do seu direito de permanecer calado e de não responder perguntas que lhe forem formuladas.<br>Parágrafo único. O silêncio, que não importará em confissão, não poderá ser interpretado em prejuízo da defesa.</blockquote>
+<p>A presença de defensor é obrigatória, e o réu tem direito a uma entrevista reservada com ele antes do ato (art. 185, caput e § 5º). O interrogatório tem duas partes: sobre a pessoa do acusado e sobre os fatos (art. 187). Ao final, o juiz pergunta às partes se restou algum fato a esclarecer (art. 188).</p>
+<p>A videoconferência é <b>excepcional</b> e exige decisão fundamentada (art. 185, § 2º), em situações como risco à segurança pública (suspeita de fuga ou de participação em organização criminosa), dificuldade de comparecimento por doença, necessidade de evitar influência sobre testemunha ou vítima, ou grave questão de ordem pública.</p>
+<p>No procedimento comum, o interrogatório é o <b>último ato da instrução</b> (art. 400). Faz todo sentido: o réu só pode se defender plenamente depois de ouvir todas as provas contra ele.</p>
+<div class="alerta">no HC 127.900 (2016), o Plenário do STF decidiu que o interrogatório ao final da instrução se aplica também aos procedimentos regidos por lei especial, como o da Lei de Drogas, o eleitoral e o militar, para as instruções não encerradas até a publicação da ata daquele julgamento.</div>
+<p><b>Confissão.</b> Durante muito tempo foi chamada de "rainha das provas". Hoje não é mais:</p>
+<blockquote><b>CPP, art. 197.</b> O valor da confissão se aferirá pelos critérios adotados para os outros elementos de prova, e para a sua apreciação o juiz deverá confrontá-la com as demais provas do processo, verificando se entre ela e estas existe compatibilidade ou concordância.<br><b>CPP, art. 200.</b> A confissão será divisível e retratável, sem prejuízo do livre convencimento do juiz, fundado no exame das provas em conjunto.</blockquote>
+<p>Ser <b>divisível</b> significa que o juiz pode acreditar em parte dela e rejeitar outra parte. Ser <b>retratável</b> significa que o réu pode voltar atrás.</p>
+<div class="ex">o réu confessa na delegacia e se retrata em juízo, dizendo que foi pressionado. O juiz pode condenar se a confissão extrajudicial estiver confirmada por outras provas produzidas em contraditório; sozinha, ela não basta (art. 155).</div>
+
+<h3>7. Ofendido e testemunhas</h3>
+<p>O <b>ofendido</b> (a vítima) não é testemunha. Ele não presta compromisso e, por isso, não comete falso testemunho. Se não comparecer sem motivo justo, pode ser conduzido (art. 201, § 1º). E deve ser comunicado dos atos relativos ao ingresso e à saída do acusado da prisão, das audiências e da sentença (art. 201, § 2º).</p>
+<p>Quanto às <b>testemunhas</b>, a regra é que toda pessoa pode testemunhar (art. 202) e presta compromisso de dizer a verdade (art. 203). Mas há exceções importantes, que caem muito:</p>
+<blockquote><b>CPP, art. 206.</b> A testemunha não poderá eximir-se da obrigação de depor. Poderão, entretanto, recusar-se a fazê-lo o ascendente ou descendente, o afim em linha reta, o cônjuge, ainda que desquitado, o irmão e o pai, a mãe, ou o filho adotivo do acusado, salvo quando não for possível, por outro modo, obter-se ou integrar-se a prova do fato e de suas circunstâncias.<br><b>CPP, art. 207.</b> São proibidas de depor as pessoas que, em razão de função, ministério, ofício ou profissão, devam guardar segredo, salvo se, desobrigadas pela parte interessada, quiserem dar o seu testemunho.<br><b>CPP, art. 208.</b> Não se deferirá o compromisso a que alude o art. 203 aos doentes e deficientes mentais e aos menores de 14 (quatorze) anos, nem às pessoas a que se refere o art. 206.</blockquote>
+<p>Veja a diferença. Os parentes do art. 206 <b>podem</b> se recusar: a lei não quer obrigar uma mãe a depor contra o filho. Mas, se não houver outro modo de provar o fato, eles devem depor, e então serão ouvidos sem compromisso, como informantes (art. 208). Já as pessoas do art. 207 (o padre, o médico, o advogado) estão <b>proibidas</b> de depor sobre o que souberam pela função, salvo se o interessado as liberar e elas quiserem falar.</p>
+<p>Como as perguntas são feitas? Diretamente pelas partes:</p>
+<blockquote><b>CPP, art. 212.</b> As perguntas serão formuladas pelas partes diretamente à testemunha, não admitindo o juiz aquelas que puderem induzir a resposta, não tiverem relação com a causa ou importarem na repetição de outra já respondida.<br>Parágrafo único. Sobre os pontos não esclarecidos, o juiz poderá complementar a inquirição.</blockquote>
+<p>É o sistema de inquirição direta (<i>cross examination</i>). O juiz deixou de ser o intermediário das perguntas e passou a ter papel complementar.</p>
+<p>Duas regras protegem quem depõe. Se a presença do réu puder causar humilhação, temor ou constrangimento à testemunha ou ao ofendido, a inquirição é feita por videoconferência ou, não sendo possível, com a retirada do réu da sala, mantido o defensor (art. 217). E a Lei 14.245/2021 (conhecida como Lei Mariana Ferrer) incluiu os arts. 400-A e 474-A: nas audiências e no plenário do Júri, todos devem respeitar a dignidade da vítima, sendo vedadas manifestações sobre circunstâncias alheias aos fatos e o uso de linguagem ou material que ofenda a dignidade da vítima ou das testemunhas.</p>
+<p>O número máximo de testemunhas por parte varia conforme o procedimento: 8 no comum ordinário (art. 401), 5 no sumário (art. 532), 8 na primeira fase do Júri (art. 406, § 2º) e 5 no plenário (art. 422). Nesse número não entram as que não prestam compromisso e as referidas (art. 401, § 1º).</p>
+
+<h3>8. Reconhecimento, acareação, documentos e indícios</h3>
+<p>O <b>reconhecimento de pessoas</b> é um dos temas que mais mudaram na jurisprudência recente. Leia o procedimento:</p>
+<blockquote><b>CPP, art. 226.</b> Quando houver necessidade de fazer-se o reconhecimento de pessoa, proceder-se-á pela seguinte forma:<br>I - a pessoa que tiver de fazer o reconhecimento será convidada a descrever a pessoa que deva ser reconhecida;<br>II - a pessoa, cujo reconhecimento se pretender, será colocada, se possível, ao lado de outras que com ela tiverem qualquer semelhança, convidando-se quem tiver de fazer o reconhecimento a apontá-la;<br>III - se houver razão para recear que a pessoa chamada para o reconhecimento, por efeito de intimidação ou outra influência, não diga a verdade em face da pessoa que deve ser reconhecida, a autoridade providenciará para que esta não veja aquela;<br>IV - do ato de reconhecimento lavrar-se-á auto pormenorizado, subscrito pela autoridade, pela pessoa chamada para proceder ao reconhecimento e por duas testemunhas presenciais.</blockquote>
+<p>Por muito tempo, os tribunais trataram esse procedimento como mera recomendação. Isso mudou. O STJ (HC 598.886, 2020) e o STF (RHC 206.846, 2022) firmaram que o art. 226 é uma <b>garantia mínima</b> de quem é suspeito. O motivo são os estudos sobre a falibilidade da memória humana e os muitos casos de inocentes condenados por reconhecimentos mal feitos. O reconhecimento sem essas formalidades, inclusive o fotográfico, não pode, sozinho, fundamentar a condenação, ainda que confirmado em juízo.</p>
+<div class="ex">a vítima de roubo recebe no WhatsApp a foto de um único suspeito e diz "é ele". Sem descrição prévia e sem alinhamento com outras pessoas, esse reconhecimento não serve para condenar; a acusação precisa de outras provas independentes.</div>
+<p>A <b>acareação</b> (art. 229) é o confronto entre pessoas cujas declarações divergem sobre fatos relevantes. Pode ocorrer entre acusados, testemunhas, ofendidos, e entre uns e outros.</p>
+<p>Os <b>documentos</b> podem ser juntados em qualquer fase do processo (art. 231), salvo exceção legal. A exceção mais cobrada é a do Júri: no plenário, não se lê nem se exibe documento que não tenha sido juntado com antecedência mínima de <b>3 dias úteis</b>, com ciência à outra parte (art. 479). A ideia é evitar a surpresa diante dos jurados.</p>
+<p>Os <b>indícios</b> (art. 239) são circunstâncias conhecidas e provadas que, por indução, permitem concluir pela existência de outra. Podem fundamentar a condenação quando forem vários, coerentes e convergentes.</p>
+
+<h3>9. Busca e apreensão</h3>
+<p>A busca domiciliar esbarra numa das garantias mais antigas do direito: a inviolabilidade da casa.</p>
+<blockquote><b>CF, art. 5º, XI.</b> a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, salvo em caso de flagrante delito ou desastre, ou para prestar socorro, ou, durante o dia, por determinação judicial;</blockquote>
+<p>Repare: com ordem judicial, só durante o dia. Em flagrante, a qualquer hora. A grande questão é saber quando a polícia pode entrar alegando flagrante. O STF respondeu no Tema 280 (RE 603.616): a entrada forçada sem mandado só é lícita, mesmo à noite, quando amparada em <b>fundadas razões</b>, justificadas depois, que indiquem que dentro da casa está ocorrendo um flagrante, sob pena de responsabilidade dos agentes e de nulidade dos atos praticados.</p>
+<div class="ex">policiais recebem denúncia anônima de que há droga em uma casa e entram sem mandado, sem nenhuma diligência prévia. Nada justificava objetivamente o flagrante antes do ingresso, e as provas obtidas são ilícitas, ainda que a droga tenha sido encontrada. O que vale são as razões existentes <b>antes</b> da entrada, e não o resultado.</div>
+<p>E se o morador consentir? O STJ (HC 598.051, 2021) exige que o consentimento seja voluntário e livre de coação, cabendo ao Estado prová-lo, por registro escrito e, sempre que possível, por gravação audiovisual.</p>
+<p>A <b>busca pessoal</b> segue outra lógica:</p>
+<blockquote><b>CPP, art. 244.</b> A busca pessoal independerá de mandado, no caso de prisão ou quando houver fundada suspeita de que a pessoa esteja na posse de arma proibida ou de objetos ou papéis que constituam corpo de delito, ou quando a medida for determinada no curso de busca domiciliar.</blockquote>
+<p>O ponto central é a <b>fundada suspeita</b>. No HC 208.240 (2024), o STF afirmou que ela deve se basear em elementos indiciários objetivos e que não é lícita a busca fundada em raça, sexo, orientação sexual, cor da pele ou aparência física. A "atitude suspeita" vaga não basta.</p>
+<p>Outras regras: a busca em mulher é feita por outra mulher, se isso não atrasar nem prejudicar a diligência (art. 249). E a busca em escritório de advocacia exige decisão motivada, mandado específico e pormenorizado e acompanhamento por representante da OAB (Lei 8.906/1994, art. 7º, II e § 6º).</p>
+
+<h3>10. Celular, correspondência e interceptação</h3>
+<blockquote><b>CF, art. 5º, XII.</b> é inviolável o sigilo da correspondência e das comunicações telegráficas, de dados e das comunicações telefônicas, salvo, no último caso, por ordem judicial, nas hipóteses e na forma que a lei estabelecer para fins de investigação criminal ou instrução processual penal;</blockquote>
+<p><b>Celular apreendido.</b> O celular de hoje guarda a vida inteira de uma pessoa. Por isso o STF, no Tema 977 (ARE 1.042.075, 2025), fixou regras específicas. A mera apreensão do aparelho não depende de ordem judicial. Se o celular é encontrado fortuitamente, o acesso aos dados para esclarecer a autoria ou identificar o dono também não depende de consentimento nem de ordem judicial, justificando-se depois. Mas, se o celular é apreendido numa <b>prisão em flagrante</b>, o acesso aos dados depende de <b>consentimento expresso e livre</b> do titular ou de <b>decisão judicial</b> prévia e fundamentada. A polícia pode adotar providências para preservar os dados enquanto aguarda a autorização. As teses têm efeitos prospectivos.</p>
+<p><b>Correspondência.</b> No Tema 1.041, com redação de 2023, o STF fixou que, sem autorização judicial ou fora das hipóteses legais, é ilícita a prova obtida pela abertura de carta, telegrama, pacote ou meio análogo, salvo em estabelecimento penitenciário, quando houver fundados indícios de atividade ilícita. Para encomendas postadas nos Correios, a abertura só é lícita com fundados indícios de atividade ilícita, formalizando-se as providências.</p>
+<p><b>Interceptação telefônica.</b> É regulada pela Lei 9.296/1996. Antes de entrar nela, distinga três figuras. Na <b>interceptação</b>, um terceiro capta a conversa sem que nenhum dos interlocutores saiba; exige ordem judicial. Na <b>escuta</b>, o terceiro capta com o conhecimento de um dos interlocutores; há divergência na doutrina sobre se ela se submete à Lei 9.296. Na <b>gravação clandestina</b>, um dos próprios interlocutores grava sem o outro saber; em regra é lícita, e o STF reconheceu a licitude da gravação ambiental feita por um dos interlocutores (Tema 237).</p>
+<blockquote><b>Lei 9.296/1996, art. 2º.</b> Não será admitida a interceptação de comunicações telefônicas quando ocorrer qualquer das seguintes hipóteses:<br>I - não houver indícios razoáveis da autoria ou participação em infração penal;<br>II - a prova puder ser feita por outros meios disponíveis;<br>III - o fato investigado constituir infração penal punida, no máximo, com pena de detenção.</blockquote>
+<p>Repare que a lei é escrita pelo avesso: diz quando <b>não</b> cabe a interceptação. E o inciso III é o mais cobrado: crimes punidos só com detenção não admitem interceptação. O inciso II mostra que ela é a <b>última opção</b> (subsidiariedade).</p>
+<blockquote><b>Lei 9.296/1996, art. 5º.</b> A decisão será fundamentada, sob pena de nulidade, indicando também a forma de execução da diligência, que não poderá exceder o prazo de quinze dias, renovável por igual tempo uma vez comprovada a indispensabilidade do meio de prova.</blockquote>
+<p>A jurisprudência admite renovações sucessivas, desde que cada uma seja fundamentada. A interceptação pode ser requerida pela autoridade policial (na investigação) ou pelo Ministério Público (na investigação e na instrução), conforme o art. 3º, e corre em autos apartados, sob segredo de justiça (art. 8º).</p>
+<p>A <b>captação ambiental</b> (art. 8º-A, incluído pelo Pacote Anticrime) depende de ordem judicial, para crimes com pena máxima superior a 4 anos ou conexos, quando a prova não puder ser feita por outros meios, com prazo de 15 dias, renovável. A captação feita por um dos interlocutores sem conhecimento da polícia ou do Ministério Público pode ser usada em matéria de defesa, demonstrada a integridade da gravação (§ 4º).</p>
+<div class="ex">uma interceptação autorizada para apurar tráfico revela, por acaso, um homicídio planejado pelo mesmo grupo. É o encontro fortuito de provas (serendipidade), admitido pela jurisprudência, ainda que o novo crime seja punido com detenção, desde que a interceptação original tenha sido legítima.</div>
+<p>Por fim, a <b>prova emprestada</b>: é a prova produzida em um processo e levada para outro. É admitida, desde que se assegure o contraditório no processo de destino.</p>
+
+<h3>11. Quadro de revisão</h3>
 <div class="tabela scroll"><table>
-<tr><th>Sistema de apreciação</th><th>Como funciona</th><th>Onde aparece</th></tr>
-<tr><td>Prova tarifada (legal)</td><td>A lei fixa o valor de cada prova</td><td>Resquício: estado das pessoas se prova como na lei civil (art. 155, parágrafo único); exame de corpo de delito (art. 158)</td></tr>
-<tr><td>Íntima convicção</td><td>O julgador decide sem fundamentar</td><td>Jurados no Tribunal do Júri</td></tr>
-<tr><td>Livre convencimento motivado (persuasão racional)</td><td>O juiz aprecia livremente, mas fundamenta</td><td>Regra geral (CF, art. 93, IX; CPP, art. 155)</td></tr>
+<tr><th>Tema</th><th>Regra</th></tr>
+<tr><td>Art. 155</td><td>Não condenar só com o inquérito; exceções: cautelares, não repetíveis, antecipadas</td></tr>
+<tr><td>Sistemas</td><td>Regra: livre convencimento motivado; Júri: íntima convicção</td></tr>
+<tr><td>Ilícitas</td><td>Derivadas também; salvo sem nexo, fonte independente, descoberta inevitável; a favor do réu admitida; § 5º inconstitucional</td></tr>
+<tr><td>Corpo de delito</td><td>Indispensável; confissão não supre; testemunhas suprem se os vestígios sumirem</td></tr>
+<tr><td>Interrogatório</td><td>Meio de defesa; silêncio sem prejuízo; último ato (HC 127.900)</td></tr>
+<tr><td>Testemunhas</td><td>Art. 206 podem recusar; art. 207 proibidas; art. 212 perguntas diretas</td></tr>
+<tr><td>Reconhecimento</td><td>Art. 226 é garantia mínima (HC 598.886; RHC 206.846)</td></tr>
+<tr><td>Busca</td><td>Domiciliar: fundadas razões prévias (Tema 280); pessoal: fundada suspeita objetiva (HC 208.240)</td></tr>
+<tr><td>Celular</td><td>Flagrante: consentimento ou ordem judicial (Tema 977)</td></tr>
+<tr><td>Interceptação</td><td>Não para detenção; subsidiária; 15 dias renováveis</td></tr>
 </table></div>
-<div class="ex"><b>Exemplo:</b> uma condenação apoiada apenas no depoimento da vítima prestado na delegacia, sem nenhuma confirmação em juízo, viola o art. 155. Já um laudo de exame de local feito logo após o crime (prova não repetível) pode ser usado, porque o contraditório sobre ele é diferido.</div>
-<div class="tabela scroll"><table>
-<tr><th>Cautelar</th><th>Não repetível</th><th>Antecipada</th></tr>
-<tr><td>Risco de perecimento; contraditório diferido (ex.: interceptação telefônica)</td><td>Não pode ser refeita (ex.: perícia em lesão que desaparece)</td><td>Produzida antes do momento próprio, com contraditório real perante o juiz (ex.: oitiva de testemunha muito idosa ou doente, art. 225)</td></tr>
-</table></div>
-
-<h3>2. Ônus da prova</h3>
-<p>A prova da alegação incumbe a quem a fizer (art. 156). Na prática, a acusação deve provar autoria, materialidade, dolo ou culpa; a defesa que alega uma excludente deve trazer elementos dela, mas a <b>dúvida razoável</b> favorece o réu (art. 386, VI e VII).</p>
-<p>O juiz pode determinar diligências para dirimir dúvida sobre ponto relevante (art. 156, II). Essa atuação é <b>supletiva</b>: depois do art. 3º-A e do julgamento das ADIs sobre o pacote anticrime, o juiz não pode substituir a atuação probatória da acusação.</p>
-
-<h3>3. Provas ilícitas</h3>
-<blockquote>CF, art. 5º, LVI: são inadmissíveis, no processo, as provas obtidas por meios ilícitos. CPP, art. 157: devem ser desentranhadas as provas ilícitas, assim entendidas as obtidas em violação a normas constitucionais ou legais.</blockquote>
-<div class="tabela scroll"><table>
-<tr><th>Situação</th><th>Regra</th></tr>
-<tr><td>Prova ilícita (por derivação)</td><td>Teoria dos frutos da árvore envenenada: as derivadas também são inadmissíveis (art. 157, §1º)</td></tr>
-<tr><td>Ausência de nexo causal</td><td>Se a prova não decorre da ilícita, é válida</td></tr>
-<tr><td>Fonte independente</td><td>A prova também foi obtida por outro caminho lícito e autônomo</td></tr>
-<tr><td>Descoberta inevitável</td><td>Seguindo os trâmites típicos da investigação, a prova seria alcançada de qualquer forma (o §2º do art. 157 chama isso de "fonte independente")</td></tr>
-<tr><td>Prova ilícita em favor do réu</td><td>Admitida pela doutrina e pela jurisprudência, pela proporcionalidade, para evitar a condenação de um inocente</td></tr>
-</table></div>
-<p>Preclusa a decisão de desentranhamento, a prova ilícita será inutilizada por decisão judicial, facultado às partes acompanhar o incidente (art. 157, §3º).</p>
-<div class="alerta"><b>Atenção para a prova:</b> o §5º do art. 157 (o juiz que conhecer prova inadmissível não poderá proferir a sentença) foi incluído pelo pacote anticrime, mas foi <b>declarado inconstitucional</b> pelo STF nas ADIs 6.298, 6.299, 6.300 e 6.305. Afirmar que ele está em vigor é erro.</div>
-<div class="ex"><b>Exemplo:</b> a polícia tortura o preso, que revela onde escondeu a arma do crime. A confissão é ilícita e a arma é prova derivada. Se, porém, já havia mandado de busca em curso naquele imóvel, expedido por outros motivos, a arma seria achada de qualquer modo: aplica-se a descoberta inevitável.</div>
-
-<h3>4. Cadeia de custódia e prova pericial</h3>
-<p>Cadeia de custódia é o conjunto de procedimentos que documenta a história cronológica do vestígio, desde o reconhecimento até o descarte (arts. 158-A a 158-F, incluídos pela Lei 13.964/2019). Serve para garantir que o objeto analisado é o mesmo que foi recolhido, sem alteração.</p>
-<p><b>Etapas (art. 158-B):</b> reconhecimento, isolamento, fixação, coleta, acondicionamento, transporte, recebimento, processamento, armazenamento e descarte.</p>
-<div class="dica">Para decorar as dez etapas, pense no caminho físico do vestígio: alguém o <b>reconhece</b>, <b>isola</b> o local, <b>fixa</b> (descreve e fotografa), <b>coleta</b>, <b>acondiciona</b>, <b>transporta</b>, a central <b>recebe</b>, o perito <b>processa</b>, guarda-se (<b>armazenamento</b>) e por fim <b>descarta</b>.</div>
-<p>Quanto à quebra da cadeia, prevalece no STJ que ela não gera nulidade automática: a irregularidade deve ser sopesada pelo juiz com os demais elementos para aferir a confiabilidade da prova.</p>
-<h4>Exame de corpo de delito</h4>
-<ul>
-<li>Quando a infração deixar vestígios, é <b>indispensável</b> o exame de corpo de delito, direto ou indireto, não podendo supri-lo a confissão (art. 158).</li>
-<li>Se os vestígios desaparecerem, a prova testemunhal pode suprir a falta (art. 167).</li>
-<li>Tem prioridade o exame quando o crime envolver violência doméstica e familiar contra a mulher ou violência contra criança, adolescente, idoso ou pessoa com deficiência (art. 158, parágrafo único).</li>
-<li>Perícia: feita por <b>um perito oficial</b> com diploma de curso superior; na falta, por <b>duas pessoas idôneas</b> com diploma superior, preferencialmente na área (art. 159 e §1º).</li>
-<li>As partes podem formular quesitos e indicar assistente técnico, que atua após a admissão pelo juiz e a conclusão dos exames (art. 159, §§3º e 4º).</li>
-<li>O juiz não fica adstrito ao laudo, podendo aceitá-lo ou rejeitá-lo, no todo ou em parte (art. 182).</li>
-</ul>
-
-<h3>5. Interrogatório e confissão</h3>
-<p>O interrogatório é meio de prova e, sobretudo, <b>meio de defesa</b>. Características:</p>
-<ul>
-<li>Obrigatória a presença de defensor; o réu tem direito a entrevista reservada com ele antes do ato (art. 185, caput e §5º).</li>
-<li>Direito ao silêncio, que não importa confissão nem pode ser interpretado em prejuízo da defesa (art. 186, parágrafo único).</li>
-<li>Dividido em duas partes: sobre a pessoa do acusado e sobre os fatos (art. 187).</li>
-<li>Ao final, o juiz pergunta às partes se restou algum fato a esclarecer (art. 188).</li>
-<li>Videoconferência é <b>excepcional</b> e exige decisão fundamentada (art. 185, §2º): risco à segurança pública (fuga ou organização criminosa), dificuldade de comparecimento por doença, evitar influência sobre testemunha ou vítima, ou grave questão de ordem pública.</li>
-<li>No procedimento comum, o interrogatório é o <b>último ato</b> da instrução (art. 400).</li>
-</ul>
-<div class="alerta"><b>Atenção para a prova:</b> no HC 127.900 (2016), o Plenário do STF decidiu que o interrogatório ao final da instrução (art. 400) se aplica também aos procedimentos regidos por lei especial, como o da Lei de Drogas, o eleitoral e o militar, para as instruções não encerradas até a publicação da ata daquele julgamento.</div>
-<h4>Confissão</h4>
-<p>Tem valor relativo e deve ser confrontada com as demais provas (art. 197). É <b>divisível e retratável</b>, sem prejuízo do livre convencimento do juiz (art. 200). O silêncio não importa confissão.</p>
-<div class="ex"><b>Exemplo:</b> o réu confessa na delegacia e se retrata em juízo. O juiz pode condenar se a confissão extrajudicial estiver corroborada por outras provas produzidas em contraditório; sozinha, ela não basta (art. 155).</div>
-
-<h3>6. Ofendido e testemunhas</h3>
-<p>O <b>ofendido</b> não presta compromisso e não comete falso testemunho; se não comparecer sem motivo justo, pode ser conduzido (art. 201, §1º). Deve ser comunicado dos atos relativos ao ingresso e à saída do acusado da prisão, das audiências e da sentença (art. 201, §2º).</p>
-<h4>Testemunhas</h4>
-<div class="tabela scroll"><table>
-<tr><th>Categoria</th><th>Regra</th></tr>
-<tr><td>Regra geral</td><td>Toda pessoa pode ser testemunha (art. 202) e presta compromisso de dizer a verdade (art. 203)</td></tr>
-<tr><td>Podem recusar-se a depor (art. 206)</td><td>Ascendente, descendente, afim em linha reta, cônjuge (ainda que separado), irmão, pai, mãe ou filho adotivo do acusado, salvo se não for possível obter a prova de outro modo</td></tr>
-<tr><td>Proibidas de depor (art. 207)</td><td>Quem deve guardar segredo em razão de função, ministério, ofício ou profissão, salvo se, desobrigadas pela parte interessada, quiserem depor</td></tr>
-<tr><td>Sem compromisso, ouvidas como informantes (art. 208)</td><td>Doentes e deficientes mentais, menores de 14 anos e as pessoas do art. 206</td></tr>
-</table></div>
-<ul>
-<li><b>Art. 212:</b> as perguntas são formuladas pelas partes <b>diretamente</b> à testemunha (sistema de inquirição direta, ou <i>cross examination</i>); o juiz pode complementar sobre pontos não esclarecidos.</li>
-<li><b>Art. 217:</b> se a presença do réu puder causar humilhação, temor ou constrangimento à testemunha ou ao ofendido, a inquirição é feita por videoconferência ou, não sendo possível, com a retirada do réu, mantido o defensor.</li>
-<li><b>Lei 14.245/2021:</b> nas audiências (art. 400-A) e no plenário do júri (art. 474-A), as partes e demais sujeitos devem respeitar a dignidade da vítima, sendo vedadas manifestações sobre circunstâncias alheias aos fatos e o uso de linguagem, informações ou material que ofendam a dignidade da vítima ou de testemunhas.</li>
-</ul>
-<div class="tabela scroll"><table>
-<tr><th>Procedimento</th><th>Número máximo de testemunhas por parte</th></tr>
-<tr><td>Comum ordinário</td><td>8 (art. 401)</td></tr>
-<tr><td>Comum sumário</td><td>5 (art. 532)</td></tr>
-<tr><td>Júri, primeira fase</td><td>8 (art. 406, §2º)</td></tr>
-<tr><td>Júri, plenário</td><td>5 (art. 422)</td></tr>
-</table></div>
-<p>Nesse número não se computam as que não prestam compromisso e as referidas (art. 401, §1º).</p>
-
-<h3>7. Reconhecimento, acareação, documentos e indícios</h3>
-<h4>Reconhecimento de pessoas (art. 226)</h4>
-<ol>
-<li>Quem vai reconhecer descreve antes a pessoa a ser reconhecida.</li>
-<li>A pessoa é colocada, se possível, ao lado de outras com qualquer semelhança.</li>
-<li>Quem reconhece aponta o suspeito.</li>
-<li>Lavra-se auto pormenorizado, subscrito pela autoridade, pelo reconhecedor e por duas testemunhas presenciais.</li>
-</ol>
-<div class="alerta"><b>Atenção para a prova:</b> o STJ (HC 598.886, 2020) e o STF (RHC 206.846, 2022) firmaram que o art. 226 não é mera recomendação. O procedimento é garantia mínima de quem é suspeito; reconhecimento feito sem essas formalidades, inclusive o fotográfico, não pode, sozinho, fundamentar a condenação, ainda que confirmado em juízo.</div>
-<div class="ex"><b>Exemplo:</b> a vítima de roubo recebe no WhatsApp a foto de um único suspeito e diz "é ele". Sem descrição prévia e sem alinhamento com outras pessoas, esse reconhecimento não serve para condenar; a acusação precisa de outras provas independentes.</div>
-<p><b>Acareação</b> (art. 229): confronto entre pessoas cujas declarações divergem sobre fatos relevantes. Pode ocorrer entre acusados, testemunhas, ofendidos e entre uns e outros.</p>
-<p><b>Documentos:</b> podem ser juntados em qualquer fase do processo (art. 231), salvo exceção legal. No plenário do júri, não se lê nem se exibe documento que não tenha sido juntado com antecedência mínima de <b>3 dias úteis</b>, com ciência à outra parte (art. 479).</p>
-<p><b>Indícios</b> (art. 239): circunstância conhecida e provada que, por indução, autoriza concluir pela existência de outra. Podem fundamentar condenação quando várias, coerentes e convergentes.</p>
-
-<h3>8. Busca e apreensão</h3>
-<div class="tabela scroll"><table>
-<tr><th></th><th>Busca domiciliar</th><th>Busca pessoal</th></tr>
-<tr><td>Requisito</td><td>Fundadas razões (art. 240, §1º)</td><td>Fundada suspeita (art. 240, §2º)</td></tr>
-<tr><td>Mandado</td><td>Exige ordem judicial, salvo flagrante, desastre ou socorro (CF, art. 5º, XI)</td><td>Dispensado em caso de prisão, fundada suspeita de posse de arma proibida ou objetos que constituam corpo de delito, ou no curso de busca domiciliar (art. 244)</td></tr>
-<tr><td>Horário</td><td>Por ordem judicial, só durante o dia; em flagrante, a qualquer hora</td><td>Qualquer hora</td></tr>
-</table></div>
-<ul>
-<li><b>RE 603.616 (Tema 280 do STF):</b> a entrada forçada em domicílio sem mandado só é lícita, mesmo em período noturno, quando amparada em <b>fundadas razões</b>, devidamente justificadas a posteriori, que indiquem que dentro da casa ocorre situação de flagrante delito, sob pena de responsabilidade e de nulidade dos atos praticados.</li>
-<li><b>STJ, HC 598.051 (2021):</b> o consentimento do morador para o ingresso deve ser voluntário e livre de coação, cabendo ao Estado prová-lo, por registro escrito e, sempre que possível, gravação audiovisual.</li>
-<li><b>STF, HC 208.240 (2024):</b> a busca pessoal sem mandado deve se basear em elementos indiciários objetivos; não é lícita quando fundada em raça, sexo, orientação sexual, cor da pele ou aparência física.</li>
-<li>A busca em mulher é feita por outra mulher, se não importar retardamento ou prejuízo da diligência (art. 249).</li>
-<li>Em escritório de advocacia, exige-se decisão motivada, mandado específico e pormenorizado, e acompanhamento por representante da OAB (Lei 8.906/1994, art. 7º, II e §6º).</li>
-</ul>
-<div class="ex"><b>Exemplo:</b> policiais recebem denúncia anônima de que há droga em uma casa e entram sem mandado, sem nenhuma diligência prévia. Nada justifica objetivamente o flagrante antes do ingresso: as provas obtidas são ilícitas, ainda que a droga tenha sido encontrada. O que vale são as razões existentes <b>antes</b> da entrada, não o resultado.</div>
-
-<h3>9. Dados, correspondência e interceptação</h3>
-<h4>Celular apreendido (Tema 977 do STF, ARE 1.042.075, 2025)</h4>
-<ul>
-<li>A mera apreensão do aparelho não depende de ordem judicial.</li>
-<li>Encontro fortuito de celular: o acesso aos dados para esclarecer a autoria ou identificar o dono não depende de consentimento nem de ordem judicial, justificando-se depois.</li>
-<li>Celular apreendido em prisão em flagrante: o acesso aos dados depende de <b>consentimento expresso e livre</b> do titular ou de <b>decisão judicial</b> prévia e fundamentada.</li>
-<li>A polícia pode adotar providências para preservar os dados antes da autorização judicial.</li>
-<li>As teses têm efeitos prospectivos.</li>
-</ul>
-<h4>Correspondência (Tema 1.041 do STF, redação de 2023)</h4>
-<p>Sem autorização judicial ou fora das hipóteses legais, é ilícita a prova obtida pela abertura de carta, telegrama, pacote ou meio análogo, salvo em estabelecimento penitenciário, havendo fundados indícios de atividade ilícita. Para encomendas postadas nos Correios, a abertura só é lícita com fundados indícios de atividade ilícita, formalizando-se as providências.</p>
-<h4>Interceptação telefônica (Lei 9.296/1996)</h4>
-<div class="tabela scroll"><table>
-<tr><th>Figura</th><th>O que é</th><th>Regime</th></tr>
-<tr><td>Interceptação</td><td>Terceiro capta a conversa sem conhecimento de nenhum dos interlocutores</td><td>Exige ordem judicial (Lei 9.296)</td></tr>
-<tr><td>Escuta</td><td>Terceiro capta com o conhecimento de um dos interlocutores</td><td>Há divergência doutrinária; parte da doutrina a submete ao regime da Lei 9.296</td></tr>
-<tr><td>Gravação clandestina</td><td>Um dos próprios interlocutores grava, sem o outro saber</td><td>Em regra lícita; o STF fixou que é lícita a gravação ambiental feita por um dos interlocutores sem o conhecimento do outro (Tema 237)</td></tr>
-</table></div>
-<p><b>Não se admite</b> a interceptação quando (art. 2º): não houver indícios razoáveis de autoria ou participação; a prova puder ser feita por outros meios; o fato for punido, no máximo, com <b>detenção</b>.</p>
-<ul>
-<li>Pode ser requerida pela autoridade policial (na investigação) ou pelo MP (na investigação e na instrução) (art. 3º).</li>
-<li>Prazo de <b>15 dias</b>, renovável por igual período, comprovada a indispensabilidade (art. 5º); a jurisprudência admite renovações sucessivas, desde que fundamentadas.</li>
-<li>Corre em autos apartados, sob segredo de justiça (art. 8º).</li>
-<li>Captação ambiental (art. 8º-A, Lei 13.964/2019): depende de ordem judicial, para crimes com pena máxima superior a 4 anos ou conexos, quando a prova não puder ser feita por outros meios; prazo de 15 dias, renovável. A captação feita por um dos interlocutores sem conhecimento da polícia ou do MP pode ser usada em matéria de defesa, demonstrada a integridade da gravação (§4º).</li>
-</ul>
-<div class="ex"><b>Exemplo (serendipidade):</b> interceptação autorizada para apurar tráfico revela, por acaso, um homicídio planejado pelo mesmo grupo. O encontro fortuito de provas é admitido pela jurisprudência, ainda que o novo crime seja punido com detenção, desde que a interceptação original tenha sido legítima.</div>
-<div class="dica"><b>Prova emprestada:</b> é a prova produzida em um processo e trasladada para outro. É admitida, desde que se assegure o contraditório no processo de destino.</div>
 `,
   mapa: {
     t: "Provas",

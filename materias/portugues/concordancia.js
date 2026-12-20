@@ -12,8 +12,8 @@ TOPICO("portugues-4", {
 
 <h3>2. Concordância verbal: regra geral e sujeito posposto</h3>
 <p>O sujeito depois do verbo continua sendo sujeito e manda na concordância.</p>
-<div class="ex"><b>Exemplo:</b> "Renderam-se às tropas aliadas <b>as forças germânicas</b>" (as forças renderam-se). "Ouviram do Ipiranga <b>as margens plácidas</b>" (as margens ouviram): o sujeito é simples e posposto, não indeterminado.</div>
-<div class="alerta"><b>Atenção para a prova:</b> a Cebraspe cobra com frequência a ideia de que o verbo poderia concordar com "o termo mais próximo". Isso só vale em casos específicos do sujeito composto posposto. Com sujeito simples, o adjunto preposicionado ("dos Estudantes", "de muitos trabalhadores") nunca define a concordância.</div>
+<div class="ex">"Renderam-se às tropas aliadas <b>as forças germânicas</b>" (as forças renderam-se). "Ouviram do Ipiranga <b>as margens plácidas</b>" (as margens ouviram): o sujeito é simples e posposto, não indeterminado.</div>
+<div class="alerta">a Cebraspe cobra com frequência a ideia de que o verbo poderia concordar com "o termo mais próximo". Isso só vale em casos específicos do sujeito composto posposto. Com sujeito simples, o adjunto preposicionado ("dos Estudantes", "de muitos trabalhadores") nunca define a concordância.</div>
 
 <h3>3. Sujeito composto</h3>
 <div class="tabela scroll"><table>
@@ -45,7 +45,7 @@ TOPICO("portugues-4", {
 <li><b>Haver e fazer</b> indicando tempo decorrido: "<b>Faz</b> dez anos"; "<b>Há</b> meses que não chove".</li>
 <li>Verbos de <b>fenômenos da natureza</b> em sentido próprio: "Choveu muito".</li>
 </ul>
-<div class="alerta"><b>Atenção para a prova:</b> <b>existir, ocorrer, acontecer</b> e <b>restar</b> não são impessoais: concordam com o sujeito. "Existiam informações"; "Ainda que <b>restem</b> muitas zonas de silêncio". Trocar "haver" por "existir" exige ajuste de concordância, e a banca sempre testa isso.</div>
+<div class="alerta"><b>existir, ocorrer, acontecer</b> e <b>restar</b> não são impessoais: concordam com o sujeito. "Existiam informações"; "Ainda que <b>restem</b> muitas zonas de silêncio". Trocar "haver" por "existir" exige ajuste de concordância, e a banca sempre testa isso.</div>
 
 <h3>6. O "se" e a concordância</h3>
 <div class="tabela scroll"><table>
