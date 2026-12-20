@@ -37,7 +37,7 @@ let usr = null, meuId = null, souDono = false;
       st = {estudado:{},resp:{}};
       try { Object.assign(st,JSON.parse(localStorage.getItem(LS))); } catch {}
     }
-    if(window.AUTH && (meuId&&["#entrar","#cadastro"].includes(location.hash)||location.hash==="#perfil" || (meuId && location.hash.startsWith("#meu-edital"))))render();
+    if(window.AUTH && (meuId&&["#inicio","#entrar","#cadastro"].includes(location.hash)||location.hash==="#perfil" || (meuId && location.hash.startsWith("#meu-edital"))))render();
     souDono = u ? ((await u.isOwner()) ?? false) : false;
     com.pode = u ? await u.can("data.write") : null;
     iniciaComunidade();
@@ -1542,15 +1542,34 @@ function paginaPlano(escolhido=""){
 
 // A entrada vale para uma carga do documento. A navegação interna usa o hash.
 const retornoAuth=["code","error","recuperar"].some(k=>new URLSearchParams(location.search).has(k));
-const destinoEntrada=["#entrar","#cadastro"].includes(location.hash)?"#":location.hash||"#";
+const destinoEntrada=["#inicio","#entrar","#cadastro"].includes(location.hash)?"#":location.hash||"#";
 if(history.state?.aposConta){
   history.replaceState(null,"");
 }else if(!retornoAuth && window.AUTH && location.hash!=="#cadastro"){
-  history.replaceState(null,"","#entrar");
+  history.replaceState(null,"","#inicio");
 }
 function recarregarConta(destino=location.hash){
   history.replaceState({aposConta:true},"",destino||"#");
   location.reload();
+}
+function boasVindas(){
+  document.body.classList.add("lancador");
+  $("#main").innerHTML=`<section class="lanc" aria-label="Boas-vindas ao Aprovadex">
+    <div class="lancFundo" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="lancConteudo">
+      <div class="lancLogo">${$(".logo svg").outerHTML}<b>Aprovade<span class="mx">x</span></b></div>
+      <h1>Estuda junto,<br>passa <em>junto.</em></h1>
+      <p class="lancSub">Resumos, mapas mentais, questões de concurso e plano de estudos em um só lugar.</p>
+      <p class="gratis">É grátis e sempre será.</p>
+      <div class="lancBotoes">
+        ${window.AUTH?.logado?`<a class="lancPri" href="#" data-entrada>Continuar com minha conta →</a>
+        <a class="lancSec" href="#entrar">Trocar de conta</a>`:`<a class="lancPri" href="#cadastro">Criar conta grátis</a>
+        <a class="lancSec" href="#entrar">Já tenho conta</a>`}
+      </div>
+      ${window.AUTH?.logado?"":'<a class="lancVisita" href="#" data-entrada>Continuar como visitante →</a>'}
+      <ul class="lancRecursos"><li>${ico("livro")}Apostilas</li><li>${ico("questao")}Questões de bancas</li><li>${ico("raio")}Plano de estudos</li><li>${ico("nota")}Comunidade</li></ul>
+      <a class="lancComo" href="#como-funciona">Como funciona o Aprovadex</a>
+    </div></section>`;
 }
 function comoFunciona(){
   moldura("",`<article class="comoFunciona">
@@ -1647,6 +1666,7 @@ function render() {
   const estudo=treino||id==="erros";
   const rota=id.startsWith("flashcards")?"flashcards":id.startsWith("praticar-")?"questoes":estudo?"erros":id;
   const desafio=id==="desafio"||id.startsWith("desafio-");
+  if(id==="inicio"){boasVindas();return;}
   document.body.classList.remove("lancador");
 
   const como=id==="como-funciona";
@@ -1762,7 +1782,7 @@ async function conta(acao) {
     if (!email || !senha) return erro("Preencha e-mail e senha.");
     if (acao === "criar") { const n = v("#lnome"); if (n.length < 2) return erro("Para criar a conta, preencha também o seu nome."); await A.criar(n, email, senha); }
     else await A.entrar(email, senha);
-    recarregarConta(["#entrar","#cadastro"].includes(location.hash)?destinoEntrada:location.hash);
+    recarregarConta(["#inicio","#entrar","#cadastro"].includes(location.hash)?destinoEntrada:location.hash);
   } catch (x) { erro(x.message || "Não foi possível concluir."); }
 }
 $("#main").addEventListener("focusout", () => { if (com.pend) setTimeout(() => { if (com.pend) desenhaFeed(); }, 0); });
