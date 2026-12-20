@@ -386,3 +386,5 @@ body.lancador .top,body.lancador #rodas,body.lancador .rodape,body.lancador asid
 .foco h3{margin:10px 0}
 .foco .links{margin-top:16px}
 @media(max-width:540px){.foco nav{gap:6px}.foco nav a{font-size:12px}.linhaLivro{flex-wrap:wrap}#rodas a{font-size:10px}.foco .ficha{padding:15px}.foco .placares strong{font-size:18px}}
+.estante h4.assunto{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--h);margin:18px 0 6px}.estante h4.assunto:first-of-type{margin-top:8px}
+.escolha{flex-wrap:wrap;row-gap:8px}@media (max-width:700px){.escolha a{white-space:nowrap}.escolha select{flex:1 0 100%;max-width:100%;margin-left:0}}

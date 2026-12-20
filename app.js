@@ -739,24 +739,58 @@ function desafioAmigos(id){
   mostrar();
 }
 
+
+// Assuntos: agrupam os tópicos de cada matéria na aba de posts por matéria.
+const ASSUNTOS={
+  penal:[["Introdução e aplicação da lei penal",["penal-fundamentos","penal-principios","penal-aplicacao"]],["Teoria do crime",["penal-fato-tipico","penal-dolo-culpa","penal-erro-tipo","penal-iter","penal-ilicitude","penal-culpabilidade","penal-concurso-pessoas"]],["Teoria da pena",["penal-penas","penal-dosimetria","penal-prd-multa","penal-concurso-crimes","penal-sursis-lc","penal-efeitos-ms"]],["Ação penal e punibilidade",["penal-acao","penal-punibilidade"]],["Parte especial",["penal-pessoa","penal-patrimonio","penal-dignidade-sexual","penal-familia","penal-incolumidade","penal-fe-publica","penal-adm","penal-outros"]]],
+  "processo-penal":[["Fundamentos e princípios",["processo-penal-fundamentos","pp-principios"]],["Investigação e ação penal",["pp-inquerito","pp-acao","pp-anpp"]],["Jurisdição e competência",["pp-competencia"]],["Provas",["pp-provas"]],["Prisões e medidas cautelares",["pp-prisoes"]],["Procedimentos",["pp-procedimentos"]],["Nulidades e recursos",["pp-nulidades","pp-recursos"]]]
+};
+function assuntosDe(m){
+  const grupos=(ASSUNTOS[m.id]||[]).map(([nome,ids])=>[nome,m.topicos.filter(t=>ids.includes(t.id))]).filter(g=>g[1].length);
+  const usados=new Set(grupos.flatMap(g=>g[1]));
+  const resto=m.topicos.filter(t=>!usados.has(t));
+  if(resto.length)grupos.push([grupos.length?"Outros assuntos":"Assuntos do edital",resto]);
+  return grupos;
+}
+const palavrasMapa=n=>n?[n.t,...(n.c||[]).map(palavrasMapa)].join(" "):"";
+function postsPorMateria(){
+  const temPost=t=>publicacoes.some(x=>x.t===t);
+  const mats=MATS.filter(m=>!filtroSocial||m.id===filtroSocial).sort((a,b)=>b.topicos.filter(temPost).length-a.topicos.filter(temPost).length);
+  const total=publicacoes.length;
+  return `<p class="ficha">${total} posts que explicam a matéria, organizados por matéria e assunto, na ordem do edital. Toque em um tópico para ler a explicação completa.</p>
+    <input id="buscaPost" class="busca" type="search" placeholder="Buscar assunto" aria-label="Buscar assunto">
+    ${mats.map(m=>{
+      const n=m.topicos.filter(temPost).length;
+      return `<section class="ficha estante" data-mat="${m.id}"><h3>${esc(m.nome)} <small>${n} de ${m.topicos.length} posts</small></h3>
+      ${assuntosDe(m).map(([nome,ts])=>`<h4 class="assunto">${esc(nome)}</h4><ol>${ts.map(t=>temPost(t)
+        ?`<li data-busca="${esc(semAcento(t.titulo+" "+nome+" "+palavrasMapa(t.mapa)+" "+(t.base||"")))}"><a href="#post-${t.id}">${esc(t.titulo)}</a><small>${t.questoes?.length?t.questoes.length+" questões":"Explicação"}${st.estudado?.[t.id]?" · estudado ✓":""}</small></li>`
+        :`<li class="breve" data-busca="${esc(semAcento(t.titulo+" "+nome))}"><span>${esc(t.titulo)}</span><small>Em preparação</small></li>`).join("")}</ol>`).join("")}</section>`;
+    }).join("")}`;
+}
 function social(id){
   const e=estatisticas();
   const perfil=["perfil","ranking"].includes(id);
   const unico=id.startsWith("post-");
+  const porMateria=id==="posts";
   const grupo=["salvos","curtidas"].includes(id)?id:"";
   const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
     <div class="lateral"><nav>${navegacao(id)}</nav>
-    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
+    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
-    ${!grupo&&!unico?vitrine():""}<div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
+    ${!grupo&&!unico&&!porMateria?vitrine():""}<div class="escolha"><a href="#" ${!grupo&&!porMateria?'aria-current="page"':""}>Feed jurídico</a><a href="#posts" ${porMateria?'aria-current="page"':""}>Por matéria</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
     ${unico?"":`<select id="assunto" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.filter(m=>publicacoes.some(x=>x.m===m)).map(m=>`<option value="${m.id}" ${m.id===filtroSocial?"selected":""}>${esc(m.nome)}</option>`).join("")}</select>`}</div>
-    ${lista.slice(0,limiteFeed).map(x=>vistaPost(x,publicacoes.indexOf(x),unico)).join("")||'<p class="ficha">Nenhuma publicação aqui. <a href="#">Ver feed</a></p>'}
-    ${lista.length>limiteFeed?'<button class="btn" id="maisPosts">Mais publicações ↓</button>':""}`}</div>
+    ${porMateria?postsPorMateria():`${lista.slice(0,limiteFeed).map(x=>vistaPost(x,publicacoes.indexOf(x),unico)).join("")||'<p class="ficha">Nenhuma publicação aqui. <a href="#">Ver feed</a></p>'}
+    ${lista.length>limiteFeed?'<button class="btn" id="maisPosts">Mais publicações ↓</button>':""}`}`}</div>
     <div class="direita">${painelPessoal(e)}</div></div>`;
   if($("#assunto")) $("#assunto").onchange=ev=>{filtroSocial=ev.target.value;limiteFeed=5;social(id);};
   if($("#maisPosts")) $("#maisPosts").onclick=()=>{limiteFeed+=5;social(id);};
+  if($("#buscaPost")) $("#buscaPost").oninput=ev=>{const q=semAcento(ev.target.value.trim());
+    for(const sec of document.querySelectorAll(".estante")){let vis=0;
+      for(const li of sec.querySelectorAll("li")){const ok=!q||li.dataset.busca.includes(q);li.hidden=!ok;vis+=ok;}
+      for(const h of sec.querySelectorAll("h4.assunto")){let el=h.nextElementSibling;h.hidden=!!q&&![...el.querySelectorAll("li")].some(li=>!li.hidden);}
+      sec.hidden=!!q&&!vis;}};
   if($("#conta") && window.AUTH){
     desenhaConta();
     if(window.AUTH.aviso)$("#conta").prepend(window.AUTH.aviso);
@@ -840,7 +874,7 @@ function apostilas(id){
     }).join("")}`;
   }
   $("#main").innerHTML=`<div class="rede"><div class="lateral"><nav>${navegacao("")}</nav>
-    <a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
+    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
     <div class="centro">${centro}</div><div class="direita">${painelPessoal(e)}</div></div>`;
   ligarLivros(destinoFoco());
   if($("#imprimir"))$("#imprimir").onclick=()=>window.print();
@@ -1450,7 +1484,7 @@ function render() {
   const foco=/^meu-edital(?:-(?:textos|livros|grupos))?$/.test(id);
   const grupo=/^grupo-[0-9a-f-]{36}$/i.test(id);
   const organiza=foco||grupo||id==="edital"||id==="plano";
-  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-") || apost || organiza || como;
+  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || organiza || como;
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
