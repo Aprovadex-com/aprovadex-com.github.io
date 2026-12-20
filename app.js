@@ -534,6 +534,7 @@ function vitrine(){
   ${erros.length?`<a class="recomenda" href="${alvo?"#revisar":"#post-"+erros[0].t.id}">${alvo?"Revisar hoje":"Reforce a teoria"} · ${esc((alvo||erros[0]).t.titulo)} →</a>`:""}</section>`;
 }
 async function enviarEstudo(text,url){
+  text = document.querySelector('meta[property="og:title"]').content + "\n" + text;
   try{
     if(navigator.share){await navigator.share({title:"Aprovadex",text,url});return;}
     await navigator.clipboard.writeText(text+" "+url);
@@ -774,8 +775,7 @@ function social(id){
       if(acao==="nota"){form.hidden=!form.hidden;if(!form.hidden)form.querySelector("textarea").focus();return;}
       if(acao==="enviar"){
         const url=location.href.split("#")[0]+"#post-"+t.id;
-        try{if(navigator.share)await navigator.share({title:t.titulo,url});else{await navigator.clipboard.writeText(url);b.textContent="Link copiado";}}
-        catch(err){if(err.name!=="AbortError")prompt("Copie o link",url);}
+        await enviarEstudo(t.titulo,url);
         return;
       }
       if(acao==="salvos"||acao==="curtidas"){
