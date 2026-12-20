@@ -162,8 +162,7 @@ function desenhaConta() {
   else if (A.logado && A.nome) c.innerHTML = `<p class="conta">Você entrou como <b>${esc(A.nome)}</b>. <button class="pb" data-conta="sair">Sair</button><span id="lerro" hidden></span></p>`;
   else if (A.logado) c.innerHTML = `<form class="login" data-conta="nome"><h3>Como você quer aparecer na comunidade?</h3><input id="lnome2" value="${esc(String(A.sugestao||"").slice(0,60))}" maxlength="60" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name"><button class="btn pri">Salvar nome</button><p class="erro" id="lerro" hidden></p></form>`;
   else c.innerHTML = `<form class="login" data-conta="entrar"><h3>Entrar ou criar conta</h3>
-    <button class="btn google" type="button" data-conta="google">Continuar com Google</button>
-    <p>Ou use seu e-mail</p><p class="base">Qualquer pessoa lê. Para publicar, responder ou enviar arquivos, crie uma conta gratuita.</p>
+    ${window.APROVADEX_SUPABASE?.google ? '<button class="btn google" type="button" data-conta="google">Continuar com Google</button><p>Ou use seu e-mail</p>' : ""}<p class="base">Qualquer pessoa lê. Para publicar, responder ou enviar arquivos, crie uma conta gratuita.</p>
     <div class="lgrid"><input id="lnome" maxlength="60" placeholder="Seu nome (só para criar conta)" aria-label="Seu nome" autocomplete="name">
     <input id="lemail" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email">
     <input id="lsenha" type="password" placeholder="Senha (mínimo 6 caracteres)" aria-label="Senha" autocomplete="current-password"></div>
