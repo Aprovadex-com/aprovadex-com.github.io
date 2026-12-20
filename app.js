@@ -867,11 +867,168 @@ const EDITAIS={
   inss:{grupo:"Tribunais e administração",nome:"Técnico do Seguro Social (INSS)",materias:["portugues","previdenciario","constitucional","administrativo"],extras:{"Conhecimentos gerais":["Ética no serviço público"].concat(INFO_RL)}},
   fiscal:{grupo:"Área fiscal",nome:"Auditor Fiscal",materias:["portugues","tributario","constitucional","administrativo","financeiro","empresarial","civil"],extras:{"Conhecimentos específicos":["Contabilidade geral","Auditoria","Raciocínio lógico"]}},
   oab:{grupo:"OAB",nome:"Exame da OAB (1ª fase)",materias:["etica","constitucional","humanos","internacional","tributario","financeiro","administrativo","ambiental","civil","eca","consumidor","empresarial","processo-civil","penal","processo-penal","trabalho","processo-trabalho","previdenciario","eleitoral"],extras:{"Filosofia do Direito":["Correntes do pensamento jurídico","Justiça e direito"]}},
+  importado:{grupo:"Monte o seu",nome:"Meu edital importado",desc:"Confira os tópicos que você importou em Plano de estudos."},
   personalizado:{grupo:"Monte o seu",nome:"Monte o seu edital",materias:[],extras:{}}
 };
 for(const e of Object.values(EDITAIS))e.desc ||= e.grupo==="Monte o seu"?"Escolha abaixo as matérias que caem na sua prova.":"Modelo com as matérias que costumam aparecer nos editais de "+e.nome+".";
 const chaveExtra=(m,t)=>"x-"+semAcento(m+"-"+t).replace(/[^a-z0-9]+/g,"-");
+// Importação local. Só os nomes e tópicos confirmados entram no progresso.
+const normalEdital=s=>semAcento(s).replace(/[^a-z0-9]+/g," ").trim();
+const aliasesEdital=new Map(MATS.map(m=>[normalEdital(m.nome),m.nome]));
+for(const [alias,nome] of Object.entries({
+  "direito processual penal":"Processo Penal","direito processual civil":"Processo Civil",
+  "direito processual do trabalho":"Processo do Trabalho","portugues":"Língua Portuguesa",
+  "eca":"Estatuto da Criança e do Adolescente","legislacao penal especial":"Legislação Especial"
+}))aliasesEdital.set(alias,nome);
+for(const nome of ["Informática","Raciocínio Lógico","Matemática","Atualidades","Contabilidade","Medicina Legal","Criminologia","Legislação Institucional","Língua Inglesa","Conhecimentos Gerais","Conhecimentos Específicos"])aliasesEdital.set(normalEdital(nome),nome);
+
+function extrairPrograma(texto){
+  const partes=[];
+  let grupo=null;
+  const semNumero=s=>s.replace(/^\s*(?:(?:\d+(?:\.\d+)*|[IVXLCDM]+)[.)\s:–—-]+|[•●▪–—-]+)\s*/,"").trim();
+  for(let linha of texto.split(/\r?\n/)){
+    linha=semNumero(linha.replace(/\s+/g," "));
+    if(!linha||/^\d+$/.test(linha))continue;
+    const cab=linha.split(/:|\s[–—-]\s|\s+(?=\d+[.)]?\s)/,1)[0].trim();
+    const chave=normalEdital(cab);
+    if(/^(?:anexo|cronograma|das inscricoes|dos recursos|disposicoes finais|das disposicoes finais)\b/.test(chave)){grupo=null;continue;}
+    if(/^(?:conteudo programatico|conteudos programaticos|programa das provas)/.test(chave)){grupo=null;continue;}
+    const materia=aliasesEdital.get(chave);
+    const outro=cab.length>=3&&cab.length<72&&(/[A-ZÁ-Ú]{3}/.test(cab)&&cab===cab.toUpperCase()||linha[cab.length]===":"&&!grupo);
+    if(materia||outro){
+      grupo={nome:materia||cab,linhas:[]};partes.push(grupo);
+      linha=linha.slice(cab.length).replace(/^[\s:–—-]+/,"");
+    }
+    if(grupo&&linha)grupo.linhas.push(linha);
+  }
+  return partes.flatMap(g=>{
+    const topicos=g.linhas.join("\n").split(/;|\n|\s+(?=\d+(?:\.\d+)*[.)]?\s+[A-ZÁÉÍÓÚÇ])/).map(semNumero).filter(Boolean);
+    return (topicos.length?topicos:[g.nome]).map(t=>g.nome+" | "+t);
+  }).join("\n");
+}
+function lerLinhas(valor){
+  const grupos=new Map();
+  for(const [i,linha] of valor.split("\n").entries()){
+    if(!linha.trim())continue;
+    const [nome,t,...resto]=linha.split("|").map(v=>v.trim());
+    if(!nome||!t||resto.length||nome.length>120||t.length>600)throw Error("Confira a linha "+(i+1)+". Use Matéria | Tópico, com até 120 caracteres na matéria e 600 no tópico.");
+    const materia=aliasesEdital.get(normalEdital(nome))||nome;
+    if(!grupos.has(materia))grupos.set(materia,new Set());
+    grupos.get(materia).add(t);
+  }
+  if(!grupos.size)throw Error("Inclua pelo menos uma matéria e um tópico.");
+  const lista=Array.from(grupos,([nome,itens])=>({nome,itens:[...itens]}));
+  if(lista.reduce((n,b)=>n+b.itens.length,0)>800)throw Error("Selecione somente o programa do cargo desejado, com até 800 tópicos.");
+  return lista;
+}
+function blocosImportados(){
+  return (st.programa||[]).map(({nome,itens})=>{
+    const m=MATS.find(x=>x.nome===nome);
+    return {nome,itens:itens.map(t=>{
+      const topico=m?.topicos.find(x=>normalEdital(x.titulo)===normalEdital(t));
+      const k=topico?.id||"imp-"+encodeURIComponent(JSON.stringify([nome,t]));
+      return {k,t,topico,m,materia:nome};
+    })};
+  });
+}
+function caixaImportacao(){
+  const anterior=(st.programa||[]).flatMap(g=>g.itens.map(t=>g.nome+" | "+t)).join("\n");
+  return `<details class="ficha importar" id="importar"><summary><b>Enviar meu edital</b><small>PDF, TXT ou texto do conteúdo programático</small></summary>
+    <p>O arquivo é lido neste navegador. Para editais com vários cargos, use as páginas do seu cargo.</p>
+    ${st.plano?'<p><b>Ao gerar um novo plano, você substituirá o atual.</b> O progresso dos tópicos iguais é mantido.</p>':""}
+    <label>1. Escolha o arquivo (até 20 MB)<input id="arquivoPlano" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
+    <div class="paginas" hidden><label>Da página<input id="pagInicio" type="number" min="1" value="1"></label><label>Até a página<input id="pagFim" type="number" min="1"></label>
+    <button id="lerPdf" class="btn" type="button">Ler páginas</button></div>
+    <label>2. Revise ou cole o conteúdo programático<textarea id="programa" rows="6" placeholder="Direito Penal: 1. Dolo e culpa; 2. Erro de tipo"></textarea></label>
+    <button class="btn" type="button" id="identificar">Identificar matérias e tópicos</button>
+    <p id="retorno" role="status"></p>
+    <label>3. Confira a lista e edite o que precisar<textarea rows="7" id="listaPrograma" placeholder="Direito Penal | Dolo e culpa">${esc(anterior)}</textarea></label>
+    <small>Uma linha por tópico no formato Matéria | Tópico. Exclua cabeçalhos, instruções e itens de outros cargos. Você pode adicionar matérias que ainda não têm aulas.</small>
+    <button class="ir" type="button" id="usarPrograma">Usar no plano de estudos →</button>
+    <p id="confirmarPrograma" role="status"></p>
+    </details>`;
+}
+function ligarImportacao(f){
+  const caixa=$("#importar"), entrada=$("#arquivoPlano"), texto=$("#programa"), lista=$("#listaPrograma");
+  const aviso=$("#retorno"), resumo=$("#confirmarPrograma"), concurso=$("#concurso");
+  const ajuste=f.closest("details"), pdfBotao=$("#lerPdf");
+  let pdf,versao=0;
+  if(lista.value)contar();
+  function abrir(){
+    if(ajuste)ajuste.open=true;
+    concurso.value="importado";
+  }
+  function contar(){
+    try{
+      const g=lerLinhas(lista.value);
+      resumo.textContent=g.length+" matéria(s) · "+g.reduce((n,b)=>n+b.itens.length,0)+" tópico(s). Só a lista confirmada será salva ao gerar o plano.";
+      return true;
+    }catch(e){resumo.textContent=e.message;return false;}
+  }
+  function analisar(){
+    const resultado=extrairPrograma(texto.value);
+    if(!resultado){lista.value="";resumo.textContent="";aviso.textContent="Não reconheci as matérias. Confira o trecho ou preencha a lista manualmente.";return;}
+    lista.value=resultado;abrir();contar();
+    aviso.textContent="Confira a divisão sugerida abaixo antes de gerar o plano.";
+  }
+  $("#identificar").onclick=analisar;
+  lista.oninput=()=>{abrir();contar();};
+  $("#usarPrograma").onclick=()=>{
+    if(!contar())return;
+    abrir();f.scrollIntoView({block:"center"});$("#pProva").focus({preventScroll:true});
+  };
+  concurso.onchange=()=>{if(concurso.value==="importado"){caixa.open=true;caixa.scrollIntoView();}};
+  entrada.onchange=async()=>{
+    const arquivo=entrada.files[0],atual=++versao;
+    $(".paginas").hidden=true;
+    pdf?.destroy();pdf=null;
+    if(!arquivo)return;
+    if(arquivo.size>20*1024*1024){aviso.textContent="Arquivo acima de 20 MB. Cole apenas o conteúdo programático.";return;}
+    texto.value=lista.value=resumo.textContent="";
+    aviso.textContent="Lendo arquivo…";
+    try{
+      if(/\.txt$/i.test(arquivo.name)){
+        const txt=await arquivo.text();if(atual!==versao)return;
+        texto.value=txt;analisar();return;
+      }
+      if(!/\.pdf$/i.test(arquivo.name)){aviso.textContent="Use PDF ou TXT.";return;}
+      const url="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
+      const lib=await import(url+"pdf.min.mjs");
+      lib.GlobalWorkerOptions.workerSrc=url+"pdf.worker.min.mjs";
+      const doc=await lib.getDocument({data:await arquivo.arrayBuffer(),isEvalSupported:false}).promise;
+      if(atual!==versao){doc.destroy();return;}
+      pdf=doc;$(".paginas").hidden=false;
+      $("#pagInicio").value=1;$("#pagFim").value=pdf.numPages;
+      aviso.textContent=pdf.numPages+" página(s). Selecione o intervalo e clique em Ler páginas.";
+      pdfBotao.disabled=false;
+    }catch{if(atual===versao)aviso.textContent="Não foi possível abrir o arquivo. Use um PDF sem senha ou cole o conteúdo abaixo.";}
+  };
+  pdfBotao.onclick=async()=>{
+    const a=Number($("#pagInicio").value),b=Number($("#pagFim").value),atual=versao;
+    if(!pdf||!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b>pdf.numPages||b-a>=100){
+      aviso.textContent="Escolha um intervalo válido de até 100 páginas.";return;
+    }
+    pdfBotao.disabled=true;
+    try{
+      let txt="";
+      for(let n=a;n<=b;n++){
+        if(atual!==versao||!caixa.isConnected)return;
+        aviso.textContent="Lendo página "+n+" de "+b+"…";
+        const page=await pdf.getPage(n), data=await page.getTextContent();
+        txt+=data.items.map(x=>(x.str||"")+(x.hasEOL?"\n":" ")).join("")+"\n";
+        page.cleanup();
+      }
+      if(atual!==versao)return;
+      texto.value=txt.trim();
+      if(!texto.value){aviso.textContent="Não há texto selecionável. Para páginas escaneadas, use reconhecimento de texto e cole o resultado.";return;}
+      analisar();
+    }catch{if(atual===versao)aviso.textContent="Falha ao ler as páginas. Cole o programa manualmente.";}
+    finally{if(atual===versao)pdfBotao.disabled=false;}
+  };
+}
+
 function itensEdital(id){
+  if(id==="importado")return blocosImportados();
   const ed=EDITAIS[id]; if(!ed)return [];
   const lista=id==="personalizado"?(st.editalMaterias||[]):ed.materias;
   const blocos=lista.map(mid=>MATS.find(m=>m.id===mid)).filter(Boolean).map(m=>({nome:m.nome,id:m.id,itens:m.topicos.map(t=>({k:t.id,t:t.titulo,topico:t,m}))}));
@@ -896,6 +1053,7 @@ function paginaEdital(){
   const id=EDITAIS[st.edital]?st.edital:"delegado", ed=EDITAIS[id], blocos=itensEdital(id), p=progressoEdital(blocos);
   const escolhaMaterias=id==="personalizado"?`<section class="ficha"><h3>Matérias do seu edital</h3><div class="escolheMat">${MATS.map(m=>`<label><input type="checkbox" data-mat="${m.id}" ${(st.editalMaterias||[]).includes(m.id)?"checked":""}> ${esc(m.nome)}</label>`).join("")}</div></section>`:"";
   moldura("",`<h1>Edital verticalizado</h1>
+    <p><a href="#plano">Enviar meu edital no plano de estudos →</a></p>
     <div class="escolha"><a href="#edital" aria-current="page">Edital</a><a href="#plano">Plano de estudos</a>${seletorConcurso(id)}</div>
     <section class="ficha"><p>${esc(ed.desc)} Confira sempre o edital oficial do seu concurso, porque os conteúdos variam.</p>
       <div class="barras"><div><b>${p.pe}%</b> estudado <small>${p.est} de ${p.n} itens</small><progress max="100" value="${p.pe}"></progress></div>
@@ -946,7 +1104,7 @@ function montaPlano(cfg){
     const dia={d,itens:[],rev:revisaoMin,reta};
     if(reta){dias.push(dia);continue;}
     let livre=cap-revisaoMin;
-    while(fila.length&&livre>=30){const t=fila[0]; const usa=Math.min(t.min,livre); dia.itens.push({...t,usa,parcial:usa<t.min}); t.min-=usa; livre-=usa; if(t.min<=0)fila.shift();}
+    while(fila.length&&livre>=15){const t=fila[0]; const usa=Math.min(t.min,livre); dia.itens.push({...t,usa,parcial:usa<t.min}); t.min-=usa; livre-=usa; if(t.min<=0)fila.shift();}
     while(!fila.length&&livre>=30){const t=proximaPratica(); if(!t)break; const usa=Math.min(t.min,livre); dia.itens.push({...t,usa}); livre-=usa;}
     dias.push(dia);
   }
@@ -968,16 +1126,17 @@ function paginaPlano(){
       return `<div class="diaPlano ${ehHoje?"hoje":""}"><h4>${ehHoje?"Hoje · ":""}${fmtDia(d.d)}</h4>
       ${d.reta?`<p class="reta">Reta final: refaça questões, revise o caderno de erros e leia os esquemas das apostilas.</p>`:""}
       <ul>${d.itens.map(x=>`<li>${x.tipo==="questões"?`<span class="tipo qst">Questões</span> ${esc(x.i.t)}`:`<label><input type="checkbox" data-marca="${x.tipo==="estudo"?"estudado":"revisado"}" data-k="${x.i.k}"> <span class="tipo ${x.tipo==="estudo"?"est":"rev"}">${x.tipo==="estudo"?"Estudar":"Revisar"}</span> ${esc(x.i.t)}</label>`}
-        <small>${esc(x.i.topico?.m?.nome||"")}${x.i.topico?.m?" · ":""}${fmtH(x.usa)}${x.parcial?" (continua no próximo dia)":""}</small>${linksItem(x.i)}</li>`).join("")}
+        <small>${esc(x.i.materia||x.i.m?.nome||"")}${(x.i.materia||x.i.m)?" · ":""}${fmtH(x.usa)}${x.parcial?" (continua no próximo dia)":""}</small>${linksItem(x.i)}</li>`).join("")}
       <li class="revDia"><span class="tipo rev">Revisão</span> Caderno de erros e flashcards · ${fmtH(d.rev)}${ehHoje&&P.vencidas?` · <a href="#revisar">${P.vencidas} questões para hoje</a>`:ehHoje?' · <a href="#flashcards">Flashcards</a>':""}</li></ul></div>`;};
     const folga=P.disponivel-P.necessario;
-    corpo=`<section class="ficha resumoPlano"><div class="placares"><div><strong>${P.diasTotais}</strong>dias até a prova</div><div><strong>${fmtH(P.disponivel)}</strong>de estudo previstas</div><div><strong>${fmtH(P.necessario)}</strong>para cobrir o edital</div></div>
+    corpo=`<section class="ficha resumoPlano"><h3>${esc(EDITAIS[cfg.concurso].nome)}</h3><div class="placares"><div><strong>${P.diasTotais}</strong>dias até a prova</div><div><strong>${fmtH(P.disponivel)}</strong>de estudo previstas</div><div><strong>${fmtH(P.necessario)}</strong>para cobrir o edital</div></div>
       ${P.sobra.length?`<p class="alerta">Com essa carga horária, ${P.sobra.filter(t=>t.tipo==="estudo").length} tópicos para estudar e ${P.sobra.filter(t=>t.tipo==="revisão").length} revisões ficam de fora do plano. Aumente as horas por dia, inclua mais dias ou priorize as matérias de maior peso.</p>`:folga>0?`<p>O plano cobre o estudo e uma revisão completa do edital, com tempo diário para o caderno de erros. O tempo que sobra vira rodadas de questões${P.diasTotais>21?", e a última semana fica reservada para a reta final":""}.</p>`:""}
       <p class="base">O plano se reorganiza sozinho: ao marcar um item como estudado aqui, no edital ou na apostila, ele sai da agenda e os seguintes avançam.</p></section>
       ${semanas.map((s,i)=>`<details class="ficha semana" ${i<2?"open":""}><summary><b>Semana de ${s.ini.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</b><small>${(()=>{const it=s.dias.flatMap(d=>d.itens.filter(x=>!x.parcial));const n=t=>it.filter(x=>x.tipo===t).length;return [n("estudo")&&n("estudo")+" para estudar",n("revisão")&&n("revisão")+" revisões",n("questões")&&n("questões")+" rodadas de questões"].filter(Boolean).join(" · ")||"Reta final";})()}</small></summary>${s.dias.map(diaHtml).join("")}</details>`).join("")}`;
   }
   moldura("",`<h1>Plano de estudos</h1>
     <div class="escolha"><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
+    ${caixaImportacao()}
     ${cfg?corpo+`<details class="ficha"><summary><b>Ajustar data, horas e dias</b></summary>${formulario}</details>`:formulario}`);
   const f=$("#planoForm");
   f.onsubmit=e=>{e.preventDefault();
@@ -987,9 +1146,13 @@ function paginaPlano(){
     if(!dias.length){er.hidden=false;er.textContent="Escolha pelo menos um dia da semana.";return;}
     if(!(horas>=0.5)){er.hidden=false;er.textContent="Informe as horas por dia.";return;}
     if($("#concurso").value==="personalizado"&&!(st.editalMaterias||[]).length){er.hidden=false;er.innerHTML='Para usar "Monte o seu edital", escolha antes as matérias na aba <a href="#edital">Edital</a>.';st.edital="personalizado";salvar();return;}
+    if($("#concurso").value==="importado"){
+      try{st.programa=lerLinhas($("#listaPrograma").value);}
+      catch(x){er.hidden=false;er.textContent=x.message;$("#importar").open=true;return;}
+    }
     st.plano={concurso:$("#concurso").value,prova,horas,dias}; st.edital=st.plano.concurso; salvar(); scrollTo(0,0); paginaPlano();};
   ligaOrganiza(paginaPlano);
-  const c=$("#concurso"); if(c)c.onchange=null;
+  ligarImportacao(f);
 }
 
 // Tela de boas-vindas: quem chega sem estar conectado escolhe entre criar conta, entrar ou seguir como visitante.
@@ -1029,7 +1192,7 @@ function comoFunciona(){
     <section class="ficha"><h2>Comece em seis passos</h2><ol class="passosComo">
       <li><b>Crie sua conta ou entre como visitante.</b> Com conta, seu progresso fica salvo e acompanha você em qualquer aparelho. Como visitante, tudo funciona, mas o progresso fica só neste navegador. <a href="#cadastro">Criar conta</a></li>
       <li><b>Escolha seu concurso no Edital.</b> O edital verticalizado mostra as matérias e os tópicos da carreira, com o que você já estudou e revisou. <a href="#edital">Abrir o Edital</a></li>
-      <li><b>Monte seu plano de estudos.</b> Informe a data da prova e as horas disponíveis, e o site distribui os tópicos pela semana, com tempo para revisão. <a href="#plano">Montar o plano</a></li>
+      <li><b>Monte seu plano de estudos.</b> Envie o edital em PDF ou TXT ou selecione um modelo. Informe a data da prova e as horas disponíveis, e o site distribui os tópicos pela semana, com tempo para revisão. <a href="#plano">Montar o plano</a></li>
       <li><b>Estude pelas apostilas.</b> Cada tópico tem resumo, base legal, referência bibliográfica e mapa mental, e pode ser salvo em PDF. <a href="#apostilas">Ver apostilas</a></li>
       <li><b>Resolva questões.</b> Há questões de provas de bancas como Cebraspe e FGV e questões autorais, todas com comentário. O que você errar vai para o caderno de erros, com revisões programadas. <a href="#questoes">Resolver questões</a></li>
       <li><b>Participe da comunidade.</b> Publique dúvidas, resumos e conquistas, e ajude quem está começando. <a href="#comunidade">Abrir a comunidade</a></li>

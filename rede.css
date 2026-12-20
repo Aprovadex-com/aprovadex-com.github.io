@@ -358,3 +358,16 @@ body.lancador .top,body.lancador #rodas,body.lancador .rodape,body.lancador asid
 .avisos li{margin-bottom:8px;line-height:1.5;font-size:14px;color:var(--mute)}
 .escolheMat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px}
 .escolheMat label{display:flex;gap:8px;align-items:center;font-size:14px}
+.importar{border-left:4px solid var(--acc)}
+.importar summary{cursor:pointer;color:var(--h);font-size:18px}
+.importar summary small{display:block;margin-top:4px}
+.importar label{display:block;margin:16px 0 10px;font-size:14px;font-weight:650}
+.importar input,.importar textarea{display:block;width:100%;background:var(--soft);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;border-radius:12px;padding:11px;margin-top:6px;border:1px solid var(--line)}
+.importar textarea{resize:vertical}
+.importar input::file-selector-button{background:var(--navy2);color:white;padding:10px;border:none;border-radius:8px;cursor:pointer;margin-right:8px}
+.importar .paginas:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.importar .paginas button{grid-column:1/-1}
+.importar [role=status]{font-size:14px;font-weight:600;color:var(--h)}
+#usarPrograma{margin-top:14px}
+.importar [role=status]:empty{display:none}
+.planoForm,.itemEdital,.diaPlano{overflow-wrap:anywhere}
