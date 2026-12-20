@@ -253,7 +253,7 @@ function inicio() {
 function topico(m, t) {
   abertas.add(m.id);
   if (st.ultimo !== t.id) { st.ultimo = t.id; salvar(); }
-  const head = `<div class="links"><a href="#post-${t.id}">${t.questoes?.length?"Rever post":""}</a>${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila (PDF)</a>`:""}<a href="#erros">Caderno de erros</a></div><div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}`;
+  const head = `<div class="links"><a href="#post-${t.id}">${t.status==="pronto"?"Rever post":""}</a>${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila (PDF)</a>`:""}<a href="#erros">Caderno de erros</a></div><div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}`;
   if (t.status !== "pronto") {
     $("#main").innerHTML = head + `<div class="vazio"><h3>Em preparação</h3><p>Este tópico ainda não tem conteúdo. Em breve ele terá resumo, mapa mental e questões.</p></div>`;
     return;
@@ -449,7 +449,7 @@ const editoriais={
  "penal-erro-tipo":["Quando o erro exclui o dolo?","O erro sobre elemento constitutivo do tipo legal exclui o dolo. Pode restar punição por crime culposo se houver previsão legal."]
 };
 const ordemEditorial=Object.keys(editoriais);
-const publicacoes=todos().filter(x=>x.t.questoes?.length&&x.t.status==="pronto");
+const publicacoes=todos().filter(x=>x.t.status==="pronto"&&(x.t.questoes?.length||x.t.resumo));
 publicacoes.sort((a,b)=>ordemEditorial.concat(a.t.id).indexOf(a.t.id)-ordemEditorial.concat(b.t.id).indexOf(b.t.id));
 function arte(n){
   return `<svg class="arte" viewBox="0 0 240 240" aria-hidden="true">
@@ -466,7 +466,7 @@ function arte(n){
     </g></svg>`;
 }
 let filtroSocial="", limiteFeed=5;
-function vistaPost({m,t},n){
+function vistaPost({m,t},n,aberto){
   const [titulo,chamada,extra]=editoriais[t.id]||[t.titulo,""];
   const dicas={
     "pp-inquerito":"Imagine que o delegado não encontre indícios suficientes. Ele relata as diligências e encaminha os autos. A falta de indícios não lhe dá poder para arquivar o inquérito.",
@@ -484,13 +484,14 @@ function vistaPost({m,t},n){
     <div class="capa cor${n%4}"><div><small>${t.id.endsWith("fundamentos")?"LEI EM FOCO":"DIREITO NA PRÁTICA"}</small><h2>${esc(titulo)}</h2></div>${arte(n)}</div>
     <div class="textoPost">${chamada?`<p>${esc(chamada)}</p>`:""}${teoria?`<p>${esc(teoria)}</p>`:""}
     ${t.id.endsWith("-fundamentos")?`<p><b>Exemplo</b> · ${esc(t.mapa.c[1].c[0].t)}</p>`:""}
-    <small>${esc(t.base||"")}</small><a href="#apostila-${t.id}">Ler a apostila completa →</a></div>
+    ${t.resumo?`<div class="corpoPost txt${aberto?"":" recolhido"}">${t.resumo}${t.mapa?`<h3>Esquema para revisão</h3>${esquema(t.mapa,0)}`:""}</div>${aberto?"":`<button type="button" class="btn lerMais" data-acao="expandir">Continuar lendo ↓</button>`}`:""}
+    <small>${esc(t.base||"")}</small><a href="#apostila-${t.id}">Abrir como apostila (PDF) →</a></div>
     <div class="acoes"><button data-acao="curtidas" aria-pressed="${!!curtida}">${ico("gostar")}${curtida?"Curti":"Curtir"}</button>
     <button data-acao="nota">${ico("nota")}${st.notas?.[t.id]?"Minha nota":"Anotar"}</button>
     <button data-acao="enviar">${ico("enviar")}Compartilhar</button></div>
     <form hidden class="anotar"><textarea maxlength="1200" aria-label="Anotação privada" placeholder="Sua anotação neste navegador">${esc(st.notas?.[t.id]||"")}</textarea><button class="btn">Salvar nota</button> <button type="button" data-acao="discutir">Enviar para debate ↗</button></form>
-    <div class="praticar"><a class="ir" href="#praticar-${t.id}">Resolver ${t.questoes.length} questões →</a>
-    <a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a></div></article>`;
+    ${t.questoes?.length?`<div class="praticar"><a class="ir" href="#praticar-${t.id}">Resolver ${t.questoes.length} questões →</a>
+    <a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a></div>`:""}</article>`;
 }
 function painelPessoal(e){
   const nomePerfil=window.AUTH?.nome||st.apelido||"Estudante";
@@ -751,7 +752,7 @@ function social(id){
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
     ${!grupo&&!unico?vitrine():""}<div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
     ${unico?"":`<select id="assunto" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.filter(m=>publicacoes.some(x=>x.m===m)).map(m=>`<option value="${m.id}" ${m.id===filtroSocial?"selected":""}>${esc(m.nome)}</option>`).join("")}</select>`}</div>
-    ${lista.slice(0,limiteFeed).map(x=>vistaPost(x,publicacoes.indexOf(x))).join("")||'<p class="ficha">Nenhuma publicação aqui. <a href="#">Ver feed</a></p>'}
+    ${lista.slice(0,limiteFeed).map(x=>vistaPost(x,publicacoes.indexOf(x),unico)).join("")||'<p class="ficha">Nenhuma publicação aqui. <a href="#">Ver feed</a></p>'}
     ${lista.length>limiteFeed?'<button class="btn" id="maisPosts">Mais publicações ↓</button>':""}`}</div>
     <div class="direita">${painelPessoal(e)}</div></div>`;
   if($("#assunto")) $("#assunto").onchange=ev=>{filtroSocial=ev.target.value;limiteFeed=5;social(id);};
@@ -773,6 +774,7 @@ function social(id){
       if(!b)return;
       const acao=b.dataset.acao;
       if(acao==="discutir")return enviarEstudo(form.querySelector("textarea").value.trim()||t.titulo,linkEstudo("post-"+t.id));
+      if(acao==="expandir"){const c=post.querySelector(".corpoPost");const ab=c.classList.toggle("recolhido");b.textContent=ab?"Continuar lendo ↓":"Recolher ↑";if(ab)post.scrollIntoView({block:"start"});return;}
       if(acao==="nota"){form.hidden=!form.hidden;if(!form.hidden)form.querySelector("textarea").focus();return;}
       if(acao==="enviar"){
         const url=location.href.split("#")[0]+"#post-"+t.id;

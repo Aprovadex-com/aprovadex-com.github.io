@@ -9,6 +9,14 @@ TOPICO("penal-erro-tipo", {
 <blockquote><b>CP, art. 20.</b> O erro sobre elemento constitutivo do tipo legal de crime exclui o dolo, mas permite a punição por crime culposo, se previsto em lei.</blockquote>
 <p>Não confunda com o <b>erro de proibição</b> (art. 21): nele o agente sabe exatamente o que faz, mas acredita que a conduta é permitida. O erro de tipo atinge o dolo; o erro de proibição atinge a culpabilidade.</p>
 
+<div class="tabela scroll"><table>
+<tr><th></th><th>Erro de tipo (art. 20)</th><th>Erro de proibição (art. 21)</th></tr>
+<tr><td>O agente erra sobre</td><td>A realidade (o que está acontecendo)</td><td>A licitude (se o que faz é permitido)</td></tr>
+<tr><td>Frase típica</td><td>"Eu não sabia que era isso"</td><td>"Eu sabia o que fazia, mas achava que podia"</td></tr>
+<tr><td>Exemplo</td><td>Caçador atira em um vulto achando ser um animal, mas era uma pessoa</td><td>Turista estrangeiro que porta droga em quantidade que seu país permite, achando que no Brasil também é permitido</td></tr>
+<tr><td>Inevitável</td><td>Exclui dolo e culpa (fato atípico)</td><td>Isenta de pena (exclui a culpabilidade)</td></tr>
+<tr><td>Evitável</td><td>Exclui o dolo; pune por culpa, se houver forma culposa</td><td>Reduz a pena de 1/6 a 1/3</td></tr>
+</table></div>
 <h3>Erro de tipo essencial</h3>
 <div class="tabela scroll"><table>
 <tr><th>Espécie</th><th>Efeito</th></tr>
@@ -18,6 +26,8 @@ TOPICO("penal-erro-tipo", {
 <p>Se o crime não tiver forma culposa (como o furto), mesmo o erro inescusável leva à impunidade.</p>
 <p><b>Crime putativo por erro de tipo</b> é o inverso: o agente quer cometer um crime, mas, por erro, pratica fato irrelevante. Exemplo de Masson: alguém pensa vender cocaína, mas vende talco. Não há crime.</p>
 
+<div class="ex"><b>Escusável ou inescusável?</b> O critério é o do homem médio nas mesmas circunstâncias. Um caçador, em mata fechada, ao entardecer, em área de caça regular, atira em um vulto que se move como um animal: erro escusável, fato atípico. O mesmo caçador, em área de camping lotada, atira sem confirmar o alvo: erro inescusável, responde por homicídio culposo. Quem se relaciona sexualmente com adolescente de 13 anos que tinha documento falso, frequentava casas noturnas para adultos e aparentava 18 anos pode alegar erro de tipo sobre a idade; se as circunstâncias indicassem a idade real, o erro é evitável, e como o estupro de vulnerável não tem forma culposa, a discussão é decisiva.</div>
+<div class="alerta"><b>Erro sobre elementar e desclassificação.</b> O erro de tipo pode excluir só uma elementar, mudando o crime. Quem ofende um funcionário público sem saber que ele estava no exercício da função não responde por desacato, mas pode responder por injúria. Quem se apropria de bem público sem saber que é funcionário para fins penais pode responder por apropriação indébita, e não por peculato.</div>
 <h3>Descriminantes putativas</h3>
 <p>São causas de exclusão da ilicitude que existem apenas na mente do agente: legítima defesa putativa, estado de necessidade putativo e assim por diante. Há três situações de erro:</p>
 <ol>
@@ -38,6 +48,7 @@ TOPICO("penal-erro-tipo", {
 <h3>Erro determinado por terceiro</h3>
 <p>Responde pelo crime o terceiro que determina o erro (art. 20, § 2º). Se o provocador agiu com dolo, responde por crime doloso; se agiu com culpa, por crime culposo. O provocado só responde se o seu erro era evitável e houver forma culposa. Se o provocado percebe a manobra e, mesmo assim, adere a ela, os dois respondem pelo crime doloso, em concurso de pessoas.</p>
 
+<div class="ex"><b>Legítima defesa putativa na prática.</b> Às 3h da manhã, um morador ouve barulho na cozinha, vê um vulto com algo brilhante na mão e atira. Era o filho, que tinha voltado de viagem mais cedo, segurando o celular. Se a situação justificava plenamente o engano (escuro, invasões recentes no bairro, ninguém avisou do retorno), o morador é isento de pena (art. 20, § 1º). Se ele poderia ter evitado o erro com uma cautela simples (acender a luz, perguntar quem era), responde por homicídio culposo (culpa imprópria).</div>
 <h3>Erro de tipo acidental</h3>
 <p>Recai sobre dados secundários do crime. Não exclui o dolo: o agente responde pelo crime.</p>
 <div class="tabela scroll"><table>
@@ -48,6 +59,8 @@ TOPICO("penal-erro-tipo", {
 <tr><td>Na execução (<i>aberratio ictus</i>), art. 73</td><td>Por acidente ou erro no uso dos meios, atinge pessoa diversa da pretendida. Não há confusão mental, e sim falha na execução</td><td>Responde como se tivesse atingido a vítima pretendida. Se atingir também ela, aplica-se o concurso formal (art. 70)</td></tr>
 <tr><td>Resultado diverso do pretendido (<i>aberratio criminis</i>), art. 74</td><td>Quer atingir uma coisa e atinge uma pessoa, ou vice-versa</td><td>Responde pelo resultado produzido a título de culpa, se previsto. Se ocorrer também o resultado pretendido, concurso formal</td></tr>
 </table></div>
+<div class="ex"><b>Error in persona x aberratio ictus.</b> A quer matar o próprio pai e, no escuro, atira em um vizinho achando que era o pai: erro sobre a pessoa (confusão de identidade). A vê o pai, mira nele, mas erra a pontaria e acerta o vizinho ao lado: erro na execução (falha no golpe). Nos dois casos, A responde por homicídio <b>como se tivesse matado o pai</b>, com a agravante de crime contra ascendente (art. 61, II, e), embora o morto seja o vizinho. Se, na <i>aberratio ictus</i>, A acertasse o pai e também o vizinho, haveria concurso formal (art. 73, parte final, e art. 70).</div>
+<div class="ex"><b>Aberratio criminis.</b> A atira uma pedra para quebrar a vitrine de uma loja e, por erro, atinge a cabeça de um cliente: responde por lesão corporal culposa (art. 74). Se a pedra quebra a vitrine e também fere o cliente, há concurso formal entre dano e lesão culposa.</div>
 <p>Na <i>aberratio criminis</i>, se o agente quer atingir uma pessoa e só atinge uma coisa, não se aplica o art. 74, porque não existe dano culposo: ele responde pela tentativa contra a pessoa.</p>
 `,
   mapa: {

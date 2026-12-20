@@ -5,12 +5,58 @@ TOPICO("penal-principios", {
   doutrina: "ARAÚJO, Fábio Roque. Curso de Direito Penal: parte geral. 2. ed. Salvador: Juspodivm, 2019; BITENCOURT, Cezar Roberto. Tratado de Direito Penal. 25. ed. São Paulo: Saraiva, 2019; BRUNO, Aníbal. Comentários ao Código Penal. v. II. Rio de Janeiro: Forense, 1969; CAPEZ, Fernando. Curso de Direito Penal: parte geral. 9. ed. São Paulo: Saraiva, 2005; CARVALHO FILHO, Aloysio de. Comentários ao Código Penal. v. IV. Rio de Janeiro: Forense, 1953; CUNHA, Rogério Sanches. Manual de Direito Penal: parte geral. 4. ed. Salvador: Juspodivm, 2016; ESTEFAM, André. Direito Penal: parte geral. São Paulo: Saraiva, 2010; GONÇALVES, Victor Eduardo Rios; BALTAZAR JUNIOR, José Paulo. Legislação Penal Especial. 2. ed. São Paulo: Saraiva, 2016; HUNGRIA, Nelson; FRAGOSO, Heleno Cláudio. Comentários ao Código Penal. v. I. 5. ed. Rio de Janeiro: Forense, 1977-1978; LISZT, Franz von. Tratado de Direito Penal Alemão. t. I. Campinas: Russell, 2003; MIRABETE, Julio Fabbrini. Manual de Direito Penal. 23. ed. São Paulo: Atlas, 2006; REALE JÚNIOR, Miguel. Teoria do delito. 2. ed. São Paulo: Revista dos Tribunais, 2000; MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. Rio de Janeiro: Método, 2026.",
   atualizacao: "Atualizado com as teses do STJ nos Temas 1.143, 1.205 e 1.218 dos recursos repetitivos sobre insignificância.",
   resumo: `
+<h3>Noções introdutórias</h3>
+<p><b>Direito Penal</b> é o conjunto de normas que define as infrações penais e comina as sanções correspondentes (penas e medidas de segurança), estabelecendo também as regras gerais para sua aplicação. Divide-se em <b>objetivo</b> (o conjunto das leis penais em vigor) e <b>subjetivo</b> (o direito de punir, o <i>jus puniendi</i>, que pertence exclusivamente ao Estado). Fala-se ainda em Direito Penal <b>substantivo</b> (material, o Código Penal) e <b>adjetivo</b> (processual).</p>
+<h4>Função do Direito Penal</h4>
+<div class="tabela scroll"><table>
+<tr><th>Corrente</th><th>Para que serve o Direito Penal</th></tr>
+<tr><td>Funcionalismo teleológico ou moderado (Claus Roxin)</td><td>Proteger <b>bens jurídicos</b>, os valores mais importantes para a convivência (vida, liberdade, patrimônio). É a posição dominante no Brasil</td></tr>
+<tr><td>Funcionalismo sistêmico ou radical (Günther Jakobs)</td><td>Proteger a <b>vigência da norma</b>: o crime é a negação da norma, e a pena reafirma que ela continua valendo</td></tr>
+</table></div>
+<p>Outras funções lembradas pela doutrina: <b>motivadora</b> (estimula as pessoas a não delinquir), <b>de garantia</b> (o Código Penal é a "Magna Carta do delinquente", pois limita o poder do Estado), <b>ético-social</b> e <b>simbólica</b> (a lei feita só para acalmar a opinião pública, sem eficácia real).</p>
+<h4>Expressões cobradas em prova</h4>
+<div class="tabela scroll"><table>
+<tr><th>Expressão</th><th>Significado</th></tr>
+<tr><td>Direito Penal de emergência</td><td>Leis feitas às pressas, em resposta a fatos de grande repercussão, normalmente com endurecimento de penas</td></tr>
+<tr><td>Direito Penal simbólico</td><td>Leis que servem mais para transmitir à sociedade a sensação de que "algo foi feito" do que para resolver o problema</td></tr>
+<tr><td>Direito Penal promocional (político ou demagogo)</td><td>Uso do Direito Penal para promover transformações sociais ou objetivos políticos</td></tr>
+<tr><td>Direito de intervenção (Hassemer)</td><td>Ramo intermediário entre o Direito Penal e o administrativo, com sanções menos graves e garantias mais flexíveis, para tratar de delitos de massa</td></tr>
+<tr><td>Direito Penal subterrâneo e paralelo (Zaffaroni)</td><td>Subterrâneo: abusos e punições ilegais praticados por agentes do próprio Estado (execuções, torturas). Paralelo: punições aplicadas por outras instâncias que não o sistema penal (escola, médico, empregador)</td></tr>
+<tr><td>Garantismo penal (Ferrajoli)</td><td>Modelo de máxima proteção dos direitos fundamentais do acusado e de mínima intervenção penal</td></tr>
+<tr><td>Garantismo hiperbólico monocular</td><td>Crítica a uma leitura distorcida do garantismo, que enxerga só os direitos do réu e ignora a proteção da vítima e da sociedade (proibição de proteção deficiente)</td></tr>
+<tr><td>Espiritualização (desmaterialização) do bem jurídico</td><td>Tendência de proteger bens coletivos e abstratos (meio ambiente, ordem econômica), com uso de crimes de perigo abstrato</td></tr>
+<tr><td>Direito Penal do autor x do fato</td><td>No do autor, pune-se a pessoa pelo que ela é (vadio, perigoso). No do fato, pune-se o que ela fez. O Brasil adota o Direito Penal do fato, embora a reincidência e os antecedentes revelem resquícios do Direito Penal do autor</td></tr>
+</table></div>
+<h4>Velocidades do Direito Penal (Silva Sánchez)</h4>
+<div class="tabela scroll"><table>
+<tr><th>Velocidade</th><th>Sanção</th><th>Garantias</th><th>Exemplo</th></tr>
+<tr><td>1ª</td><td>Pena de prisão</td><td>Mantidas integralmente</td><td>Direito Penal clássico, processo comum</td></tr>
+<tr><td>2ª</td><td>Penas alternativas, sem prisão</td><td>Flexibilizadas, para dar celeridade</td><td>Juizados Especiais Criminais (transação penal)</td></tr>
+<tr><td>3ª</td><td>Pena de prisão</td><td>Flexibilizadas</td><td>Direito Penal do inimigo; endurecimento de leis contra terrorismo e crime organizado</td></tr>
+<tr><td>4ª (não tratada por Silva Sánchez)</td><td>Neopunitivismo</td><td>Reduzidas para quem ocupou o poder</td><td>Julgamento de chefes de Estado por crimes contra a humanidade no Tribunal Penal Internacional</td></tr>
+</table></div>
+<h4>Direito Penal do inimigo (Jakobs)</h4>
+<p>Propõe dois Direitos Penais: um para o <b>cidadão</b>, que comete um deslize, mas segue as regras da sociedade e conserva todas as garantias; outro para o <b>inimigo</b>, que se afastou de modo duradouro do Direito (terrorista, membro de organização criminosa) e deve ser tratado como fonte de perigo. Características: antecipação da punição (pune atos preparatórios), penas desproporcionalmente altas, supressão de garantias processuais e foco na periculosidade do agente. A doutrina brasileira majoritária considera a teoria incompatível com a dignidade da pessoa humana, embora aponte traços dela em leis como a de crimes hediondos e o regime disciplinar diferenciado.</p>
+<div class="ex">Pergunta típica: "O regime disciplinar diferenciado (art. 52 da LEP) é exemplo de qual velocidade?" Resposta esperada: 3ª velocidade, com traços de Direito Penal do inimigo, porque mantém a prisão e endurece o tratamento ao preso considerado de alto risco.</div>
+
+<h3>Princípios do Direito Penal</h3>
 <p>Os princípios funcionam como limites ao poder de punir do Estado. Alguns estão expressos na Constituição; outros decorrem do sistema. Nas provas, o que mais se cobra é o conteúdo de cada um e as consequências práticas, sobretudo no caso da insignificância.</p>
 
 <h3>Reserva legal e anterioridade</h3>
 <blockquote><b>CF, art. 5º, XXXIX.</b> Não há crime sem lei anterior que o defina, nem pena sem prévia cominação legal.</blockquote>
 <p>Só a lei em sentido estrito, editada pela União (CF, art. 22, I), pode criar crimes e cominar penas. Medida provisória não pode tratar de direito penal (CF, art. 62, § 1º, I, "b"). Da reserva legal decorrem a <b>taxatividade</b> (o tipo deve ser claro e preciso) e a proibição de analogia contra o réu.</p>
 <p>A anterioridade exige que a lei esteja <b>em vigor</b> antes do fato. Masson destaca que a lei ainda em <i>vacatio legis</i> não alcança condutas praticadas nesse período, embora já publicada.</p>
+<p><b>Desdobramentos da legalidade.</b> A lei penal deve ser <b>prévia</b> (anterioridade), <b>escrita</b> (o costume não cria crime nem agrava pena), <b>estrita</b> (proibida a analogia incriminadora) e <b>certa</b> (taxatividade: tipos vagos, como "atentar contra a moral", são inconstitucionais).</p>
+<div class="tabela scroll"><table>
+<tr><th>Espécie normativa</th><th>Pode tratar de Direito Penal?</th></tr>
+<tr><td>Lei ordinária federal</td><td>Sim, é o veículo próprio</td></tr>
+<tr><td>Medida provisória</td><td>Não pode criar crime nem cominar pena (art. 62, § 1º, I, b, da CF). O STF admite MP sobre Direito Penal <b>não incriminador</b>, em favor do réu. Ex.: as MPs que prorrogaram o prazo de entrega de armas do Estatuto do Desarmamento tornaram atípica, durante aquele período, a posse irregular</td></tr>
+<tr><td>Lei delegada</td><td>Não, porque não pode tratar de direitos individuais (art. 68, § 1º, II, da CF)</td></tr>
+<tr><td>Tratado internacional</td><td>Pode prever o dever de criminalizar, mas o tipo só existe no Brasil após lei em sentido formal. O STJ decidiu que os crimes contra a humanidade do Estatuto de Roma dependem de lei interna para serem aplicados (REsp 1.798.903/RJ)</td></tr>
+<tr><td>Decreto, portaria, resolução</td><td>Não criam crimes. Só complementam norma penal em branco</td></tr>
+</table></div>
+
+<div class="alerta">Resoluções, portarias e decretos não criam crimes. Podem apenas <b>complementar</b> norma penal em branco já criada por lei (veja a apostila de <a href="#apostila-penal-aplicacao">aplicação da lei penal</a>).</div>
 <p><b>Mandados de criminalização.</b> A Constituição, em alguns pontos, determina ao legislador que puna certas condutas: racismo (art. 5º, XLII), tortura, tráfico de drogas, terrorismo e crimes hediondos (art. 5º, XLIII), ação de grupos armados contra a ordem constitucional (art. 5º, XLIV), lesões ao meio ambiente (art. 225, § 3º) e abuso sexual de criança e adolescente (art. 227, § 4º).</p>
 
 <h3>Insignificância (criminalidade de bagatela)</h3>
@@ -27,6 +73,7 @@ TOPICO("penal-principios", {
 <li><b>Vítima:</b> pesam a condição econômica do ofendido e o valor sentimental do bem. A mesma bicicleta velha pode ser irrelevante para uns e essencial para outros.</li>
 </ul>
 
+<div class="ex"><b>Aplicando os vetores.</b> Um morador de rua furta dois pacotes de bolacha (R$ 8,00) de um supermercado de grande rede: em regra, insignificância reconhecida (lesão inexpressiva, sem violência, vítima sem prejuízo relevante). O mesmo valor subtraído, com rompimento de cadeado, da casa de uma idosa que vive de aposentadoria mínima: a reprovabilidade e a condição da vítima pesam contra a bagatela. Um furto de R$ 50,00 praticado por quem tem dez condenações anteriores por furto: a habitualidade criminosa tende a afastar o princípio.</div>
 <h3>Onde a insignificância não cabe (ou cabe com ressalvas)</h3>
 <div class="tabela scroll"><table>
 <tr><th>Situação</th><th>Entendimento</th></tr>
@@ -44,7 +91,8 @@ TOPICO("penal-principios", {
 <p><b>Autoridade policial.</b> Há entendimento de que o delegado deve lavrar o flagrante e deixar a análise da bagatela ao juiz. Masson discorda: se o fato é atípico para o juiz, também o é para o delegado.</p>
 <p><b>Insignificância imprópria.</b> O fato é relevante (típico, ilícito e culpável), mas as circunstâncias posteriores tornam a pena desnecessária (CP, art. 59). Para Masson, funciona como causa supralegal de extinção da punibilidade, e só se discute depois de afastada a insignificância própria.</p>
 
-<h3>Intervenção mínima, fragmentariedade e subsidiariedade</h3>
+<h3>Intervenção mínima, fragmentariedade e subsidiariedade</h3><div class="ex">Fragmentariedade: nem toda lesão ao patrimônio é crime. Deixar de pagar o aluguel é ilícito civil, não penal; o Direito Penal só se ocupa das formas mais graves de ataque ao patrimônio, como furto, roubo e estelionato. Subsidiariedade: se uma multa administrativa resolve o problema (estacionar em local proibido), não há por que criar um crime.</div>
+
 <p>O direito penal só deve atuar quando indispensável. A <b>fragmentariedade</b> indica que ele protege apenas os bens mais importantes, contra os ataques mais graves. A <b>subsidiariedade</b> indica que ele é a última opção (<i>ultima ratio</i>): só entra em cena quando os demais ramos do direito falharem.</p>
 
 <h3>Outros princípios cobrados</h3>
