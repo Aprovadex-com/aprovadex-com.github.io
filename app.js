@@ -1102,9 +1102,8 @@ function ligarImportacao(f){
   };
 }
 
-const certames=window.ALVO_FGV||{};
+const certames={...window.PCTO26,...window.ALVO_FGV};
 const policias=[
-  ["pcto","PC-TO","Tocantins","https://www.to.gov.br/ssp"],
   ["pcmg","PC-MG","Minas Gerais","https://www.policiacivil.mg.gov.br/"],
   ["pcgo","PC-GO","Goiás","https://www.policiacivil.go.gov.br/"]
 ];
@@ -1148,7 +1147,7 @@ function modulosAlvo(id){
         return !usados.has(t.id)&&(expressao?trecho.includes(expressao):palavras.length&&trecho.includes(palavras[0])&&(palavras.length===1||palavras.slice(1).some(p=>trecho.includes(p))));
       });
       relacionadas.forEach(x=>usados.add(x.t.id));
-      return {k:id+"-"+b+"-"+i,t:nome+" · Bloco "+(i+1)+"/"+partes.length,texto,relacionadas,topico:relacionadas[0]?.t,m:relacionadas[0]?.m,materia:nome};
+      return {k:id+(certames[id].sec?"-2026-":"-")+b+"-"+i,t:nome+" · Bloco "+(i+1)+"/"+partes.length,texto,relacionadas,topico:relacionadas[0]?.t,m:relacionadas[0]?.m,materia:nome};
     });
     return {nome,itens};
   });
@@ -1156,7 +1155,7 @@ function modulosAlvo(id){
   return blocos;
 }
 for(const [id,c] of Object.entries(certames)){
-  EDITAIS[id]={grupo:"Alvos do momento",nome:c.nome,desc:c.modelo?"Trilha preliminar por carreira. Consulte o órgão para confirmar as exigências do cargo.":"Anexo I da FGV dividido em blocos de estudo. Confira retificações na página oficial."};
+  EDITAIS[id]={grupo:"Alvos do momento",nome:c.nome,desc:c.sec?`Cebraspe · Edital nº 1 de 17/12/2026 · Item ${c.sec}.2. Prova prevista para ${dataBR(c.prova+"T12:00:00")}.`:c.modelo?"Trilha preliminar por carreira. Consulte o órgão para confirmar as exigências do cargo.":"Anexo I da FGV dividido em blocos de estudo. Confira retificações na página oficial."};
   c.ids=new Set(modulosAlvo(id).flatMap(b=>b.itens.flatMap(i=>i.relacionadas.map(a=>a.t.id))));
 }
 function alvoAtual(){return Object.hasOwn(certames,st.alvo)?certames[st.alvo]:null;}
@@ -1174,11 +1173,25 @@ function faixaAlvo(){
 }
 function paginaAlvos(){
   const atual=alvoAtual(), hoje=meiaNoite(Date.now());
+  const cartoes=pc=>Object.entries(certames).filter(([,c])=>!c.modelo&&!!c.sec===pc).map(([id,c])=>{
+    const dias=Math.round((meiaNoite(c.prova+"T12:00:00")-hoje)/864e5);
+    const blocos=modulosAlvo(id);
+    return `<article class="ficha alvo"><small>${pc?"Cebraspe":"FGV"} · ${dias>0?dias+" dias até a prova":dias===0?"Prova prevista para hoje":"Data prevista já passou"}</small>
+    <h2>${esc(c.nome)}</h2><p>${pc?"Provas objetiva e discursiva":"Prova objetiva"} · ${dataBR(c.prova+"T12:00:00")}</p>
+    <details><summary>O que cai · ${blocos.length} áreas</summary>
+    ${blocos.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}</details>
+    <p>${c.ids.size} aulas relacionadas disponíveis. Os blocos sem aula continuam no cronograma para estudo com material externo.</p>
+    <div class="filtros"><a target="_blank" rel="noopener" href="${portal(id)}">Edital oficial ↗</a>
+    ${dias>0?`<a class="ir" href="#planejar-${id}">Montar plano →</a>`:""}</div></article>`;
+  }).join("");
   moldura("alvos",`<h1>Alvos do momento</h1>
   <p class="base">Escolha seu concurso e monte uma rotina com revisões.</p>
   ${atual?`<section class="ficha"><small>Seu foco atual</small><h3>${esc(atual.nome)}</h3><div class="links"><a href="#plano">Agenda diária</a><a href="#edital">Programa</a><a href="#questoes">Questões</a><a href="#flashcards">Flashcards</a><button class="btn" id="sairAlvo">Mostrar todas as matérias</button></div></section>`:""}
-  <h2>Polícia Civil</h2>
-  <p class="base">Pré-edital · As trilhas usam a mesma base por carreira nos três estados. A data é uma meta sua. Confira cargos, inscrições e matérias no órgão responsável.</p>
+  <h2>PC-TO · Editais publicados</h2>
+  <p class="base">Editais nº 1 de 17/12/2026 · Inscrições e pedidos de isenção previstos de 11/01/2027 às 10h até 01/02/2027 às 18h (Brasília). Confira retificações no Cebraspe.</p>
+  ${cartoes(true)}
+  <h2>PC-MG e PC-GO</h2>
+  <p class="base">Pré-edital · As trilhas usam a mesma base por carreira nos dois estados. A data é uma meta sua. Confira cargos, inscrições e matérias no órgão responsável.</p>
   ${policias.map(([sigla,nome,estado,url])=>`<article class="ficha alvo">
     <small>Polícia Civil · ${estado}</small><h2>${nome}</h2>
     ${carreirasPC.map(([modelo,cargo])=>{
@@ -1189,17 +1202,7 @@ function paginaAlvos(){
     }).join("")}
     <a href="${url}" target="_blank" rel="noopener">Portal oficial ↗</a></article>`).join("")}
   <h2>Editais da FGV</h2><p class="base">Seleção conferida em 20/12/2026. As datas são previstas. Confira inscrições e retificações na banca.</p>
-  ${Object.entries(certames).filter(([,c])=>!c.modelo).map(([id,c])=>{
-    const dias=Math.round((meiaNoite(c.prova+"T12:00:00")-hoje)/864e5);
-    const blocos=modulosAlvo(id);
-    return `<article class="ficha alvo"><small>FGV · ${dias>0?dias+" dias até a prova":dias===0?"Prova prevista para hoje":"Data prevista já passou"}</small>
-    <h2>${esc(c.nome)}</h2><p>Prova objetiva · ${dataBR(c.prova+"T12:00:00")}</p>
-    <details><summary>O que cai · ${blocos.length} áreas</summary>
-    ${blocos.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}</details>
-    <p>${c.ids.size} aulas relacionadas disponíveis. Os blocos sem aula continuam no cronograma para estudo com material externo.</p>
-    <div class="filtros"><a target="_blank" rel="noopener" href="${portal(id)}">Edital oficial ↗</a>
-    ${dias>0?`<a class="ir" href="#planejar-${id}">Montar plano →</a>`:""}</div></article>`;
-  }).join("")}
+  ${cartoes(false)}
   <section class="ficha"><h3>Outro concurso?</h3><p>Envie seu próprio edital ou escolha um modelo por carreira.</p><a href="#plano">Abrir plano de estudos →</a></section>`);
   if($("#sairAlvo"))$("#sairAlvo").onclick=()=>{mudarAlvo(null);salvar();paginaAlvos();};
 }
@@ -1487,6 +1490,7 @@ function montaPlano(cfg){
 function paginaPlano(escolhido=""){
   const alvo=certames[escolhido];
   const cfg=alvo?null:st.plano||null;
+  const novoEdital=cfg&&certames[cfg.concurso]?.sec&&!cfg.edital26;
   const formulario=`<form id="planoForm" class="ficha planoForm"><h3>${cfg?"Ajustar plano":"Monte seu plano"}</h3>
     <label>Concurso ${seletorConcurso(escolhido||(EDITAIS[cfg?.concurso]?cfg.concurso:EDITAIS[st.edital]?st.edital:"delegado"))}</label>
     <label>${(alvo||certames[cfg?.concurso])?.modelo?"Data da sua meta de estudo":"Data da prova ou meta"} <input type="date" id="pProva" required min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" value="${alvo?.prova||cfg?.prova||""}"></label>
@@ -1512,6 +1516,7 @@ function paginaPlano(escolhido=""){
   moldura("",`<h1>Plano de estudos</h1>
     <div class="escolha" style="flex-wrap:wrap"><a href="#alvos">Alvos</a><a href="#meu-edital">Meu edital</a><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
     ${alvo?`<section class="ficha"><h3>${esc(alvo.nome)}</h3><p>${alvo.modelo?"Trilha preliminar. Escolha uma data para concluir os estudos. Ajuste":"Ajuste a data,"} os dias e a carga horária. Ao gerar o plano, o feed, as apostilas, as questões e os flashcards passam a mostrar temas relacionados a este edital. Isso substitui o plano ativo e preserva seu histórico.</p><a href="#alvos">← Outros alvos</a></section>`:caixaImportacao()}
+    ${novoEdital?`<p class="ficha">O conteúdo da PC-TO foi atualizado. Seu plano ainda usa a data escolhida no pré-edital. <a href="#planejar-${cfg.concurso}">Refazer com a data do edital →</a></p>`:""}
     ${cfg?corpo+`<details class="ficha"><summary><b>Ajustar data, horas e dias</b></summary>${formulario}</details>`:formulario}`);
   const f=$("#planoForm");
   f.onsubmit=e=>{e.preventDefault();
@@ -1526,7 +1531,7 @@ function paginaPlano(escolhido=""){
       catch(x){er.hidden=false;er.textContent=x.message;$("#importar").open=true;return;}
     }
     mudarAlvo($("#concurso").value);
-    st.plano={concurso:$("#concurso").value,prova,horas,dias}; st.foco=st.edital=st.plano.concurso; salvar(); if(alvo){location.replace("#plano");return;} scrollTo(0,0); paginaPlano();};
+    st.plano={concurso:$("#concurso").value,prova,horas,dias,edital26:true}; st.foco=st.edital=st.plano.concurso; salvar(); if(alvo){location.replace("#plano");return;} scrollTo(0,0); paginaPlano();};
   ligaOrganiza(paginaPlano);
   if(alvo)$("#concurso").disabled=true;
   else{
