@@ -464,3 +464,17 @@ body.lancador .top,body.lancador #rodas,body.lancador .rodape,body.lancador asid
 .alvo .filtros{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .itemEdital:has(.trecho){display:block}
 .trecho{overflow-wrap:anywhere;min-width:0}
+
+@media screen and (min-width:1051px){
+  .rede .lateral{
+    max-height:calc(100vh - 108px);
+    max-height:calc(100dvh - 108px);
+    overflow-y:auto;
+    overscroll-behavior-y:contain;
+    scrollbar-width:thin;
+    scrollbar-color:var(--mute) transparent;
+    padding-right:6px;
+    padding-bottom:12px;
+    -webkit-overflow-scrolling:touch;
+  }
+}

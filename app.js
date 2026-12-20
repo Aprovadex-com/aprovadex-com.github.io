@@ -37,7 +37,7 @@ let usr = null, meuId = null, souDono = false;
       st = {estudado:{},resp:{}};
       try { Object.assign(st,JSON.parse(localStorage.getItem(LS))); } catch {}
     }
-    if(window.AUTH && (location.hash==="#perfil" || (meuId && location.hash.startsWith("#meu-edital"))))render();
+    if(window.AUTH && (meuId&&["#entrar","#cadastro"].includes(location.hash)||location.hash==="#perfil" || (meuId && location.hash.startsWith("#meu-edital"))))render();
     souDono = u ? ((await u.isOwner()) ?? false) : false;
     com.pode = u ? await u.can("data.write") : null;
     iniciaComunidade();
@@ -582,7 +582,7 @@ const prazoTexto=x=>x.nivel===5?"Dominada":vencida(x)?"Revisar hoje":"Revisão e
 const rotulo=(q,v)=>q.tipo==="ce"?(v?"Certo":"Errado"):q.alternativas[v];
 const opcoesMaterias=lista=>[...new Set(lista.map(x=>x.m))].map(m=>`<option value="${m.id}">${esc(m.nome)} (${lista.filter(x=>x.m===m).length})</option>`).join("");
 function moldura(rota,html){
-  $("#main").innerHTML=`<div class="rede estudos"><div class="lateral"><nav>${navegacao(rota)}</nav>
+  $("#main").innerHTML=`<div class="rede estudos"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao(rota)}</nav>
     <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital" ${location.hash==="#edital"?'aria-current="page"':""}>${ico("questao")} Edital</a><a href="#plano" ${location.hash==="#plano"?'aria-current="page"':""}>${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#como-funciona" ${location.hash==="#como-funciona"?'aria-current="page"':""}>${ico("nota")} Como funciona</a></div>
     <div class="centro">${html}</div><div class="direita">${painelPessoal(estatisticas())}</div></div>`;
 }
@@ -754,7 +754,7 @@ function desafioAmigos(id){
   let etapa=0,pontos=0;
   function mostrar(){
     const item=rodada[etapa];
-    $("#main").innerHTML=`<div class="rede"><div class="lateral"><nav>${navegacao("")}</nav></div>
+    $("#main").innerHTML=`<div class="rede"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao("")}</nav></div>
       <div class="centro"><h1>Desafio entre amigos</h1><section class="ficha">
       <p>Compartilhe o link e compare os resultados da mesma rodada de 5 questões. Cada um joga no próprio aparelho.</p>
       <button class="btn" id="convite">${item?"Convidar amigos ↗":"Compartilhar resultado ↗"}</button>
@@ -811,7 +811,7 @@ function social(id){
   const grupo=["salvos","curtidas"].includes(id)?id:"";
   const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):noAlvo(t)&&(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
-    <div class="lateral"><nav>${navegacao(id)}</nav>
+    <div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao(id)}</nav>
     <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
@@ -909,7 +909,7 @@ function apostilas(id){
         :`<li class="breve" data-busca="${esc(semAcento(t.titulo))}"><span>${esc(t.titulo)}</span><small>Em preparação</small></li>`).join("")}</ol></section>`;
     }).join("")}`;
   }
-  $("#main").innerHTML=`<div class="rede"><div class="lateral"><nav>${navegacao("")}</nav>
+  $("#main").innerHTML=`<div class="rede"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao("")}</nav>
     <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
     <div class="centro">${centro}</div><div class="direita">${painelPessoal(e)}</div></div>`;
   ligarLivros(destinoFoco());
@@ -1540,28 +1540,17 @@ function paginaPlano(escolhido=""){
   }
 }
 
-// Tela de boas-vindas: quem chega sem estar conectado escolhe entre criar conta, entrar ou seguir como visitante.
-const sessaoSalva=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k));}catch(e){return false;}};
-const escolheuEntrada=()=>{try{return sessionStorage.getItem("aprovadex-entrada")==="1";}catch(e){return true;}};
-const marcaEntrada=()=>{try{sessionStorage.setItem("aprovadex-entrada","1");}catch(e){}};
-const precisaBoasVindas=()=>!!window.AUTH&&!window.AUTH.logado&&!sessaoSalva()&&!escolheuEntrada();
-function boasVindas(){
-  document.body.classList.add("lancador");
-  $("#main").innerHTML=`<section class="lanc" aria-label="Boas-vindas ao Aprovadex">
-    <div class="lancFundo" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="lancConteudo">
-      <div class="lancLogo">${$(".logo svg").outerHTML}<b>Aprovade<span class="mx">x</span></b></div>
-      <h1>Estuda junto,<br>passa <em>junto.</em></h1>
-      <p class="lancSub">Resumos, mapas mentais, questões de concurso e plano de estudos em um só lugar.</p>
-      <p class="gratis">É grátis e sempre será.</p>
-      <div class="lancBotoes">
-        <a class="lancPri" href="#cadastro" data-entrada>Criar conta grátis</a>
-        <a class="lancSec" href="#entrar" data-entrada>Já tenho conta</a>
-      </div>
-      <a class="lancVisita" href="#" data-entrada>Continuar como visitante →</a>
-      <ul class="lancRecursos"><li>${ico("livro")}Apostilas</li><li>${ico("questao")}Questões de bancas</li><li>${ico("raio")}Plano de estudos</li><li>${ico("nota")}Comunidade</li></ul>
-      <a class="lancComo" href="#como-funciona" data-entrada>Como funciona o Aprovadex</a>
-    </div></section>`;
+// A entrada vale para uma carga do documento. A navegação interna usa o hash.
+const retornoAuth=["code","error","recuperar"].some(k=>new URLSearchParams(location.search).has(k));
+const destinoEntrada=["#entrar","#cadastro"].includes(location.hash)?"#":location.hash||"#";
+if(history.state?.aposConta){
+  history.replaceState(null,"");
+}else if(!retornoAuth && window.AUTH && location.hash!=="#cadastro"){
+  history.replaceState(null,"","#entrar");
+}
+function recarregarConta(destino=location.hash){
+  history.replaceState({aposConta:true},"",destino||"#");
+  location.reload();
 }
 function comoFunciona(){
   moldura("",`<article class="comoFunciona">
@@ -1626,12 +1615,17 @@ function telaAcesso(criar){
       ${arte(0)}
     </div>
     <div class="opcoes">
+      ${A?.logado?`<h2>Bem-vindo de volta</h2>
+      <p class="sub">Sua conta está conectada.</p>
+      <a class="gbotao" href="#" data-entrada>Continuar com minha conta →</a>
+      <button class="esqueci" type="button" data-conta="sair">Sair e trocar de conta</button>
+      <p class="erro" id="lerro" hidden></p>`:`
       <nav aria-label="Acesso à conta"><a href="#entrar" ${!criar?'aria-current="page"':""}>Entrar</a><a href="#cadastro" ${criar?'aria-current="page"':""}>Criar conta</a></nav>
       <h2>${criar?"Crie sua conta":"Bem-vindo de volta"}</h2>
       <p class="sub">${criar?"Leva menos de um minuto e é gratuito.":"Entre para continuar de onde parou."}</p>
       ${formulario}
       <a class="visitar" href="#" data-entrada>Continuar como visitante →</a>
-      <small>Sem conta, seu progresso fica salvo só neste navegador.</small>
+      <small>Sem conta, seu progresso fica salvo só neste navegador.</small>`}
     </div></section>`;
   const ver=$(".verSenha");
   if(ver)ver.onclick=()=>{const i=$("#lsenha"),mostra=i.type==="password";i.type=mostra?"text":"password";ver.textContent=mostra?"Ocultar":"Mostrar";ver.setAttribute("aria-label",mostra?"Ocultar senha":"Mostrar senha");};
@@ -1643,7 +1637,7 @@ function render() {
   const mat = id && MATS.find(m => m.id === id);
   const ehCom = id === "comunidade" || id in PAGINAS;
   const acesso=["entrar","cadastro"].includes(id);
-  if(acesso && window.AUTH?.logado){location.replace("#perfil");return;}
+
   $("#acesso").href=window.AUTH?.logado?"#perfil":"#entrar";
   $("#acesso").hidden=acesso||!window.AUTH||!!window.AUTH.logado;
   const banco = id === "questoes";
@@ -1654,7 +1648,7 @@ function render() {
   const rota=id.startsWith("flashcards")?"flashcards":id.startsWith("praticar-")?"questoes":estudo?"erros":id;
   const desafio=id==="desafio"||id.startsWith("desafio-");
   document.body.classList.remove("lancador");
-  if(!id&&precisaBoasVindas()){boasVindas();return;}
+
   const como=id==="como-funciona";
   const apost=id==="apostilas"||id.startsWith("apostila-");
   const foco=/^meu-edital(?:-(?:textos|livros|grupos))?$/.test(id);
@@ -1761,20 +1755,20 @@ async function conta(acao) {
       await A.recuperar(v("#lemail"));
       return erro("Se houver uma conta, abra o link enviado por e-mail neste navegador.");
     }
-    if (acao === "trocar") {await A.trocar($("#lsenha").value);location.reload();return;}
+    if (acao === "trocar") {await A.trocar($("#lsenha").value);recarregarConta();return;}
     if (acao === "sair") { await A.sair(); location.reload(); return; }
-    if (acao === "nome") { const n = v("#lnome2"); if (n.length < 2) return erro("Digite seu nome."); await A.salvarNome(n); location.reload(); return; }
+    if (acao === "nome") { const n = v("#lnome2"); if (n.length < 2) return erro("Digite seu nome."); await A.salvarNome(n); recarregarConta(); return; }
     const email = v("#lemail"), senha = $("#lsenha")?.value || "";
     if (!email || !senha) return erro("Preencha e-mail e senha.");
     if (acao === "criar") { const n = v("#lnome"); if (n.length < 2) return erro("Para criar a conta, preencha também o seu nome."); await A.criar(n, email, senha); }
     else await A.entrar(email, senha);
-    location.reload();
+    recarregarConta(["#entrar","#cadastro"].includes(location.hash)?destinoEntrada:location.hash);
   } catch (x) { erro(x.message || "Não foi possível concluir."); }
 }
 $("#main").addEventListener("focusout", () => { if (com.pend) setTimeout(() => { if (com.pend) desenhaFeed(); }, 0); });
 $("#main").addEventListener("click", async e => {
   const en = e.target.closest("[data-entrada]");
-  if (en) { marcaEntrada(); if (en.getAttribute("href") === "#" && !location.hash.slice(1)) { e.preventDefault(); render(); scrollTo(0, 0); return; } }
+  if (en) { e.preventDefault(); location.replace(destinoEntrada); return; }
   const ct = e.target.closest("button[data-conta]");
   if (ct) { conta(ct.dataset.conta); return; }
   const lb = e.target.closest("button[data-l=criar]");
