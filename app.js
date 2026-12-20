@@ -1542,10 +1542,10 @@ function paginaPlano(escolhido=""){
 
 // A entrada vale para uma carga do documento. A navegação interna usa o hash.
 const retornoAuth=["code","error","recuperar"].some(k=>new URLSearchParams(location.search).has(k));
-const destinoEntrada=["#inicio","#entrar","#cadastro"].includes(location.hash)?"#":location.hash||"#";
+const destinoEntrada=["#como-funciona","#inicio","#entrar","#cadastro"].includes(location.hash)?"#":location.hash||"#";
 if(history.state?.aposConta){
   history.replaceState(null,"");
-}else if(!retornoAuth && window.AUTH && location.hash!=="#cadastro"){
+}else if(!retornoAuth && window.AUTH && !["#cadastro","#como-funciona"].includes(location.hash)){
   history.replaceState(null,"","#inicio");
 }
 function recarregarConta(destino=location.hash){
@@ -1572,24 +1572,27 @@ function boasVindas(){
     </div></section>`;
 }
 function comoFunciona(){
-  moldura("",`<article class="comoFunciona">
+  $("#main").innerHTML=`<article class="comoFunciona">
+    <header class="sobreMarca">${$(".logo svg").outerHTML}<b>Aprovade<span>x</span></b></header>
     <h1>Como funciona o Aprovadex</h1>
-    <section class="ficha carta">
-      <h2>Uma palavra de quem criou o Aprovadex</h2>
-      <p>Quem já se preparou para um concurso público, para o Exame da OAB, para o ENEM ou para as provas da faculdade sabe que o caminho é longo e, muitas vezes, solitário. São horas de leitura, cadernos cheios, dúvidas que aparecem tarde da noite e a sensação de que ninguém vê o esforço que está sendo feito.</p>
-      <p>O Aprovadex nasceu para tornar essa batalha menos árdua. A proposta é simples: reunir em um só lugar resumos, mapas mentais, questões e ferramentas de organização, e aproximar pessoas que estão na mesma caminhada. Concurseiros, oabeiros, vestibulandos e estudantes de Direito podem trocar dúvidas, dividir materiais e torcer uns pelos outros.</p>
-      <p>Por isso, o Aprovadex é grátis e sempre será. Um bom material de estudo não deveria depender do tamanho do bolso de ninguém.</p>
-      <p>Bons estudos, e conte com a gente. Afinal, quem estuda junto passa junto.</p>
-      <p class="assina">Administração do Aprovadex</p>
+    <p class="sobreLema">Estuda junto, passa junto.</p>
+    <section class="origem">
+      <h2>Por que criamos o Aprovadex</h2>
+      <p>Quem estuda para uma prova conhece a cena. O edital está em uma aba, as anotações em outra e aquela questão que você queria refazer ficou perdida em algum lugar.</p>
+      <p>Criamos o Aprovadex para reunir essas partes do estudo e aproximar quem está se preparando para o mesmo objetivo. A ideia é que, mesmo com pouco tempo no dia, você saiba por onde começar e o que precisa rever.</p>
+      <p>O acesso é gratuito. Queremos que cada estudante possa aprender no próprio ritmo e compartilhar o que descobriu pelo caminho.</p>
+      <p class="assina">Equipe Aprovadex</p>
     </section>
-    <section class="ficha"><h2>Comece em seis passos</h2><ol class="passosComo">
-      <li><b>Crie sua conta ou entre como visitante.</b> Com conta, seu progresso fica salvo e acompanha você em qualquer aparelho. Como visitante, tudo funciona, mas o progresso fica só neste navegador. <a href="#cadastro">Criar conta</a></li>
-      <li><b>Escolha seu concurso no Edital.</b> O edital verticalizado mostra as matérias e os tópicos da carreira, com o que você já estudou e revisou. <a href="#edital">Abrir o Edital</a></li>
-      <li><b>Monte seu plano de estudos.</b> Envie o edital em PDF ou TXT ou selecione um modelo. Informe a data da prova e as horas disponíveis, e o site distribui os tópicos pela semana, com tempo para revisão. <a href="#plano">Montar o plano</a></li>
-      <li><b>Estude pelas apostilas.</b> Cada tópico tem resumo, base legal, referência bibliográfica e mapa mental, e pode ser salvo em PDF. <a href="#apostilas">Ver apostilas</a></li>
-      <li><b>Resolva questões.</b> Há questões de provas de bancas como Cebraspe e FGV e questões autorais, todas com comentário. O que você errar vai para o caderno de erros, com revisões programadas. <a href="#questoes">Resolver questões</a></li>
-      <li><b>Participe da comunidade.</b> Publique dúvidas, resumos e conquistas, e ajude quem está começando. <a href="#comunidade">Abrir a comunidade</a></li>
-    </ol></section>
+    <section class="rotina"><h2>Do edital à revisão</h2>
+      <h3>O que estudar hoje?</h3>
+      <p>Em Alvos do momento, você escolhe um concurso. Também pode enviar seu edital. Com a data da prova e as horas que você tem disponíveis, o plano distribui os assuntos e as revisões ao longo da semana.</p>
+      <h3>Como saber se entendi?</h3>
+      <p>Cada publicação do feed explica um assunto. Você pode aprofundar a leitura na apostila, resolver questões comentadas ou testar a memória com flashcards.</p>
+      <div class="exemploSobre"><h3>O que acontece quando eu erro?</h3>
+      <p>Imagine que você leu sobre dolo eventual e culpa consciente, mas confundiu os dois ao responder uma questão. O Aprovadex registra o erro no <strong>Caderno de Erros</strong> e agenda uma revisão. Quando chegar a hora, você pode tentar de novo. Isso também vale para os flashcards.</p></div>
+      <h3>Com quem posso estudar?</h3>
+      <p>Na comunidade, você pode perguntar como outra pessoa resolveu aquela questão, compartilhar um resumo ou reunir um grupo para estudar o mesmo edital.</p>
+    </section>
     <section class="ficha"><h2>Perguntas frequentes</h2>
       <details><summary>O Aprovadex é pago?</summary><p>Não. É grátis e sempre será. Não há planos pagos nem conteúdo bloqueado.</p></details>
       <details><summary>Preciso criar conta?</summary><p>Não é obrigatório. A conta serve para guardar seu progresso em qualquer aparelho e para publicar na comunidade.</p></details>
@@ -1604,7 +1607,8 @@ function comoFunciona(){
       <li>As obras doutrinárias citadas pertencem aos respectivos autores e editoras. Os resumos são elaborados pelo Aprovadex e indicam a referência consultada.</li>
       <li>O site não promete aprovação. O resultado depende da dedicação de cada estudante, e é justamente nisso que queremos ajudar.</li>
     </ul></section>
-  </article>`);
+    <a class="sobreVoltar" href="#inicio">← Voltar à tela de entrada</a>
+  </article>`;
 }
 
 const GOOGLE_G=`<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
@@ -1666,6 +1670,7 @@ function render() {
   const estudo=treino||id==="erros";
   const rota=id.startsWith("flashcards")?"flashcards":id.startsWith("praticar-")?"questoes":estudo?"erros":id;
   const desafio=id==="desafio"||id.startsWith("desafio-");
+  document.body.classList.toggle("apresentacao",id==="como-funciona");
   if(id==="inicio"){boasVindas();return;}
   document.body.classList.remove("lancador");
 

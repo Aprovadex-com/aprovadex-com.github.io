@@ -478,3 +478,25 @@ body.lancador .top,body.lancador #rodas,body.lancador .rodape,body.lancador asid
     -webkit-overflow-scrolling:touch;
   }
 }
+
+body.apresentacao{background:radial-gradient(ellipse 700px 480px at 50% 0,#192f61,transparent),#091124;color:#eef3ff;padding:0}
+body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
+.apresentacao .comoFunciona{max-width:760px;margin:auto;padding:clamp(30px,6vw,72px) 22px 64px;color-scheme:dark;overflow-wrap:anywhere}
+.sobreMarca{display:flex;align-items:center;justify-content:center;gap:12px;font-size:26px}
+.sobreMarca svg{width:48px;height:48px}
+.sobreMarca span,.comoFunciona .assina,.comoFunciona .sobreLema{color:#ff9179}
+.comoFunciona h1{text-align:center;color:white;font-size:clamp(31px,5vw,46px);line-height:1.1;letter-spacing:-.04em;margin:30px 0 10px}
+.comoFunciona .sobreLema{text-align:center;font-weight:700;font-size:20px;margin:0 0 42px}
+.comoFunciona h2{font-size:24px;color:white;margin:0 0 18px}
+.comoFunciona h3{color:#b7ccff;margin:22px 0 6px;font-size:19px}
+.comoFunciona p{margin:0 0 14px;line-height:1.7;color:#d5def1}
+.comoFunciona .assina{font-weight:700;color:#ff9179}
+.comoFunciona section{margin:28px 0 0;padding:28px 0 0;border:0;border-top:1px solid #304160;border-radius:0;background:none;box-shadow:none}
+.comoFunciona .exemploSobre{padding:22px;margin:24px 0;background:#122449;border-radius:0 16px 16px 0;border-left:4px solid #ff775c}
+.exemploSobre h3{margin-top:0;color:white}
+.exemploSobre p{margin:0}
+.comoFunciona details{border-color:#283955}
+.comoFunciona summary{color:#eef3ff}
+.comoFunciona details a,.sobreVoltar{color:#ff9c86;white-space:normal}
+.comoFunciona .avisos li{color:#bdcbe5}
+.sobreVoltar{display:inline-block;margin-top:32px;font-weight:700}
