@@ -161,6 +161,7 @@ function desenhaConta() {
   if(A.redefinir) c.innerHTML=`<form class="login" data-conta="trocar"><h3>Nova senha</h3><input id="lsenha" type="password" autocomplete="new-password" required minlength="6" aria-label="Nova senha"><button class="btn">Salvar senha</button><p id="lerro" hidden></p></form>`;
   else if (A.logado && A.nome) c.innerHTML = `<p class="conta">Você entrou como <b>${esc(A.nome)}</b>. <button class="pb" data-conta="sair">Sair</button><span id="lerro" hidden></span></p>`;
   else if (A.logado) c.innerHTML = `<form class="login" data-conta="nome"><h3>Como você quer aparecer na comunidade?</h3><input id="lnome2" value="${esc(String(A.sugestao||"").slice(0,60))}" maxlength="60" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name"><button class="btn pri">Salvar nome</button><p class="erro" id="lerro" hidden></p></form>`;
+  else if (location.hash === "#perfil") c.innerHTML = `<section class="ficha convitePerfil">${$(".logo svg").outerHTML}<div><b>Entre na sua conta</b><p>Salve seu progresso em qualquer aparelho e participe da comunidade.</p><a class="ir" href="#entrar">Entrar</a> <a href="#cadastro">Criar conta grátis</a></div></section>`;
   else c.innerHTML = `<form class="login" data-conta="entrar"><h3>Entrar ou criar conta</h3>
     ${window.APROVADEX_SUPABASE?.google ? '<button class="btn google" type="button" data-conta="google">Continuar com Google</button><p>Ou use seu e-mail</p>' : ""}<p class="base">Qualquer pessoa lê. Para publicar, responder ou enviar arquivos, crie uma conta gratuita.</p>
     <div class="lgrid"><input id="lnome" maxlength="60" placeholder="Seu nome (só para criar conta)" aria-label="Seu nome" autocomplete="name">
@@ -844,27 +845,42 @@ function apostilas(id){
   };
 }
 
+const GOOGLE_G=`<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
 function telaAcesso(criar){
+  const A=window.AUTH, google=A&&window.APROVADEX_SUPABASE?.google;
+  const marca=`<div class="marcaAcesso">${$(".logo svg").outerHTML}<b>Aprovade<span class="mx">x</span></b></div>`;
+  const formulario=A?`
+      ${google?`<button type="button" class="gbotao" data-conta="google">${GOOGLE_G}<span>${criar?"Criar conta com Google":"Entrar com Google"}</span></button>
+      <div class="divisor">ou com e-mail</div>`:""}
+      <form class="acessoForm" data-conta="${criar?"criar":"entrar"}" novalidate>
+        ${criar?'<label>Nome<input id="lnome" maxlength="60" autocomplete="name" placeholder="Como quer aparecer na comunidade"></label>':""}
+        <label>E-mail<input id="lemail" type="email" autocomplete="email" placeholder="voce@exemplo.com"></label>
+        <label>Senha<span class="campoSenha"><input id="lsenha" type="password" minlength="6" autocomplete="${criar?"new-password":"current-password"}" placeholder="${criar?"Mínimo de 6 caracteres":"Sua senha"}"><button type="button" class="verSenha" aria-label="Mostrar senha">Mostrar</button></span></label>
+        ${criar?"":'<button type="button" class="esqueci" data-conta="recuperar">Esqueci minha senha</button>'}
+        <p class="erro" id="lerro" hidden></p>
+        <button class="principal">${criar?"Criar minha conta":"Entrar"}</button>
+      </form>
+      <p class="troca">${criar?'Já tem conta? <a href="#entrar">Entrar</a>':'Ainda não tem conta? <a href="#cadastro">Criar conta grátis</a>'}</p>
+      ${criar?'<small>Ao criar a conta, você concorda com as <a href="#regras">regras da comunidade</a> e a <a href="#privacidade">política de privacidade</a>. Você receberá um e-mail para confirmar o cadastro.</small>':""}`
+    :`<p>O acesso por conta não está disponível nesta versão do site.</p>`;
   $("#main").innerHTML=`<section class="entrada">
     <div class="convite">
-      <div class="marcaEntrada">${$(".logo").innerHTML}</div>
+      ${marca}
       <h1>Estuda junto,<br>passa <em>junto.</em></h1>
-      <p>Aprenda com os flashcards, resolva questões e desafie seus amigos.</p>
+      <p class="lema">Resumos, mapas mentais e questões de concurso em um só lugar.</p>
+      <ul class="vantagens"><li>Apostilas por tópico, prontas para PDF</li><li>Questões de bancas com gabarito comentado</li><li>Progresso salvo na sua conta, em qualquer aparelho</li></ul>
       ${arte(0)}
     </div>
     <div class="opcoes">
       <nav aria-label="Acesso à conta"><a href="#entrar" ${!criar?'aria-current="page"':""}>Entrar</a><a href="#cadastro" ${criar?'aria-current="page"':""}>Criar conta</a></nav>
-      <h2>${criar?"Crie seu perfil":"Acesse sua conta"}</h2>
-      <p>O acesso por Google e e-mail estará disponível em breve.</p>
-      <button disabled class="gconta"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285f4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09Z"/><path fill="#34a853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.99.66-2.25 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84A11 11 0 0 0 12 23Z"/><path fill="#fbbc05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.15a11 11 0 0 0 0 9.88Z"/><path fill="#ea4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.55 10.55 0 0 0 12 1a11 11 0 0 0-9.85 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37Z"/></svg>Continuar com Google</button>
-      <div class="divisor">ou com e-mail</div>
-      ${criar?'<label>Nome<input disabled placeholder="Seu nome"></label>':""}
-      <label>E-mail<input disabled placeholder="voce@exemplo.com"></label>
-      <label>Senha<input disabled type="password" placeholder="••••••••"></label>
-      <button disabled>${criar?"Criar conta":"Entrar"} · Em breve</button>
+      <h2>${criar?"Crie sua conta":"Bem-vindo de volta"}</h2>
+      <p class="sub">${criar?"Leva menos de um minuto e é gratuito.":"Entre para continuar de onde parou."}</p>
+      ${formulario}
       <a class="visitar" href="#">Continuar como visitante →</a>
-      <small>Seu progresso fica salvo neste navegador.</small>
+      <small>Sem conta, seu progresso fica salvo só neste navegador.</small>
     </div></section>`;
+  const ver=$(".verSenha");
+  if(ver)ver.onclick=()=>{const i=$("#lsenha"),mostra=i.type==="password";i.type=mostra?"text":"password";ver.textContent=mostra?"Ocultar":"Mostrar";ver.setAttribute("aria-label",mostra?"Ocultar senha":"Mostrar senha");};
 }
 
 function render() {
@@ -873,9 +889,9 @@ function render() {
   const mat = id && MATS.find(m => m.id === id);
   const ehCom = id === "comunidade" || id in PAGINAS;
   const acesso=["entrar","cadastro"].includes(id);
-  if(acesso && window.AUTH){location.replace("#perfil");return;}
-  $("#acesso").href=window.AUTH?"#perfil":"#entrar";
-  $("#acesso").hidden=acesso||!!window.AUTH?.logado;
+  if(acesso && window.AUTH?.logado){location.replace("#perfil");return;}
+  $("#acesso").href=window.AUTH?.logado?"#perfil":"#entrar";
+  $("#acesso").hidden=acesso||!window.AUTH||!!window.AUTH.logado;
   const banco = id === "questoes";
   $("#nav-questoes").toggleAttribute("aria-current", banco);
   if(id==="clips"||id.startsWith("clip-")){location.replace("#flashcards");return;}

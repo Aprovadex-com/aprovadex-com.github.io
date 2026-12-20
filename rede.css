@@ -226,3 +226,45 @@ body:not(.dados) .direita{display:none}
 .estante li.breve{padding:5px 0}.estante li.breve small{display:inline;margin-left:8px}
 .q>p{white-space:pre-line}
 .fonteQ{font-size:12px;font-weight:700;color:var(--acc2);margin:-2px 0 8px;letter-spacing:.02em}
+/* Tela de acesso (Entrar / Criar conta) */
+.entrada{grid-template-columns:46% 1fr;max-width:980px;align-items:stretch}
+.convite{display:flex;flex-direction:column;padding:44px 40px 220px;min-height:560px}
+.marcaAcesso{display:flex;align-items:center;gap:12px;font-size:28px;letter-spacing:-.02em}
+.marcaAcesso svg{width:52px;height:auto}
+.marcaAcesso .mx{color:#ff6a4d}
+.convite h1{margin:48px 0 14px}
+.convite .lema{font-size:16px;margin:0 0 18px}
+.vantagens{list-style:none;padding:0;margin:0;display:grid;gap:10px;color:#dae5ff;font-size:14px}
+.vantagens li{display:flex;gap:10px;align-items:flex-start}
+.vantagens li:before{content:"✓";flex:none;width:20px;height:20px;border-radius:50%;background:#ff6a4d33;color:#ff9a84;display:grid;place-items:center;font-size:12px;font-weight:800}
+.convite .arte{position:absolute;z-index:-1}
+.opcoes{display:flex;flex-direction:column;justify-content:center}
+.opcoes h2{margin:0 0 4px}
+.opcoes .sub{margin:0 0 20px}
+.opcoes .gbotao{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:12px;border:1px solid light-dark(#dadce0,#3c4a66);border-radius:12px;background:light-dark(#fff,#13234a);color:var(--ink);font:inherit;font-size:15px;font-weight:650;cursor:pointer;transition:background .15s,box-shadow .15s}
+.opcoes .gbotao:hover{background:light-dark(#f7f8fa,#1a2d5a);box-shadow:0 1px 3px #0b1a3a26}
+.acessoForm{display:block}
+.acessoForm label{display:block;font-size:14px;font-weight:600;margin-bottom:14px;color:var(--ink)}
+.acessoForm input{display:block;width:100%;font:inherit;font-size:15px;font-weight:400;padding:12px 14px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.acessoForm input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.campoSenha{position:relative;display:block}
+.campoSenha input{padding-right:84px}
+.opcoes .verSenha{position:absolute;right:6px;top:calc(50% + 3px);transform:translateY(-50%);width:auto;border:0;background:none;padding:6px 10px;font-size:13px;color:var(--acc2);cursor:pointer}
+.opcoes .esqueci{display:block;width:auto;margin:-6px 0 12px auto;border:0;background:none;padding:0;font-size:13px;color:var(--acc2);cursor:pointer}
+.acessoForm .erro{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:light-dark(#fff1ee,#3a1d1a);color:light-dark(#9b2c17,#ffb4a3);font-size:14px}
+.opcoes .principal{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--navy2,#21448c);color:#fff;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.opcoes .principal:hover{filter:brightness(1.1)}
+.opcoes .troca{text-align:center;margin:16px 0 4px}
+.opcoes .troca a,.opcoes small a{color:var(--acc2);font-weight:650}
+.opcoes .visitar{margin-top:18px}
+.convitePerfil{display:flex;gap:16px;align-items:flex-start}
+.convitePerfil svg{width:44px;flex:none}
+.convitePerfil p{margin:4px 0 12px}
+.convitePerfil a:not(.ir){margin-left:10px;font-weight:650}
+@media(max-width:760px){
+ .convite{min-height:0;padding:22px 22px 26px}
+ .marcaEntrada,.convite .lema,.vantagens{display:none}
+ .marcaAcesso{font-size:22px}.marcaAcesso svg{width:40px}
+ .convite h1{margin:14px 0 0;font-size:26px}
+ .convite .arte{width:96px;right:10px;bottom:6px}
+}
