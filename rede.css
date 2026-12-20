@@ -311,3 +311,50 @@ body:not(.dados) .direita{display:none}
 @media(max-width:600px){.barras{grid-template-columns:1fr}.escolha select#concurso{max-width:48%}}
 .tipo.qst{background:#1aa06d22;color:light-dark(#0d7a50,#6ee0b0)}
 .rede .ficha a.ir,.rede a.ir{color:#fff}
+/* Tela de boas-vindas */
+body.lancador{overflow:hidden}
+body.lancador .top,body.lancador #rodas,body.lancador .rodape,body.lancador aside{display:none!important}
+.lanc{position:fixed;inset:0;z-index:60;overflow:auto;display:grid;place-items:center;padding:32px 20px;background:radial-gradient(120% 80% at 50% 0%,#21448c 0%,#0f2350 45%,#081530 100%);color:#fff;isolation:isolate}
+.lancFundo{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.lancFundo i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:flutua 14s ease-in-out infinite alternate}
+.lancFundo i:nth-child(1){width:340px;height:340px;background:#ff6a4d;top:-90px;right:-80px}
+.lancFundo i:nth-child(2){width:280px;height:280px;background:#3b6fe0;bottom:-70px;left:-60px;animation-delay:-5s}
+.lancFundo i:nth-child(3){width:180px;height:180px;background:#ffb36b;bottom:18%;right:12%;opacity:.25;animation-delay:-9s}
+@keyframes flutua{to{transform:translate(30px,40px) scale(1.12)}}
+.lancConteudo{max-width:480px;width:100%;text-align:center;animation:sobe .7s ease-out both}
+@keyframes sobe{from{opacity:0;transform:translateY(18px)}}
+.lancLogo{display:inline-flex;flex-direction:column;align-items:center;gap:10px;font-size:30px;letter-spacing:-.02em}
+.lancLogo svg{width:86px;height:auto;filter:drop-shadow(0 10px 30px #ff6a4d55)}
+.lancLogo .mx{color:#ff6a4d}
+.lanc h1{font-size:clamp(40px,9vw,60px);line-height:1.02;letter-spacing:-.05em;margin:26px 0 14px;color:#fff}
+.lanc h1 em{font-style:normal;color:#ff896f}
+.lancSub{color:#d5e1ff;font-size:17px;line-height:1.5;margin:0 auto 18px;max-width:400px}
+.lanc .gratis{display:inline-block;width:auto;height:auto;margin:0 0 26px;padding:8px 16px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff2e;font-weight:700;font-size:14px;color:#ffe2d9;backdrop-filter:blur(6px)}
+.lancBotoes{display:grid;gap:12px}
+.lancBotoes a{display:block;padding:15px;border-radius:14px;font-weight:750;font-size:16px;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.lancPri{background:#ff6a4d;color:#0b1a3a;box-shadow:0 10px 28px #ff6a4d55}
+.lancSec{background:#ffffff12;color:#fff;border:1px solid #ffffff40}
+.lancBotoes a:hover{transform:translateY(-2px)}
+.lancVisita{display:inline-block;margin:18px 0 6px;color:#fff;font-weight:650;text-decoration:none;opacity:.9}
+.lancVisita:hover{opacity:1;text-decoration:underline}
+.lancRecursos{list-style:none;padding:0;margin:22px 0 18px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.lancRecursos li{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#ffffff0f;font-size:13px;color:#d5e1ff}
+.lancRecursos .ico{width:15px;height:15px;fill:none;stroke:#ff9a84;stroke-width:2}
+.lancComo{color:#ffb4a3;font-size:14px;font-weight:650}
+@media(min-width:900px){.lancBotoes{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.lancFundo i,.lancConteudo{animation:none}}
+/* Como funciona */
+.comoFunciona h2{font-size:20px;margin:0 0 10px;color:var(--h)}
+.carta{background:linear-gradient(160deg,light-dark(#fff7f3,#2a1f1c),var(--bg));border-left:4px solid var(--acc)}
+.carta p{line-height:1.65}
+.carta .assina{font-weight:800;color:var(--acc2);margin-bottom:0}
+.passosComo{padding-left:22px;margin:0}
+.passosComo li{margin-bottom:14px;line-height:1.55}
+.passosComo a,.comoFunciona details a{color:var(--acc2);font-weight:650;white-space:nowrap}
+.comoFunciona details{border-top:1px solid var(--line);padding:10px 0}
+.comoFunciona summary{font-weight:700;cursor:pointer}
+.comoFunciona details p{margin:8px 0 0;line-height:1.55}
+.avisos ul{padding-left:20px;margin:0}
+.avisos li{margin-bottom:8px;line-height:1.5;font-size:14px;color:var(--mute)}
+.escolheMat{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px}
+.escolheMat label{display:flex;gap:8px;align-items:center;font-size:14px}

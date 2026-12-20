@@ -530,7 +530,7 @@ function vitrine(){
   const erros=caderno(estatisticas()).filter(x=>x.nivel<5);
   const alvo=erros.find(vencida);
   return `<section class="vitrine"><div class="boas"><h1>Estuda junto, passa junto</h1><a href="#desafio">Desafiar amigos</a></div>
-  <nav class="atalhosEstudo" aria-label="Organização"><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#apostilas">${ico("livro")} Apostilas</a></nav>
+  <nav class="atalhosEstudo" aria-label="Organização"><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#como-funciona">${ico("nota")} Como funciona</a></nav>
   ${erros.length?`<a class="recomenda" href="${alvo?"#revisar":"#post-"+erros[0].t.id}">${alvo?"Revisar hoje":"Reforce a teoria"} · ${esc((alvo||erros[0]).t.titulo)} →</a>`:""}</section>`;
 }
 async function enviarEstudo(text,url){
@@ -570,7 +570,7 @@ const rotulo=(q,v)=>q.tipo==="ce"?(v?"Certo":"Errado"):q.alternativas[v];
 const opcoesMaterias=lista=>[...new Set(lista.map(x=>x.m))].map(m=>`<option value="${m.id}">${esc(m.nome)} (${lista.filter(x=>x.m===m).length})</option>`).join("");
 function moldura(rota,html){
   $("#main").innerHTML=`<div class="rede estudos"><div class="lateral"><nav>${navegacao(rota)}</nav>
-    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital" ${location.hash==="#edital"?'aria-current="page"':""}>${ico("questao")} Edital</a><a href="#plano" ${location.hash==="#plano"?'aria-current="page"':""}>${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a></div>
+    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital" ${location.hash==="#edital"?'aria-current="page"':""}>${ico("questao")} Edital</a><a href="#plano" ${location.hash==="#plano"?'aria-current="page"':""}>${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#como-funciona" ${location.hash==="#como-funciona"?'aria-current="page"':""}>${ico("nota")} Como funciona</a></div>
     <div class="centro">${html}</div><div class="direita">${painelPessoal(estatisticas())}</div></div>`;
 }
 function resumoErros(e){
@@ -744,7 +744,7 @@ function social(id){
   const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
     <div class="lateral"><nav>${navegacao(id)}</nav>
-    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a>
+    <a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
     <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
     ${!grupo&&!unico?vitrine():""}<div class="escolha"><a href="#" ${!grupo?'aria-current="page"':""}>Feed jurídico</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
@@ -848,21 +848,33 @@ function apostilas(id){
 
 // Edital verticalizado e plano de estudos.
 // Os modelos reúnem as matérias usuais de cada carreira; o estudante deve conferir o edital oficial do seu concurso.
+const INFO_RL=["Noções de informática","Raciocínio lógico"];
 const EDITAIS={
-  delegado:{nome:"Delegado de Polícia Civil",desc:"Modelo com as matérias usuais dos concursos de Delegado de Polícia Civil.",
-    materias:["penal","processo-penal","constitucional","administrativo","especial","humanos","civil"],
-    extras:{"Criminologia":["Conceito, objeto e métodos","Escolas criminológicas","Vitimologia"],"Medicina Legal":["Traumatologia forense","Tanatologia","Sexologia forense"]}},
-  analista:{nome:"Analista Judiciário (Área Judiciária)",desc:"Modelo com as matérias usuais dos concursos de Analista Judiciário dos tribunais.",
-    materias:["portugues","constitucional","administrativo","civil","processo-civil","penal","processo-penal","humanos"],
-    extras:{"Legislação do servidor":["Lei 8.112/1990: regime jurídico dos servidores","Lei 9.784/1999: processo administrativo federal"]}},
-  oab:{nome:"Exame da OAB (1ª fase)",desc:"Modelo com as matérias da prova objetiva do Exame de Ordem.",
-    materias:["etica","constitucional","humanos","internacional","tributario","financeiro","administrativo","ambiental","civil","eca","consumidor","empresarial","processo-civil","penal","processo-penal","trabalho","processo-trabalho","previdenciario","eleitoral"],
-    extras:{"Filosofia do Direito":["Correntes do pensamento jurídico","Justiça e direito"]}}
+  delegado:{grupo:"Carreiras policiais",nome:"Delegado de Polícia Civil",materias:["penal","processo-penal","constitucional","administrativo","especial","humanos","civil"],extras:{"Criminologia":["Conceito, objeto e métodos","Escolas criminológicas","Vitimologia"],"Medicina Legal":["Traumatologia forense","Tanatologia","Sexologia forense"]}},
+  investigador:{grupo:"Carreiras policiais",nome:"Investigador / Oficial Investigador de Polícia",materias:["portugues","penal","processo-penal","constitucional","administrativo","especial","humanos"],extras:{"Conhecimentos gerais":INFO_RL.concat(["Criminologia"])}},
+  escrivao:{grupo:"Carreiras policiais",nome:"Escrivão de Polícia",materias:["portugues","penal","processo-penal","constitucional","administrativo","especial","humanos"],extras:{"Conhecimentos gerais":INFO_RL.concat(["Redação oficial"])}},
+  pf:{grupo:"Carreiras policiais",nome:"Polícia Federal (Agente e Escrivão)",materias:["portugues","constitucional","administrativo","penal","processo-penal","especial"],extras:{"Conhecimentos gerais":INFO_RL.concat(["Estatística","Contabilidade"])}},
+  prf:{grupo:"Carreiras policiais",nome:"Policial Rodoviário Federal",materias:["portugues","constitucional","administrativo","penal","processo-penal","humanos","especial"],extras:{"Conhecimentos específicos":["Legislação de trânsito (CTB)","Física aplicada","Noções de informática","Raciocínio lógico"]}},
+  penal_pol:{grupo:"Carreiras policiais",nome:"Policial Penal",materias:["portugues","penal","processo-penal","constitucional","administrativo","especial","humanos"],extras:{"Conhecimentos gerais":INFO_RL}},
+  juiz:{grupo:"Carreiras jurídicas",nome:"Juiz de Direito",materias:["constitucional","administrativo","civil","processo-civil","penal","processo-penal","empresarial","tributario","ambiental","eleitoral","consumidor","eca","humanos"],extras:{"Formação humanística":["Sociologia do Direito","Psicologia judiciária","Ética e estatuto da magistratura","Filosofia do Direito"]}},
+  promotor:{grupo:"Carreiras jurídicas",nome:"Promotor de Justiça",materias:["penal","processo-penal","constitucional","administrativo","civil","processo-civil","eca","consumidor","ambiental","eleitoral","humanos","especial"],extras:{"Ministério Público":["Princípios institucionais do Ministério Público","Lei Orgânica do Ministério Público"]}},
+  defensor:{grupo:"Carreiras jurídicas",nome:"Defensor Público",materias:["constitucional","administrativo","civil","processo-civil","penal","processo-penal","eca","consumidor","humanos","especial"],extras:{"Defensoria Pública":["Princípios institucionais da Defensoria Pública","Lei Complementar 80/1994"]}},
+  procurador:{grupo:"Carreiras jurídicas",nome:"Procurador do Estado ou do Município",materias:["constitucional","administrativo","tributario","financeiro","civil","processo-civil","empresarial","trabalho","processo-trabalho","ambiental","previdenciario"],extras:{"Legislação do ente":["Constituição do Estado ou Lei Orgânica do Município","Estatuto dos servidores do ente"]}},
+  agu:{grupo:"Carreiras jurídicas",nome:"Advocacia-Geral da União",materias:["constitucional","administrativo","tributario","financeiro","civil","processo-civil","empresarial","trabalho","processo-trabalho","previdenciario","ambiental","internacional","penal","processo-penal"],extras:{"Advocacia pública":["Lei Complementar 73/1993"]}},
+  cartorio:{grupo:"Carreiras jurídicas",nome:"Cartórios (Notários e Registradores)",materias:["constitucional","administrativo","civil","processo-civil","empresarial","tributario","penal"],extras:{"Registros públicos":["Lei 6.015/1973 (Registros Públicos)","Lei 8.935/1994 (Notários e Registradores)","Lei 9.492/1997 (Protesto)"]}},
+  analista:{grupo:"Tribunais e administração",nome:"Analista Judiciário (Área Judiciária)",materias:["portugues","constitucional","administrativo","civil","processo-civil","penal","processo-penal","humanos"],extras:{"Legislação do servidor":["Lei 8.112/1990 (regime jurídico dos servidores)","Lei 9.784/1999 (processo administrativo federal)"]}},
+  tecnico:{grupo:"Tribunais e administração",nome:"Técnico Judiciário",materias:["portugues","constitucional","administrativo","processo-civil","processo-penal"],extras:{"Conhecimentos gerais":["Lei 8.112/1990 (regime jurídico dos servidores)"].concat(INFO_RL)}},
+  inss:{grupo:"Tribunais e administração",nome:"Técnico do Seguro Social (INSS)",materias:["portugues","previdenciario","constitucional","administrativo"],extras:{"Conhecimentos gerais":["Ética no serviço público"].concat(INFO_RL)}},
+  fiscal:{grupo:"Área fiscal",nome:"Auditor Fiscal",materias:["portugues","tributario","constitucional","administrativo","financeiro","empresarial","civil"],extras:{"Conhecimentos específicos":["Contabilidade geral","Auditoria","Raciocínio lógico"]}},
+  oab:{grupo:"OAB",nome:"Exame da OAB (1ª fase)",materias:["etica","constitucional","humanos","internacional","tributario","financeiro","administrativo","ambiental","civil","eca","consumidor","empresarial","processo-civil","penal","processo-penal","trabalho","processo-trabalho","previdenciario","eleitoral"],extras:{"Filosofia do Direito":["Correntes do pensamento jurídico","Justiça e direito"]}},
+  personalizado:{grupo:"Monte o seu",nome:"Monte o seu edital",materias:[],extras:{}}
 };
+for(const e of Object.values(EDITAIS))e.desc ||= e.grupo==="Monte o seu"?"Escolha abaixo as matérias que caem na sua prova.":"Modelo com as matérias que costumam aparecer nos editais de "+e.nome+".";
 const chaveExtra=(m,t)=>"x-"+semAcento(m+"-"+t).replace(/[^a-z0-9]+/g,"-");
 function itensEdital(id){
   const ed=EDITAIS[id]; if(!ed)return [];
-  const blocos=ed.materias.map(mid=>MATS.find(m=>m.id===mid)).filter(Boolean).map(m=>({nome:m.nome,id:m.id,itens:m.topicos.map(t=>({k:t.id,t:t.titulo,topico:t,m}))}));
+  const lista=id==="personalizado"?(st.editalMaterias||[]):ed.materias;
+  const blocos=lista.map(mid=>MATS.find(m=>m.id===mid)).filter(Boolean).map(m=>({nome:m.nome,id:m.id,itens:m.topicos.map(t=>({k:t.id,t:t.titulo,topico:t,m}))}));
   for(const [nome,lista] of Object.entries(ed.extras||{}))blocos.push({nome,id:chaveExtra(nome,""),itens:lista.map(t=>({k:chaveExtra(nome,t),t,topico:null}))});
   return blocos;
 }
@@ -872,7 +884,8 @@ function progressoEdital(blocos){
   return {n:itens.length,est,rev,pe:Math.round(100*est/n),pr:Math.round(100*rev/n)};
 }
 function seletorConcurso(atual){
-  return `<select id="concurso" aria-label="Concurso">${Object.entries(EDITAIS).map(([k,e])=>`<option value="${k}" ${k===atual?"selected":""}>${esc(e.nome)}</option>`).join("")}</select>`;
+  const grupos=[...new Set(Object.values(EDITAIS).map(e=>e.grupo))];
+  return `<select id="concurso" aria-label="Concurso">${grupos.map(g=>`<optgroup label="${esc(g)}">${Object.entries(EDITAIS).filter(([,e])=>e.grupo===g).map(([k,e])=>`<option value="${k}" ${k===atual?"selected":""}>${esc(e.nome)}</option>`).join("")}</optgroup>`).join("")}</select>`;
 }
 function linksItem(i){
   const t=i.topico; if(!t)return `<small class="semMat">Sem material no site ainda</small>`;
@@ -880,17 +893,19 @@ function linksItem(i){
   return `<span class="linksItem">${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila</a>`:`<small class="semMat">Apostila em preparação</small>`}${nq?`<a href="#praticar-${t.id}">${nq} questões</a>`:""}</span>`;
 }
 function paginaEdital(){
-  const id=st.edital||"delegado", ed=EDITAIS[id], blocos=itensEdital(id), p=progressoEdital(blocos);
+  const id=EDITAIS[st.edital]?st.edital:"delegado", ed=EDITAIS[id], blocos=itensEdital(id), p=progressoEdital(blocos);
+  const escolhaMaterias=id==="personalizado"?`<section class="ficha"><h3>Matérias do seu edital</h3><div class="escolheMat">${MATS.map(m=>`<label><input type="checkbox" data-mat="${m.id}" ${(st.editalMaterias||[]).includes(m.id)?"checked":""}> ${esc(m.nome)}</label>`).join("")}</div></section>`:"";
   moldura("",`<h1>Edital verticalizado</h1>
     <div class="escolha"><a href="#edital" aria-current="page">Edital</a><a href="#plano">Plano de estudos</a>${seletorConcurso(id)}</div>
     <section class="ficha"><p>${esc(ed.desc)} Confira sempre o edital oficial do seu concurso, porque os conteúdos variam.</p>
       <div class="barras"><div><b>${p.pe}%</b> estudado <small>${p.est} de ${p.n} itens</small><progress max="100" value="${p.pe}"></progress></div>
       <div><b>${p.pr}%</b> revisado <small>${p.rev} de ${p.n} itens</small><progress max="100" value="${p.pr}"></progress></div></div>
-      <a class="ir" href="#plano">Montar meu plano de estudos →</a></section>
+      <a class="ir" href="#plano">Montar meu plano de estudos →</a></section>${escolhaMaterias}
     ${blocos.map(b=>{const q=progressoEdital([b]);return `<details class="ficha blocoEdital" ${q.pe<100?"open":""}><summary><b>${esc(b.nome)}</b><small>${q.est}/${q.n} estudados · ${q.rev} revisados</small></summary>
       <ol>${b.itens.map(i=>`<li><div class="itemEdital"><span>${esc(i.t)}</span>${linksItem(i)}</div>
         <div class="marcas"><label><input type="checkbox" data-marca="estudado" data-k="${i.k}" ${st.estudado[i.k]?"checked":""}> Estudado</label>
         <label><input type="checkbox" data-marca="revisado" data-k="${i.k}" ${st.revisado?.[i.k]?"checked":""}> Revisado</label></div></li>`).join("")}</ol></details>`;}).join("")}`);
+  document.querySelectorAll("[data-mat]").forEach(cb=>cb.onchange=()=>{st.editalMaterias=[...document.querySelectorAll("[data-mat]:checked")].map(x=>x.dataset.mat);salvar();const y=scrollY;paginaEdital();scrollTo(0,y);});
   ligaOrganiza(paginaEdital);
 }
 function ligaOrganiza(redesenha){
@@ -940,7 +955,7 @@ function montaPlano(cfg){
 function paginaPlano(){
   const cfg=st.plano||null;
   const formulario=`<form id="planoForm" class="ficha planoForm"><h3>${cfg?"Ajustar plano":"Monte seu plano"}</h3>
-    <label>Concurso ${seletorConcurso(cfg?.concurso||st.edital||"delegado")}</label>
+    <label>Concurso ${seletorConcurso(EDITAIS[cfg?.concurso]?cfg.concurso:EDITAIS[st.edital]?st.edital:"delegado")}</label>
     <label>Data da prova <input type="date" id="pProva" required min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" value="${cfg?.prova||""}"></label>
     <label>Horas de estudo por dia <input type="number" id="pHoras" min="0.5" max="14" step="0.5" required value="${cfg?.horas||3}"></label>
     <fieldset><legend>Dias em que vai estudar</legend>${DIAS.map((n,i)=>`<label class="dia"><input type="checkbox" value="${i}" ${(cfg?.dias||[1,2,3,4,5,6]).includes(i)?"checked":""}> ${n}</label>`).join("")}</fieldset>
@@ -971,9 +986,69 @@ function paginaPlano(){
     if(!prova||new Date(prova+"T12:00:00")<=new Date()){er.hidden=false;er.textContent="Informe uma data de prova futura.";return;}
     if(!dias.length){er.hidden=false;er.textContent="Escolha pelo menos um dia da semana.";return;}
     if(!(horas>=0.5)){er.hidden=false;er.textContent="Informe as horas por dia.";return;}
+    if($("#concurso").value==="personalizado"&&!(st.editalMaterias||[]).length){er.hidden=false;er.innerHTML='Para usar "Monte o seu edital", escolha antes as matérias na aba <a href="#edital">Edital</a>.';st.edital="personalizado";salvar();return;}
     st.plano={concurso:$("#concurso").value,prova,horas,dias}; st.edital=st.plano.concurso; salvar(); scrollTo(0,0); paginaPlano();};
   ligaOrganiza(paginaPlano);
   const c=$("#concurso"); if(c)c.onchange=null;
+}
+
+// Tela de boas-vindas: quem chega sem estar conectado escolhe entre criar conta, entrar ou seguir como visitante.
+const sessaoSalva=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k));}catch(e){return false;}};
+const escolheuEntrada=()=>{try{return sessionStorage.getItem("aprovadex-entrada")==="1";}catch(e){return true;}};
+const marcaEntrada=()=>{try{sessionStorage.setItem("aprovadex-entrada","1");}catch(e){}};
+const precisaBoasVindas=()=>!!window.AUTH&&!window.AUTH.logado&&!sessaoSalva()&&!escolheuEntrada();
+function boasVindas(){
+  document.body.classList.add("lancador");
+  $("#main").innerHTML=`<section class="lanc" aria-label="Boas-vindas ao Aprovadex">
+    <div class="lancFundo" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="lancConteudo">
+      <div class="lancLogo">${$(".logo svg").outerHTML}<b>Aprovade<span class="mx">x</span></b></div>
+      <h1>Estuda junto,<br>passa <em>junto.</em></h1>
+      <p class="lancSub">Resumos, mapas mentais, questões de concurso e plano de estudos em um só lugar.</p>
+      <p class="gratis">É grátis e sempre será.</p>
+      <div class="lancBotoes">
+        <a class="lancPri" href="#cadastro" data-entrada>Criar conta grátis</a>
+        <a class="lancSec" href="#entrar" data-entrada>Já tenho conta</a>
+      </div>
+      <a class="lancVisita" href="#" data-entrada>Continuar como visitante →</a>
+      <ul class="lancRecursos"><li>${ico("livro")}Apostilas</li><li>${ico("questao")}Questões de bancas</li><li>${ico("raio")}Plano de estudos</li><li>${ico("nota")}Comunidade</li></ul>
+      <a class="lancComo" href="#como-funciona" data-entrada>Como funciona o Aprovadex</a>
+    </div></section>`;
+}
+function comoFunciona(){
+  moldura("",`<article class="comoFunciona">
+    <h1>Como funciona o Aprovadex</h1>
+    <section class="ficha carta">
+      <h2>Uma palavra de quem criou o Aprovadex</h2>
+      <p>Quem já se preparou para um concurso público, para o Exame da OAB, para o ENEM ou para as provas da faculdade sabe que o caminho é longo e, muitas vezes, solitário. São horas de leitura, cadernos cheios, dúvidas que aparecem tarde da noite e a sensação de que ninguém vê o esforço que está sendo feito.</p>
+      <p>O Aprovadex nasceu para tornar essa batalha menos árdua. A proposta é simples: reunir em um só lugar resumos, mapas mentais, questões e ferramentas de organização, e aproximar pessoas que estão na mesma caminhada. Concurseiros, oabeiros, vestibulandos e estudantes de Direito podem trocar dúvidas, dividir materiais e torcer uns pelos outros.</p>
+      <p>Por isso, o Aprovadex é grátis e sempre será. Um bom material de estudo não deveria depender do tamanho do bolso de ninguém.</p>
+      <p>Bons estudos, e conte com a gente. Afinal, quem estuda junto passa junto.</p>
+      <p class="assina">Administração do Aprovadex</p>
+    </section>
+    <section class="ficha"><h2>Comece em seis passos</h2><ol class="passosComo">
+      <li><b>Crie sua conta ou entre como visitante.</b> Com conta, seu progresso fica salvo e acompanha você em qualquer aparelho. Como visitante, tudo funciona, mas o progresso fica só neste navegador. <a href="#cadastro">Criar conta</a></li>
+      <li><b>Escolha seu concurso no Edital.</b> O edital verticalizado mostra as matérias e os tópicos da carreira, com o que você já estudou e revisou. <a href="#edital">Abrir o Edital</a></li>
+      <li><b>Monte seu plano de estudos.</b> Informe a data da prova e as horas disponíveis, e o site distribui os tópicos pela semana, com tempo para revisão. <a href="#plano">Montar o plano</a></li>
+      <li><b>Estude pelas apostilas.</b> Cada tópico tem resumo, base legal, referência bibliográfica e mapa mental, e pode ser salvo em PDF. <a href="#apostilas">Ver apostilas</a></li>
+      <li><b>Resolva questões.</b> Há questões de provas de bancas como Cebraspe e FGV e questões autorais, todas com comentário. O que você errar vai para o caderno de erros, com revisões programadas. <a href="#questoes">Resolver questões</a></li>
+      <li><b>Participe da comunidade.</b> Publique dúvidas, resumos e conquistas, e ajude quem está começando. <a href="#comunidade">Abrir a comunidade</a></li>
+    </ol></section>
+    <section class="ficha"><h2>Perguntas frequentes</h2>
+      <details><summary>O Aprovadex é pago?</summary><p>Não. É grátis e sempre será. Não há planos pagos nem conteúdo bloqueado.</p></details>
+      <details><summary>Preciso criar conta?</summary><p>Não é obrigatório. A conta serve para guardar seu progresso em qualquer aparelho e para publicar na comunidade.</p></details>
+      <details><summary>De onde vêm as questões?</summary><p>As questões de bancas foram transcritas das provas e dos gabaritos definitivos publicados pelas próprias organizadoras, com a indicação da banca, do órgão, do cargo e do ano. As demais são autorais do Aprovadex e vêm identificadas como tal.</p></details>
+      <details><summary>Quais dados meus ficam guardados?</summary><p>Nome de exibição, e-mail e o seu progresso de estudo. O e-mail não aparece para ninguém. Veja a <a href="#privacidade">política de privacidade</a>.</p></details>
+      <details><summary>Encontrei um erro. Como aviso?</summary><p>Escreva para <a href="mailto:contato.aprovadex@gmail.com">contato.aprovadex@gmail.com</a>. Toda correção é bem-vinda.</p></details>
+    </section>
+    <section class="ficha avisos"><h2>Avisos importantes</h2><ul>
+      <li>O Aprovadex é um material de apoio ao estudo. Ele não substitui a leitura da legislação, do edital oficial do seu concurso e das obras de referência.</li>
+      <li>Os textos legais devem ser conferidos na fonte oficial, como o portal planalto.gov.br, pois a legislação muda com frequência.</li>
+      <li>O Aprovadex não tem vínculo com bancas organizadoras, órgãos públicos, a OAB ou o INEP. Os modelos de edital reúnem matérias usuais de cada carreira e não reproduzem nenhum edital específico.</li>
+      <li>As obras doutrinárias citadas pertencem aos respectivos autores e editoras. Os resumos são elaborados pelo Aprovadex e indicam a referência consultada.</li>
+      <li>O site não promete aprovação. O resultado depende da dedicação de cada estudante, e é justamente nisso que queremos ajudar.</li>
+    </ul></section>
+  </article>`);
 }
 
 const GOOGLE_G=`<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>`;
@@ -1007,7 +1082,7 @@ function telaAcesso(criar){
       <h2>${criar?"Crie sua conta":"Bem-vindo de volta"}</h2>
       <p class="sub">${criar?"Leva menos de um minuto e é gratuito.":"Entre para continuar de onde parou."}</p>
       ${formulario}
-      <a class="visitar" href="#">Continuar como visitante →</a>
+      <a class="visitar" href="#" data-entrada>Continuar como visitante →</a>
       <small>Sem conta, seu progresso fica salvo só neste navegador.</small>
     </div></section>`;
   const ver=$(".verSenha");
@@ -1030,9 +1105,12 @@ function render() {
   const estudo=treino||id==="erros";
   const rota=id.startsWith("flashcards")?"flashcards":id.startsWith("praticar-")?"questoes":estudo?"erros":id;
   const desafio=id==="desafio"||id.startsWith("desafio-");
+  document.body.classList.remove("lancador");
+  if(!id&&precisaBoasVindas()){boasVindas();return;}
+  const como=id==="como-funciona";
   const apost=id==="apostilas"||id.startsWith("apostila-");
   const organiza=id==="edital"||id==="plano";
-  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-") || apost || organiza;
+  const rede = acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil"].includes(id) || id.startsWith("post-") || apost || organiza || como;
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="perfil"||id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
@@ -1042,6 +1120,7 @@ function render() {
   else if(id==="erros")errosPagina();
   else if(treino)treinoPagina(id);
   else if(desafio)desafioAmigos(id);
+  else if(como)comoFunciona();
   else if(organiza)(id==="edital"?paginaEdital:paginaPlano)();
   else if(apost)apostilas(id);
   else if (rede) social(id);
@@ -1134,6 +1213,8 @@ async function conta(acao) {
 }
 $("#main").addEventListener("focusout", () => { if (com.pend) setTimeout(() => { if (com.pend) desenhaFeed(); }, 0); });
 $("#main").addEventListener("click", async e => {
+  const en = e.target.closest("[data-entrada]");
+  if (en) { marcaEntrada(); if (en.getAttribute("href") === "#" && !location.hash.slice(1)) { e.preventDefault(); render(); scrollTo(0, 0); return; } }
   const ct = e.target.closest("button[data-conta]");
   if (ct) { conta(ct.dataset.conta); return; }
   const lb = e.target.closest("button[data-l=criar]");
