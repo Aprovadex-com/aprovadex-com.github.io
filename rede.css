@@ -388,3 +388,15 @@ body.lancador .top,body.lancador #rodas,body.lancador .rodape,body.lancador asid
 @media(max-width:540px){.foco nav{gap:6px}.foco nav a{font-size:12px}.linhaLivro{flex-wrap:wrap}#rodas a{font-size:10px}.foco .ficha{padding:15px}.foco .placares strong{font-size:18px}}
 .estante h4.assunto{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--h);margin:18px 0 6px}.estante h4.assunto:first-of-type{margin-top:8px}
 .escolha{flex-wrap:wrap;row-gap:8px}@media (max-width:700px){.escolha a{white-space:nowrap}.escolha select{flex:1 0 100%;max-width:100%;margin-left:0}}
+
+.explica h4{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--h);margin:14px 0 4px}
+.explica p{margin:0 0 6px;line-height:1.55}
+.explica .exemploCard{background:var(--soft);border-radius:12px;padding:2px 12px 6px;margin:10px 0}
+.explica .naProva{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 12px 12px 0;padding:2px 12px 6px;margin:10px 0}
+.explica small{display:block;color:var(--mute);margin:4px 0 8px}
+.explica>a{display:inline-block;margin:4px 0 10px;font-weight:650}
+.motivos{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.motivos small{width:100%;color:var(--mute);font-weight:650}
+.rede .motivos button[data-motivo],.motivos button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.rede .motivos button[aria-pressed="true"],.motivos button[aria-pressed="true"]{background:var(--h);border-color:var(--h);color:#fff}
+.fracos .assuntoDia{margin-top:10px}
