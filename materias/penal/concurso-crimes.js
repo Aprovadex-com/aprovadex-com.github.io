@@ -2,7 +2,7 @@
 TOPICO("penal-concurso-crimes", {
   status: "pronto",
   base: "Código Penal, arts. 69 a 76 e 119",
-  doutrina: "CP IURIS. Direito Penal: parte geral. 6. ed. Brasília: CP Iuris, 2025, cap. 19; MASSON, Cleber. Direito Penal: parte geral. v. 1. 20. ed. 2026.",
+  doutrina: "ARAÚJO, Fábio Roque. Curso de Direito Penal: parte geral. 2. ed. Salvador: Juspodivm, 2019; BITENCOURT, Cezar Roberto. Tratado de Direito Penal. 25. ed. São Paulo: Saraiva, 2019; BRUNO, Aníbal. Comentários ao Código Penal. v. II. Rio de Janeiro: Forense, 1969; CAPEZ, Fernando. Curso de Direito Penal: parte geral. 9. ed. São Paulo: Saraiva, 2005; CARVALHO FILHO, Aloysio de. Comentários ao Código Penal. v. IV. Rio de Janeiro: Forense, 1953; CUNHA, Rogério Sanches. Manual de Direito Penal: parte geral. 4. ed. Salvador: Juspodivm, 2016; ESTEFAM, André. Direito Penal: parte geral. São Paulo: Saraiva, 2010; GONÇALVES, Victor Eduardo Rios; BALTAZAR JUNIOR, José Paulo. Legislação Penal Especial. 2. ed. São Paulo: Saraiva, 2016; HUNGRIA, Nelson; FRAGOSO, Heleno Cláudio. Comentários ao Código Penal. v. I. 5. ed. Rio de Janeiro: Forense, 1977-1978; LISZT, Franz von. Tratado de Direito Penal Alemão. t. I. Campinas: Russell, 2003; MIRABETE, Julio Fabbrini. Manual de Direito Penal. 23. ed. São Paulo: Atlas, 2006; REALE JÚNIOR, Miguel. Teoria do delito. 2. ed. São Paulo: Revista dos Tribunais, 2000; MASSON, Cleber. Direito Penal: parte geral (arts. 1º a 120). v. 1. 20. ed. Rio de Janeiro: Método, 2026.",
   resumo: `
 <h3>1. Ideia geral</h3>
 <p>Há concurso de crimes quando o mesmo agente pratica duas ou mais infrações penais. O problema é saber <b>como somar as penas</b>. O CP usa dois sistemas:</p>

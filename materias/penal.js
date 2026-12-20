@@ -33,6 +33,11 @@ window.TOPICO = window.TOPICO || function (id, dados) {
     { id: "penal-punibilidade", titulo: "Extinção da punibilidade e prescrição", status: "pendente" },
     { id: "penal-pessoa", titulo: "Crimes contra a pessoa", status: "pendente" },
     { id: "penal-patrimonio", titulo: "Crimes contra o patrimônio", status: "pendente" },
-    { id: "penal-adm", titulo: "Crimes contra a administração pública", status: "pendente" }
+    { id: "penal-dignidade-sexual", titulo: "Crimes contra a dignidade sexual", status: "pendente" },
+    { id: "penal-familia", titulo: "Crimes contra a família", status: "pendente" },
+    { id: "penal-incolumidade", titulo: "Crimes contra a incolumidade pública e a paz pública", status: "pendente" },
+    { id: "penal-fe-publica", titulo: "Crimes contra a fé pública", status: "pendente" },
+    { id: "penal-adm", titulo: "Crimes contra a administração pública", status: "pendente" },
+    { id: "penal-outros", titulo: "Propriedade imaterial, organização do trabalho, sentimento religioso e Estado Democrático de Direito", status: "pendente" }
   ]
 });
