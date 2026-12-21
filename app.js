@@ -257,9 +257,10 @@ function painel(){
         <div><b>${e.feitas.length}</b><span>questões respondidas</span></div>
         <div><b>${e.xp}</b><span>XP</span></div>
         <div><b>${e.sequencia}<i class="chama">🔥</i></b><span>dias seguidos</span></div>
+        <div><b>${e.feitas.length>=10?pct+"%":"—"}</b><span>${e.feitas.length>=10?"de acerto":"acerto (após 10 questões)"}</span></div>
       </div>
     </div>
-    <div class="ring" style="--p:${pct||0}"><div><b>${pct==null?"–":pct+"%"}</b><span>de acertos</span></div></div>
+    <a class="ring metaRing ${e.hoje>=5?"cumprida":""}" href="#questoes" style="--p:${Math.min(100,e.hoje*20)}" aria-label="Meta do dia: ${Math.min(e.hoje,5)} de 5 questões"><div>${e.hoje>=5?`<b>✓</b><span>Meta cumprida</span>`:`<b>${e.hoje}<i>/5</i></b><span>questões hoje</span><small>Meta do dia</small>`}</div></a>
   </div></section>
   <section class="sec"><div class="sin">
     <h3 class="tit">Para onde vamos hoje?</h3>

@@ -840,3 +840,11 @@ body.modoFoco #modoFocoBtn{background:var(--navy2);color:#fff;border-color:var(-
 .heroEdital p b{color:#fff}
 @media(max-width:600px){.seletoresEdital{grid-template-columns:1fr}}
 .heroStats strong small{display:inline!important;margin:0}
+.metaRing{text-decoration:none;color:#fff;transition:transform .2s}
+.metaRing:hover{transform:scale(1.03)}
+.metaRing b i{font-style:normal;font-size:.55em;color:var(--onmute)}
+.metaRing small{display:block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffb59f}
+.metaRing.cumprida{background:conic-gradient(var(--ok) 100%,#ffffff1f 0);box-shadow:0 0 60px #3fd39b44}
+.metaRing.cumprida b{color:#3fd39b}
+@media(max-width:700px){.painelHero .metaRing{display:grid;width:120px;justify-self:start}.painelHero .metaRing b{font-size:30px}.painelHero .kpis{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:700px){.painelHero .metaRing{width:150px}.painelHero .metaRing span{font-size:12px}.painelHero .metaRing small{font-size:9.5px}}
