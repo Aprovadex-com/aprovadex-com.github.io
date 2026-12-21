@@ -551,7 +551,7 @@ function vitrine(){
   const erros=caderno(estatisticas()).filter(x=>x.nivel<5);
   const revisar=erros.find(vencida), item=revisar||erros[0];
   const nome=(window.AUTH?.nome||st.apelido||"").trim().split(/\s/)[0];
-  const atalhos=[["plano","raio","Plano"],["meu-edital","livro","Meu edital"],["legislacao","lei","Legislação"],["erros","nota","Revisões"]];
+  const atalhos=[["meu-edital-cronograma","raio","Cronograma"],["meu-edital","livro","Meu edital"],["legislacao","lei","Legislação"],["erros","nota","Revisões"]];
   return `<section class="vitrine">
     <div class="capaEstudo">
       <svg class="paisagem" viewBox="0 0 360 210" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -577,12 +577,12 @@ function vitrine(){
         <div class="dataDia">${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</div>
         <h1>${nome?"Olá, "+esc(nome)+"!":"Vamos estudar?"}</h1>
         <p>${item?esc(item.t.titulo):"Estuda junto, passa junto."}</p>
-      <a class="seguirEstudo" href="${revisar?"#revisar":item?"#post-"+item.t.id:st.plano?"#plano":"#questoes"}">${revisar?"Revisar agora":item?"Reforçar teoria":st.plano?"Ver plano de hoje":"Praticar questões"} →</a>
+      <a class="seguirEstudo" href="${revisar?"#revisar":item?"#post-"+item.t.id:st.plano?"#meu-edital-cronograma":"#questoes"}">${revisar?"Revisar agora":item?"Reforçar teoria":st.plano?"Ver cronograma de hoje":"Praticar questões"} →</a>
       </div>
     </div>
     <nav class="vias" aria-label="Atalhos de estudo">${atalhos.map(([id,i,t])=>`<a href="#${id}">${ico(i)}${t}</a>`).join("")}
       <details><summary>••• <span>Mais</span></summary><div>
-      <a href="#edital">Edital</a><a href="#apostilas">Apostilas</a><a href="#desafio">Desafiar amigos</a><a href="#como-funciona">Como funciona</a></div></details>
+      <a href="#meu-edital-programa">Conteúdo do edital</a><a href="#apostilas">Apostilas</a><a href="#desafio">Desafiar amigos</a><a href="#como-funciona">Como funciona</a></div></details>
     </nav></section>`;
 }
 
@@ -624,7 +624,7 @@ const rotulo=(q,v)=>q.tipo==="ce"?(v?"Certo":"Errado"):q.alternativas[v];
 const opcoesMaterias=lista=>[...new Set(lista.map(x=>x.m))].map(m=>`<option value="${m.id}">${esc(m.nome)} (${lista.filter(x=>x.m===m).length})</option>`).join("");
 function moldura(rota,html){
   $("#main").innerHTML=`<div class="rede estudos"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao(rota)}</nav>
-    <a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital" ${location.hash==="#edital"?'aria-current="page"':""}>${ico("questao")} Edital</a><a href="#plano" ${location.hash==="#plano"?'aria-current="page"':""}>${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#como-funciona" ${location.hash==="#como-funciona"?'aria-current="page"':""}>${ico("nota")} Como funciona</a></div>
+    <a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#meu-edital-programa">${ico("questao")} Conteúdo do edital</a><a href="#meu-edital-cronograma">${ico("raio")} Cronograma</a><a href="#plano" ${location.hash==="#plano"?'aria-current="page"':""}>${ico("nota")} Enviar meu edital</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#como-funciona" ${location.hash==="#como-funciona"?'aria-current="page"':""}>${ico("nota")} Como funciona</a></div>
     <div class="centro">${html}</div><div class="direita">${painelPessoal(estatisticas())}</div></div>`;
 }
 function resumoErros(e){
@@ -1154,7 +1154,7 @@ for(const [sigla,nome,estado,url] of policias){
     certames[sigla+modelo]={nome:nome+" · "+cargo+" (pré-edital)",modelo,url,prova:""};
   }
 }
-const portal=id=>certames[id]?.municipal?"":certames[id]?.url||"https://conhecimento.fgv.br/concursos/"+id;
+const portal=id=>!certames[id]||certames[id].municipal?"":certames[id].url||"https://conhecimento.fgv.br/concursos/"+id;
 const cacheAlvo=new Map();
 function modulosAlvo(id){
   if(cacheAlvo.has(id))return cacheAlvo.get(id);
@@ -1228,11 +1228,11 @@ function paginaAlvos(){
     ${blocos.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}</details>
     <p>${c.ids.size} aulas relacionadas disponíveis. Os blocos sem aula continuam no cronograma para estudo com material externo.</p>
     <div class="filtros"><a target="_blank" rel="noopener" href="${portal(id)}">Edital oficial ↗</a>
-    ${dias>0?`<a class="ir" href="#planejar-${id}">Montar plano →</a>`:""}</div></article>`;
+    ${dias>0?`<a class="ir" href="#meu-edital-cronograma" data-foco="${id}">Montar cronograma →</a>`:""}</div></article>`;
   }).join("");
   moldura("alvos",`<h1>Alvos do momento</h1>
   <p class="base">Escolha seu concurso e monte uma rotina com revisões.</p>
-  ${atual?`<section class="ficha"><small>Seu foco atual</small><h3>${esc(atual.nome)}</h3><div class="links"><a href="#plano">Agenda diária</a><a href="#edital">Programa</a><a href="#questoes">Questões</a><a href="#flashcards">Flashcards</a><button class="btn" id="sairAlvo">Mostrar todas as matérias</button></div></section>`:""}
+  ${atual?`<section class="ficha"><small>Seu foco atual</small><h3>${esc(atual.nome)}</h3><div class="links"><a href="#meu-edital-cronograma">Cronograma</a><a href="#meu-edital-programa">Conteúdo</a><a href="#questoes">Questões</a><a href="#flashcards">Flashcards</a><button class="btn" id="sairAlvo">Mostrar todas as matérias</button></div></section>`:""}
   <h2>PC-TO · Editais publicados</h2>
   <p class="base">Editais nº 1 de 17/12/2026 · Inscrições e pedidos de isenção previstos de 11/01/2027 às 10h até 01/02/2027 às 18h (Brasília). Confira retificações no Cebraspe.</p>
   ${cartoes(true)}
@@ -1244,15 +1244,14 @@ function paginaAlvos(){
       const id=sigla+modelo, areas=modulosAlvo(id);
       return `<details><summary>${cargo} · ${areas.length} áreas</summary>
         ${areas.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}
-        <a class="ir" href="#planejar-${id}">Montar plano de ${cargo} →</a></details>`;
+        <a class="ir" href="#meu-edital-cronograma" data-foco="${id}">Montar cronograma de ${cargo} →</a></details>`;
     }).join("")}
     <a href="${url}" target="_blank" rel="noopener">Portal oficial ↗</a></article>`).join("")}
-  <h2>Prefeitura de Silvânia-GO</h2><p class="base">Concurso Público 01/2026 · ${Object.values(certames).filter(c=>c.municipal).length} cargos de nível fundamental, médio e superior. Conteúdo conforme o Anexo III. Confira datas e retificações no edital.</p>
-  <article class="ficha alvo">${["superior","médio","fundamental"].map(n=>{const ids=Object.keys(certames).filter(id=>certames[id].municipal&&certames[id].nome.includes("nível "+n));
-    return `<details><summary>Nível ${n} · ${ids.length} cargos</summary>${ids.map(id=>`<p><a href="#meu-edital-cronograma" data-foco="${id}">${esc(cargoDe(id).replace(/ \(nível [^)]+\)/,""))} →</a></p>`).join("")}</details>`;}).join("")}</article>
+  <h2>Prefeitura de Silvânia-GO</h2><p class="base">Concurso Público 01/2026 · Cargos de perfil jurídico. Conteúdo conforme o Anexo III. Confira datas e retificações no edital.</p>
+  <article class="ficha alvo">${Object.keys(certames).filter(id=>certames[id].municipal).map(id=>`<p><a href="#meu-edital-cronograma" data-foco="${id}">${esc(cargoDe(id))} →</a></p>`).join("")}<small>Analista de Controle Interno inclui auditoria governamental. Fiscal de Serviços Públicos inclui o Código de Posturas e a fiscalização de obras.</small></article>
   <h2>Editais da FGV</h2><p class="base">Seleção conferida em 20/12/2026. As datas são previstas. Confira inscrições e retificações na banca.</p>
   ${cartoes(false)}
-  <section class="ficha"><h3>Outro concurso?</h3><p>Envie seu próprio edital ou escolha um modelo por carreira.</p><a href="#plano">Abrir plano de estudos →</a></section>`);
+  <section class="ficha"><h3>Outro concurso?</h3><p>Envie seu próprio edital ou escolha um modelo por carreira.</p><a href="#plano">Enviar meu edital →</a> · <a href="#meu-edital-cronograma">Modelos por carreira →</a></section>`);
   document.querySelectorAll("[data-foco]").forEach(a=>a.onclick=()=>{st.foco=st.edital=a.dataset.foco;salvar();});
   if($("#sairAlvo"))$("#sairAlvo").onclick=()=>{mudarAlvo(null);salvar();paginaAlvos();};
 }
@@ -1424,7 +1423,8 @@ function meuEdital(aba){
   if($("#abrirLista"))$("#abrirLista").onclick=()=>{st.edital=id;salvar();};
   if(aba==="livros")ligarLivros(id,()=>meuEdital(aba));
   if(aba==="grupos")ligarGrupos(id);
-  if(aba==="cronograma"||aba==="programa"){ligaOrganiza(()=>meuEdital(aba));ligaFormCrono(()=>meuEdital(aba));}
+  if(aba==="cronograma"||aba==="programa"){ligaOrganiza(()=>meuEdital(aba));ligaFormCrono(()=>meuEdital(aba));
+    document.querySelectorAll("[data-mat]").forEach(cb=>cb.onchange=()=>{st.editalMaterias=[...document.querySelectorAll("[data-mat]:checked")].map(x=>x.dataset.mat);salvar();const y=scrollY;meuEdital(aba);scrollTo(0,y);});}
   if(aba!=="textos")return;
   function listar(){
     $("#textosFoco").innerHTML=(d.textos||[]).map((x,i)=>`<article><small>${esc(x.tipo)} · ${esc(x.assunto||"Geral")}</small><h3>${esc(x.titulo)}</h3><p class="mensagem">${esc(x.corpo)}</p>
@@ -1591,7 +1591,8 @@ function formCrono(cfg){
     <label>3. Data da prova ou da sua meta <input type="date" id="cProva" required min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" value="${cfg?.prova||certames[atual]?.prova||""}"></label>
     <label>4. Horas de estudo por dia <input type="number" id="cHoras" min="1" max="14" step="0.5" required value="${cfg?.horas||2}"></label>
     <fieldset><legend>5. Dias em que vai estudar</legend>${DIAS.map((n,i)=>`<label class="dia"><input type="checkbox" value="${i}" ${(cfg?.dias||[1,2,3,4,5,6]).includes(i)?"checked":""}> ${n}</label>`).join("")}</fieldset>
-    <p class="erro" id="cErro" hidden></p><button class="ir">${cfg?"Atualizar cronograma":"Gerar cronograma"}</button></form>`;
+    <p class="erro" id="cErro" hidden></p><button class="ir">${cfg?"Atualizar cronograma":"Gerar cronograma"}</button>
+    <small>Seu concurso não está na lista? <a href="#plano">Envie o seu edital</a> e depois escolha "Monte o seu" e "Meu edital importado".</small></form>`;
 }
 function ligaFormCrono(redesenha){
   const f=$("#cronoForm"); if(!f)return;
@@ -1608,7 +1609,7 @@ function ligaFormCrono(redesenha){
     if(!prova||new Date(prova+"T12:00:00")<=new Date())return falha("Informe uma data futura.");
     if(!dias.length)return falha("Escolha pelo menos um dia da semana.");
     if(!(horas>=1))return falha("Informe pelo menos 1 hora por dia.");
-    if(concurso==="personalizado"&&!(st.editalMaterias||[]).length)return falha('Escolha antes as matérias na aba <a href="#edital">Edital</a>.');
+    if(concurso==="personalizado"&&!(st.editalMaterias||[]).length)return falha('Escolha antes as matérias na aba <a href="#meu-edital-programa">Conteúdo</a>.');
     if(concurso==="importado"&&!blocosImportados().length)return falha('Importe antes o seu edital em <a href="#plano">Plano de estudos</a>.');
     mudarAlvo(concurso);
     st.plano={concurso,prova,horas,dias,edital26:true}; st.foco=st.edital=concurso; salvar();
@@ -1640,7 +1641,8 @@ function cronogramaCorpo(id){
 function programaCorpo(id){
   const blocos=itensEdital(id), p=progressoEdital(blocos);
   const comMat=blocos.flatMap(b=>b.itens).filter(i=>materiaisItem(i).length).length;
-  return `<section class="ficha"><h3>Conteúdo programático</h3><p>${p.n} itens no edital, ${comMat} com explicação e apostila no site. Os demais aparecem com a indicação de material externo.</p>
+  const escolha=id==="personalizado"?`<section class="ficha"><h3>Matérias do seu edital</h3><div class="escolheMat">${MATS.map(m=>`<label><input type="checkbox" data-mat="${m.id}" ${(st.editalMaterias||[]).includes(m.id)?"checked":""}> ${esc(m.nome)}</label>`).join("")}</div></section>`:"";
+  return `${escolha}<section class="ficha"><h3>Conteúdo programático</h3><p>${p.n} itens no edital, ${comMat} com explicação e apostila no site. Os demais aparecem com a indicação de material externo.</p>
     ${portal(id)?`<a href="${portal(id)}" target="_blank" rel="noopener">${certames[id].modelo?"Portal oficial":"Edital oficial"} ↗</a>`:""}
     <progress max="100" value="${p.pe}"></progress><small>${p.est} de ${p.n} estudados</small></section>
     ${blocos.map(b=>{const q=progressoEdital([b]);return `<details class="ficha blocoEdital"><summary><b>${esc(b.nome)}</b><small>${q.est}/${q.n} estudados</small></summary>
@@ -1765,7 +1767,8 @@ function paginaPlano(escolhido=""){
       <p class="base">${certames[cfg.concurso]?"Cada bloco prevê 60 minutos de estudo e 15 de revisão a partir do próximo dia de estudo disponível. ":""}O plano se reorganiza sozinho, ao marcar um item como estudado aqui, no edital ou na apostila, ele sai da agenda e os seguintes avançam.</p></section>
       ${semanas.map((s,i)=>`<details class="ficha semana" ${i<2?"open":""}><summary><b>Semana de ${s.ini.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</b><small>${(()=>{const it=s.dias.flatMap(d=>d.itens.filter(x=>!x.parcial));const n=t=>it.filter(x=>x.tipo===t).length;return [n("estudo")&&n("estudo")+" para estudar",n("revisão")&&n("revisão")+" revisões",n("questões")&&n("questões")+" rodadas de questões"].filter(Boolean).join(" · ")||"Reta final";})()}</small></summary>${s.dias.map(diaHtml).join("")}</details>`).join("")}`;
   }
-  moldura("",`<h1>Plano de estudos</h1>
+  if(cfg)corpo=`<section class="ficha"><h3>Seu cronograma está em Meu edital</h3><p>O cronograma diário, com teoria, questões e revisões, fica na aba Cronograma do Meu edital.</p><a class="ir" href="#meu-edital-cronograma">Abrir cronograma →</a></section>`;
+  moldura("",`<h1>Enviar meu edital</h1><p class="base">Envie o conteúdo programático do seu concurso. Depois de gerar, o cronograma aparece em Meu edital.</p>
     <div class="escolha" style="flex-wrap:wrap"><a href="#meu-edital">Meu edital</a><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
     ${alvo?`<section class="ficha"><h3>${esc(alvo.nome)}</h3><p>${alvo.modelo?"Trilha preliminar. Escolha uma data para concluir os estudos. Ajuste":"Ajuste a data,"} os dias e a carga horária. Ao gerar o plano, o feed, as apostilas, as questões e os flashcards passam a mostrar temas relacionados a este edital. Isso substitui o plano ativo e preserva seu histórico.</p><a href="#alvos">← Outros alvos</a></section>`:caixaImportacao()}
     ${novoEdital?`<p class="ficha">O conteúdo da PC-TO foi atualizado. Seu plano ainda usa a data escolhida no pré-edital. <a href="#planejar-${cfg.concurso}">Refazer com a data do edital →</a></p>`:""}
@@ -1783,7 +1786,7 @@ function paginaPlano(escolhido=""){
       catch(x){er.hidden=false;er.textContent=x.message;$("#importar").open=true;return;}
     }
     mudarAlvo($("#concurso").value);
-    st.plano={concurso:$("#concurso").value,prova,horas,dias,edital26:true}; st.foco=st.edital=st.plano.concurso; salvar(); if(alvo){location.replace("#plano");return;} scrollTo(0,0); paginaPlano();};
+    st.plano={concurso:$("#concurso").value,prova,horas,dias,edital26:true}; st.foco=st.edital=st.plano.concurso; salvar(); location.hash="#meu-edital-cronograma";};
   ligaOrganiza(paginaPlano);
   if(alvo)$("#concurso").disabled=true;
   else{
@@ -2018,6 +2021,9 @@ function render() {
   const simulacao=/^(?:editar-social|(?:pessoas|pessoa|seguidores|seguindo|chat|mensagens|avisos)(?:-(?:eu|lara|caio|bia)){0,2})$/.test(id);
   if(simulacao){location.replace("#alvos");return;}
   const planejar=id.startsWith("planejar-")&&Object.hasOwn(certames,id.slice(9));
+  // Edital e cronograma ficam reunidos em Meu edital.
+  if(planejar){st.foco=st.edital=id.slice(9);salvar();location.replace("#meu-edital-cronograma");return;}
+  if(id==="edital"){location.replace("#meu-edital-programa");return;}
   const alvos=planejar||id==="alvos";
   const rede = alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como;
   document.body.classList.toggle("social",rede);

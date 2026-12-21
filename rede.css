@@ -637,3 +637,5 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
 .foco .sessao label{display:block}
 .foco .sessao label input{vertical-align:-3px;margin-right:6px}
 .foco .semana summary{display:block}
+.rede .meta{color:light-dark(var(--h),#fff)}
+.rede .meta p,.rede .meta small{color:light-dark(var(--mute),#cad7f4)}
