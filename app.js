@@ -1378,7 +1378,7 @@ async function salaGrupo(gid){
 function meuEdital(aba){
   const id=destinoFoco(),d=lerFoco(id), blocos=itensEdital(id),p=progressoEdital(blocos);
   const assuntos=blocos.flatMap(b=>b.itens.map(i=>({...i,materia:b.nome})));
-  const abas=[["inicio","Visão geral"],["textos","Caderno"],["livros","Apostilas"],["grupos","Grupos"]];
+  const abas=[["inicio","Visão geral"],["cronograma","Cronograma"],["programa","Conteúdo"],["textos","Caderno"],["livros","Apostilas"],["grupos","Grupos"]];
   const livro=t=>`<div class="linhaLivro"><a href="#apostila-${t.id}">${esc(t.titulo)}</a>${botaoApostila(t,id)}</div>`;
   let corpo="";
   if(aba==="textos"){
@@ -1393,14 +1393,16 @@ function meuEdital(aba){
       <a href="#apostilas">Explorar todas as apostilas →</a></section>
       ${blocos.map(b=>{const pr=b.itens.filter(i=>i.topico?.status==="pronto");return pr.length?`<details class="ficha"><summary>${esc(b.nome)} · ${pr.length}</summary>${pr.map(i=>livro(i.topico)).join("")}</details>`:"";}).join("")}`;
   }else if(aba==="grupos")corpo=fichaGrupo(id);
+  else if(aba==="cronograma")corpo=cronogramaCorpo(id);
+  else if(aba==="programa")corpo=programaCorpo(id);
   else{
     const proximo=assuntos.find(i=>!st.estudado[i.k]);
     const erros=caderno(estatisticas()).filter(x=>vencida(x)&&assuntos.some(i=>i.k===x.t.id));
-    corpo=`<section class="ficha"><h3>Seu progresso</h3>
+    corpo=`${hojeResumo()}<section class="ficha"><h3>Seu progresso</h3>
       <div class="placares"><div><strong>${p.est}/${p.n}</strong>Estudados</div><div><strong>${p.rev}</strong>Revisados</div><div><strong>${erros.length}</strong>Erros para hoje</div></div>
       <progress max="100" value="${p.pe}"></progress>
       ${proximo?`<p>Próximo tópico · ${esc(proximo.materia)}</p><h3>${esc(proximo.t)}</h3>${linksItem(proximo)}`:p.n?"<p>Todos os tópicos foram estudados.</p>":"<p>Configure as matérias ou importe o edital no plano de estudos.</p>"}
-      <div class="links"><a href="#edital" id="abrirLista">Ver tópicos</a><a href="#plano">Plano de estudos</a><a href="#erros">Caderno de erros</a></div>
+      <div class="links"><a href="#meu-edital-programa">Ver conteúdo</a><a href="#meu-edital-cronograma">Cronograma</a><a href="#erros">Caderno de erros</a></div>
       ${st.plano?.concurso===id?`<p>Prova em ${dataBR(st.plano.prova+"T12:00:00")} · ${st.plano.horas} h por dia</p>`:st.plano?"<small>O plano ativo é de outro concurso. Trocar o foco mantém seu cronograma.</small>":""}</section>
       <section class="ficha"><h3>Meu material</h3><div class="links"><a href="#meu-edital-textos">${d.textos?.length||0} textos</a><a href="#meu-edital-livros">${d.livros?.length||0} apostilas salvas</a><a href="#meu-edital-grupos">Estudar com amigos →</a></div></section>`;
   }
@@ -1410,6 +1412,7 @@ function meuEdital(aba){
   if($("#abrirLista"))$("#abrirLista").onclick=()=>{st.edital=id;salvar();};
   if(aba==="livros")ligarLivros(id,()=>meuEdital(aba));
   if(aba==="grupos")ligarGrupos(id);
+  if(aba==="cronograma"||aba==="programa"){ligaOrganiza(()=>meuEdital(aba));ligaFormCrono(()=>meuEdital(aba));}
   if(aba!=="textos")return;
   function listar(){
     $("#textosFoco").innerHTML=(d.textos||[]).map((x,i)=>`<article><small>${esc(x.tipo)} · ${esc(x.assunto||"Geral")}</small><h3>${esc(x.titulo)}</h3><p class="mensagem">${esc(x.corpo)}</p>
@@ -1443,6 +1446,199 @@ function meuEdital(aba){
   listar();
 }
 
+// ---------- cronograma de estudo (Meu edital) ----------
+// Divide o dia em teoria, questões e revisão espaçada. A matéria do dia segue um rodízio
+// proporcional ao tamanho de cada disciplina no edital.
+const MIN_QUESTAO=3;
+function orgaoDe(id){
+  const c=certames[id], e=EDITAIS[id];
+  if(c)return c.nome.split(" · ")[0];
+  return e.grupo==="Monte o seu"?"Monte o seu":"Modelo por carreira · "+e.grupo;
+}
+function cargoDe(id){
+  const c=certames[id];
+  return c?c.nome.split(" · ").slice(1).join(" · "):EDITAIS[id].nome;
+}
+function opcoesOrgao(){
+  const vistos=[];
+  for(const id of Object.keys(EDITAIS)){const o=orgaoDe(id);if(!vistos.includes(o))vistos.push(o);}
+  return vistos;
+}
+function materiaisItem(i){
+  const lista=i.relacionadas?i.relacionadas.map(x=>x.t):i.topico?.status==="pronto"?[i.topico]:[];
+  return lista.filter(t=>t&&t.status==="pronto");
+}
+function conteudoItem(i,materia){
+  const mats=materiaisItem(i);
+  if(mats.length)return `<div class="matItem">${mats.map(t=>`<span><b>${esc(t.titulo)}</b><a href="#post-${t.id}">Explicação</a><a href="#apostila-${t.id}">Apostila (PDF)</a>${t.questoes?.length?`<a href="#praticar-${t.id}">${t.questoes.length} questões</a>`:""}</span>`).join("")}</div>`;
+  const busca="https://www.google.com/search?q="+encodeURIComponent((materia||"")+" "+String(i.texto||i.t).slice(0,140));
+  return `<p class="semMat">Ainda não há material deste assunto no site. Estude por material externo (livro, lei seca ou curso). <a href="${busca}" target="_blank" rel="noopener">Pesquisar ↗</a></p>`;
+}
+function questoesMateria(itens){
+  const vistos=new Set(), lista=[];
+  for(const i of itens)for(const t of materiaisItem(i))if(t.questoes?.length&&!vistos.has(t.id)){vistos.add(t.id);lista.push(t);}
+  return lista;
+}
+function montaCronograma(cfg){
+  const blocos=itensEdital(cfg.concurso).filter(b=>b.itens.length);
+  const hoje=meiaNoite(Date.now()), prova=meiaNoite(cfg.prova+"T12:00:00");
+  const diasTotais=Math.max(0,Math.round((prova-hoje)/864e5));
+  const reta=diasTotais>60?14:diasTotais>21?7:0;
+  const cap=Math.round(cfg.horas*60), nMat=cfg.horas>3?2:1;
+  const cinco=x=>Math.round(x/5)*5;
+  const revMin=Math.max(15,cinco(cap*0.2));
+  const porMateria=Math.floor((cap-revMin)/nMat);
+  const teoriaMin=Math.max(15,cinco(porMateria*0.55)), questoesMin=Math.max(15,porMateria-teoriaMin);
+  // Bloco do edital sem material no site: uma sessão. Assunto com apostila: 90 minutos ou mais.
+  const durTeoria=i=>materiaisItem(i).length?Math.max(90,teoriaMin):teoriaMin;
+  const mats=blocos.map(b=>({nome:b.nome,itens:b.itens,fila:b.itens.filter(i=>!st.estudado[i.k]).map(i=>({i,min:durTeoria(i)})),sessoes:0,qs:questoesMateria(b.itens)}));
+  const restante=m=>m.fila.reduce((s,x)=>s+x.min,0);
+  const totalTeoria=mats.reduce((s,m)=>s+restante(m),0);
+  const revisoes=new Map(), agenda=(dia,item)=>{const k=meiaNoite(dia).getTime();(revisoes.get(k)||revisoes.set(k,[]).get(k)).push(item);};
+  // Itens já estudados e ainda não revisados entram nas primeiras revisões.
+  blocos.flatMap(b=>b.itens.map(i=>({...i,materia:b.nome}))).filter(i=>st.estudado[i.k]&&!st.revisado?.[i.k]).forEach((i,n)=>{const d=new Date(hoje);d.setDate(d.getDate()+Math.floor(n/2));agenda(d,{i,etapa:"pendente"});});
+  const dias=[]; let ontem=[], horasDisp=0;
+  for(let n=0;n<diasTotais;n++){
+    const d=new Date(hoje); d.setDate(d.getDate()+n);
+    if(!cfg.dias.includes(d.getDay()))continue;
+    horasDisp+=cap;
+    const dia={d,sessoes:[],revMin,revisoes:[],reta:n>=diasTotais-reta};
+    // Revisões vencidas que caíram em dias sem estudo passam para o próximo dia de estudo.
+    for(const [k,lista] of [...revisoes])if(k<=d.getTime()){dia.revisoes.push(...lista);revisoes.delete(k);}
+    const comTeoria=mats.filter(m=>m.fila.length);
+    if(!dia.reta&&comTeoria.length){
+      const peso=m=>restante(m)/(m.sessoes+1)*(m.qs.length||m.itens.some(i=>materiaisItem(i).length)?1.2:1);
+      const ordem=comTeoria.slice().sort((a,b)=>peso(b)-peso(a));
+      const escolha=[...ordem.filter(m=>!ontem.includes(m)),...ordem.filter(m=>ontem.includes(m))].slice(0,nMat);
+      for(const m of escolha){
+        m.sessoes++;
+        const s={materia:m.nome,teoria:[],qMin:questoesMin,qs:m.qs};
+        let livre=teoriaMin;
+        while(m.fila.length&&livre>=10){
+          const x=m.fila[0], usa=Math.min(x.min,livre);
+          s.teoria.push({i:x.i,usa,parcial:usa<x.min}); x.min-=usa; livre-=usa;
+          if(x.min<=0){
+            m.fila.shift();
+            for(const [p,etapa] of [[1,"24 horas"],[7,"7 dias"],[30,"30 dias"]]){const r=new Date(d);r.setDate(r.getDate()+p);agenda(r,{i:{...x.i,materia:m.nome},etapa});}
+          }
+        }
+        if(livre>=10)s.qMin+=livre;
+        dia.sessoes.push(s);
+      }
+      ontem=escolha;
+    }else{
+      // Teoria concluída ou reta final: blocos de questões misturando matérias.
+      const giro=mats.filter(m=>m.qs.length||m.itens.length);
+      if(giro.length){
+        const escolha=[0,1].slice(0,nMat).map(j=>giro[(dias.length*nMat+j)%giro.length]).filter((m,j,a)=>a.indexOf(m)===j);
+        const cada=Math.floor((cap-revMin)/escolha.length);
+        escolha.forEach(m=>dia.sessoes.push({materia:m.nome,teoria:[],qMin:cada,qs:m.qs,mista:true}));
+      }
+    }
+    dias.push(dia);
+  }
+  const sobra=mats.filter(m=>m.fila.length).map(m=>({nome:m.nome,n:m.fila.length}));
+  const totalQ=dias.reduce((s,d)=>s+d.sessoes.reduce((a,x)=>a+x.qMin,0),0);
+  return {dias,sobra,diasTotais,horasDisp,totalTeoria,totalQ,teoriaMin,questoesMin,revMin,nMat,reta};
+}
+function sessaoHtml(s,marca=true,titulo=true){
+  const nq=Math.max(1,Math.round(s.qMin/MIN_QUESTAO));
+  const alvoQ=s.teoria.map(x=>materiaisItem(x.i).find(t=>t.questoes?.length)).find(Boolean)||s.qs[0];
+  return `<div class="sessao">${titulo?`<h4>${esc(s.materia)}</h4>`:""}<ul>
+    ${s.teoria.map(x=>`<li>${marca?`<label><input type="checkbox" data-marca="estudado" data-k="${x.i.k}" ${st.estudado[x.i.k]?"checked":""}> `:""}<span class="tipo est">Teoria</span> ${esc(x.i.t)} · ${fmtH(x.usa)}${x.parcial?" (continua na próxima sessão)":""}${marca?"</label>":""}
+      ${x.i.texto?`<details class="trecho"><summary>Conteúdo do edital</summary><p>${esc(x.i.texto)}</p></details>`:""}${conteudoItem(x.i,s.materia)}</li>`).join("")}
+    <li><span class="tipo qst">Questões</span> ${s.mista?"Bloco misto de ":""}cerca de ${nq} questões · ${fmtH(s.qMin)}
+      ${alvoQ?`<a href="#praticar-${alvoQ.id}">Resolver no site →</a>`:`<small>Ainda não há questões desta matéria no site. Use um banco de questões externo, filtrando pela banca do seu concurso.</small>`}</li></ul></div>`;
+}
+function revisaoHtml(d){
+  const vistos=new Set(), lista=d.revisoes.filter(r=>!vistos.has(r.i.k)&&vistos.add(r.i.k));
+  return `<div class="sessao rev"><h4>Revisão · ${fmtH(d.revMin)}</h4><ul>
+    ${lista.slice(0,6).map(r=>`<li><label><input type="checkbox" data-marca="revisado" data-k="${r.i.k}" ${st.revisado?.[r.i.k]?"checked":""}> <span class="tipo rev">${r.etapa==="pendente"?"Revisar":"Revisão de "+r.etapa}</span> ${esc(r.i.materia||"")} · ${esc(r.i.t)}</label></li>`).join("")}
+    ${lista.length>6?`<li><small>E mais ${lista.length-6} itens para revisar.</small></li>`:""}
+    <li><span class="tipo rev">Erros</span> <a href="#revisar">Caderno de erros</a> e <a href="#flashcards">flashcards</a>${lista.length?"":", já que hoje não há assunto agendado para revisão"}.</li></ul></div>`;
+}
+function diaCrono(d,hojeT){
+  const eHoje=d.d.getTime()===hojeT;
+  const titulo=d.sessoes.length?d.sessoes.map(s=>s.materia).join(" e "):"Revisão";
+  return `<div class="diaPlano ${eHoje?"hoje":""}"><h4><span class="dataCrono">${eHoje?"Hoje · ":""}${fmtDia(d.d)}</span> · ${esc(titulo)}</h4>
+    ${d.reta?`<p class="reta">Reta final: sem matéria nova. Questões mistas, simulados no tempo da prova e revisão do caderno de erros.</p>`:""}
+    ${d.sessoes.map(s=>sessaoHtml(s,true,d.sessoes.length>1)).join("")}${revisaoHtml(d)}</div>`;
+}
+function formCrono(cfg){
+  const atual=EDITAIS[cfg?.concurso]?cfg.concurso:destinoFoco(), org=orgaoDe(atual);
+  const cargos=Object.keys(EDITAIS).filter(id=>orgaoDe(id)===org);
+  return `<form id="cronoForm" class="ficha planoForm"><h3>${cfg?"Ajustar cronograma":"Monte seu cronograma"}</h3>
+    <label>1. Edital<select id="cOrgao">${opcoesOrgao().map(o=>`<option ${o===org?"selected":""}>${esc(o)}</option>`).join("")}</select></label>
+    <label>2. Cargo<select id="cCargo">${cargos.map(id=>`<option value="${id}" ${id===atual?"selected":""}>${esc(cargoDe(id))}</option>`).join("")}</select></label>
+    <label>3. Data da prova ou da sua meta <input type="date" id="cProva" required min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" value="${cfg?.prova||certames[atual]?.prova||""}"></label>
+    <label>4. Horas de estudo por dia <input type="number" id="cHoras" min="1" max="14" step="0.5" required value="${cfg?.horas||2}"></label>
+    <fieldset><legend>5. Dias em que vai estudar</legend>${DIAS.map((n,i)=>`<label class="dia"><input type="checkbox" value="${i}" ${(cfg?.dias||[1,2,3,4,5,6]).includes(i)?"checked":""}> ${n}</label>`).join("")}</fieldset>
+    <p class="erro" id="cErro" hidden></p><button class="ir">${cfg?"Atualizar cronograma":"Gerar cronograma"}</button></form>`;
+}
+function ligaFormCrono(redesenha){
+  const f=$("#cronoForm"); if(!f)return;
+  $("#cOrgao").onchange=()=>{
+    const ids=Object.keys(EDITAIS).filter(id=>orgaoDe(id)===$("#cOrgao").value);
+    $("#cCargo").innerHTML=ids.map(id=>`<option value="${id}">${esc(cargoDe(id))}</option>`).join("");
+    $("#cCargo").onchange();
+  };
+  $("#cCargo").onchange=()=>{const c=certames[$("#cCargo").value];if(c?.prova)$("#cProva").value=c.prova;};
+  f.onsubmit=e=>{e.preventDefault();
+    const concurso=$("#cCargo").value, prova=$("#cProva").value, horas=+$("#cHoras").value;
+    const dias=[...f.querySelectorAll(".dia input:checked")].map(x=>+x.value), er=$("#cErro"), falha=t=>{er.hidden=false;er.innerHTML=t;};
+    er.hidden=true;
+    if(!prova||new Date(prova+"T12:00:00")<=new Date())return falha("Informe uma data futura.");
+    if(!dias.length)return falha("Escolha pelo menos um dia da semana.");
+    if(!(horas>=1))return falha("Informe pelo menos 1 hora por dia.");
+    if(concurso==="personalizado"&&!(st.editalMaterias||[]).length)return falha('Escolha antes as matérias na aba <a href="#edital">Edital</a>.');
+    if(concurso==="importado"&&!blocosImportados().length)return falha('Importe antes o seu edital em <a href="#plano">Plano de estudos</a>.');
+    mudarAlvo(concurso);
+    st.plano={concurso,prova,horas,dias,edital26:true}; st.foco=st.edital=concurso; salvar();
+    if(location.hash!=="#meu-edital-cronograma")location.hash="#meu-edital-cronograma"; else{redesenha();scrollTo(0,0);}
+  };
+}
+function cronogramaCorpo(id){
+  const cfg=st.plano&&EDITAIS[st.plano.concurso]?st.plano:null;
+  if(!cfg)return `<section class="ficha"><p>Escolha o edital e o cargo, informe quanto tempo você tem e o site monta o seu cronograma dia a dia: qual matéria estudar, quanto tempo de teoria, quantas questões resolver e o que revisar.</p></section>${formCrono(null)}`;
+  const C=montaCronograma(cfg), hojeT=meiaNoite(Date.now()).getTime();
+  const proximo=C.dias.find(d=>d.d.getTime()>=hojeT);
+  const semanas=[]; C.dias.forEach(d=>{const ini=new Date(d.d);ini.setDate(ini.getDate()-((ini.getDay()+6)%7));const k=ini.getTime();(semanas.find(s=>s.k===k)||semanas[semanas.push({k,ini,dias:[]})-1]).dias.push(d);});
+  return `${cfg.concurso!==id?`<p class="ficha">Este cronograma é de <b>${esc(EDITAIS[cfg.concurso].nome)}</b>. Para trocar, ajuste o edital e o cargo no fim da página.</p>`:""}
+    <section class="ficha resumoPlano"><h3>${esc(EDITAIS[cfg.concurso].nome)}</h3>
+    <div class="placares"><div><strong>${C.diasTotais}</strong>dias até a prova</div><div><strong>${cfg.horas}h</strong>por dia de estudo</div><div><strong>${Math.round(C.totalQ/MIN_QUESTAO)}</strong>questões previstas</div></div>
+    <p>Cada dia de estudo tem ${C.nMat===2?"duas matérias, cada uma com":"uma matéria, com"} ${fmtH(C.teoriaMin)} de teoria e ${fmtH(C.questoesMin)} de questões (cerca de ${Math.round(C.questoesMin/MIN_QUESTAO)}), e termina com ${fmtH(C.revMin)} de revisão.${C.reta?` Os últimos ${C.reta} dias são de reta final, sem matéria nova.`:""}</p>
+    ${C.sobra.length?`<p class="alerta">Com essa carga, a teoria não cabe inteira até a prova. Ficam de fora ${C.sobra.map(s=>`${s.n} ${s.n>1?"itens":"item"} de ${esc(s.nome)}`).join(", ")}. Aumente as horas por dia, inclua mais dias ou priorize as matérias de maior peso no edital.</p>`:`<p>A teoria do edital inteiro cabe no prazo. Depois dela, os dias viram blocos de questões mistas e revisão.</p>`}
+    <details><summary>Como o cronograma foi montado</summary>
+      <p><b>Uma matéria por dia, em rodízio.</b> Concentrar a atenção em uma disciplina por sessão rende mais do que pular entre várias. As matérias com mais assuntos no edital voltam com mais frequência, e a mesma matéria não se repete em dias seguidos quando há outra pendente.</p>
+      <p><b>Questões logo depois da teoria.</b> Resolver questões obriga você a buscar a resposta na memória, e esse esforço fixa o conteúdo melhor do que reler o material. Por isso cada sessão reserva cerca de 45% do tempo para questões, calculadas em 3 minutos por questão.</p>
+      <p><b>Revisão espaçada.</b> Cada assunto estudado volta para revisão 24 horas, 7 dias e 30 dias depois, que são os momentos em que a curva do esquecimento mais derruba o que foi aprendido. O tempo de revisão também cobre o caderno de erros e os flashcards.</p>
+      <p><b>Reta final sem matéria nova.</b> Nas últimas semanas o foco passa a ser questões mistas, simulados no tempo da prova e revisão.</p>
+      <small>Base: Dunlosky e outros, "Improving Students' Learning With Effective Learning Techniques", Psychological Science in the Public Interest, 2013, que classifica a prática com testes e a prática distribuída no tempo como as técnicas de maior utilidade.</small></details>
+    <p class="base">Ao marcar um assunto como estudado ou revisado, o cronograma se reorganiza e os próximos avançam.</p></section>
+    ${proximo?`<section class="ficha hojeCrono">${diaCrono(proximo,hojeT)}</section>`:""}
+    ${semanas.map((s,i)=>`<details class="ficha semana" ${i===0?"open":""}><summary><b>Semana de ${s.ini.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</b><small>${s.dias.map(d=>d.sessoes.map(x=>x.materia).join(" e ")||"Revisão").filter((x,j,a)=>a.indexOf(x)===j).slice(0,4).join(" · ")}</small></summary>${s.dias.filter(d=>d!==proximo).map(d=>diaCrono(d,hojeT)).join("")}</details>`).join("")}
+    <details class="ficha"><summary><b>Ajustar edital, cargo, horas e dias</b></summary>${formCrono(cfg)}</details>`;
+}
+function programaCorpo(id){
+  const blocos=itensEdital(id), p=progressoEdital(blocos);
+  const comMat=blocos.flatMap(b=>b.itens).filter(i=>materiaisItem(i).length).length;
+  return `<section class="ficha"><h3>Conteúdo programático</h3><p>${p.n} itens no edital, ${comMat} com explicação e apostila no site. Os demais aparecem com a indicação de material externo.</p>
+    ${certames[id]?`<a href="${portal(id)}" target="_blank" rel="noopener">${certames[id].modelo?"Portal oficial":"Edital oficial"} ↗</a>`:""}
+    <progress max="100" value="${p.pe}"></progress><small>${p.est} de ${p.n} estudados</small></section>
+    ${blocos.map(b=>{const q=progressoEdital([b]);return `<details class="ficha blocoEdital"><summary><b>${esc(b.nome)}</b><small>${q.est}/${q.n} estudados</small></summary>
+      <ol>${b.itens.map(i=>`<li><div class="itemEdital"><label><input type="checkbox" data-marca="estudado" data-k="${i.k}" ${st.estudado[i.k]?"checked":""}> ${esc(i.t)}</label></div>
+      ${i.texto?`<details class="trecho"><summary>Conteúdo do edital</summary><p>${esc(i.texto)}</p></details>`:""}${conteudoItem(i,b.nome)}</li>`).join("")}</ol></details>`;}).join("")}`;
+}
+function hojeResumo(){
+  const cfg=st.plano&&EDITAIS[st.plano.concurso]?st.plano:null;
+  if(!cfg)return `<section class="ficha"><h3>Seu cronograma</h3><p>Escolha o edital, o cargo e quantas horas você tem por dia. O site monta o que estudar em cada dia.</p><a class="ir" href="#meu-edital-cronograma">Montar cronograma →</a></section>`;
+  const hojeT=meiaNoite(Date.now()).getTime(), d=montaCronograma(cfg).dias.find(x=>x.d.getTime()>=hojeT);
+  if(!d)return "";
+  const nome=d.sessoes.map(s=>s.materia).join(" e ")||"Revisão";
+  return `<section class="ficha"><small>${d.d.getTime()===hojeT?"Hoje":"Próximo dia de estudo · "+fmtDia(d.d)}</small><h3>${esc(nome)} · ${cfg.horas}h</h3>
+    <p>${d.sessoes.map(s=>`${esc(s.materia)}: ${s.teoria.length?fmtH(s.teoria.reduce((a,x)=>a+x.usa,0))+" de teoria e ":""}cerca de ${Math.round(s.qMin/MIN_QUESTAO)} questões`).join(". ")}${d.sessoes.length?". ":""}Revisão de ${fmtH(d.revMin)}.</p>
+    <a class="ir" href="#meu-edital-cronograma">Ver o dia completo →</a></section>`;
+}
 function paginaEdital(){
   const id=EDITAIS[st.edital]?st.edital:"delegado", ed=EDITAIS[id], blocos=itensEdital(id), p=progressoEdital(blocos);
   const escolhaMaterias=id==="personalizado"?`<section class="ficha"><h3>Matérias do seu edital</h3><div class="escolheMat">${MATS.map(m=>`<label><input type="checkbox" data-mat="${m.id}" ${(st.editalMaterias||[]).includes(m.id)?"checked":""}> ${esc(m.nome)}</label>`).join("")}</div></section>`:"";
@@ -1798,7 +1994,7 @@ function render() {
   const como=id==="como-funciona";
   const apost=id==="apostilas"||id.startsWith("apostila-");
   const legis=id==="legislacao"||id.startsWith("lei-");
-  const foco=/^meu-edital(?:-(?:textos|livros|grupos))?$/.test(id);
+  const foco=/^meu-edital(?:-(?:textos|livros|grupos|cronograma|programa))?$/.test(id);
   const grupo=/^grupo-[0-9a-f-]{36}$/i.test(id);
   const organiza=foco||grupo||id==="edital"||id==="plano";
   const simulacao=/^(?:editar-social|(?:pessoas|pessoa|seguidores|seguindo|chat|mensagens|avisos)(?:-(?:eu|lara|caio|bia)){0,2})$/.test(id);

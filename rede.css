@@ -612,3 +612,23 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
 .leituraInicio .despedida{color:white;margin-bottom:2px}
 .leituraInicio .assina{font-size:16px}
 .lerGuia{display:inline-block;color:#ffc2b2;font-weight:650;text-underline-offset:5px}
+/* Cronograma do Meu edital */
+.foco input[type=checkbox]{display:inline-block;width:18px;height:18px;padding:0;margin:0;accent-color:var(--acc);flex:none}
+.foco .dia{display:inline-flex;align-items:center;gap:5px;margin:6px 10px 6px 0;font-weight:500}
+.foco .blocoEdital label,.foco .sessao label{display:inline-flex;align-items:flex-start;gap:8px;margin:0;font-weight:500;font-size:14px}
+.sessao{margin-top:10px}
+.sessao h4{margin:6px 0;font-size:14px;color:var(--acc);text-transform:none}
+.sessao ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.sessao li{font-size:14px;line-height:1.45}
+.sessao li>a{margin-left:6px;font-weight:600}
+.matItem{display:grid;gap:4px;margin:6px 0 0 26px}
+.matItem span{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px}
+.matItem b{width:100%;font-weight:600}
+.foco .semMat{display:block!important;margin:4px 0 0 26px}
+.hojeCrono .diaPlano.hoje{margin:0;border-radius:12px}
+.blocoEdital ol{padding-left:18px}
+.blocoEdital li{margin:10px 0}
+.sessao .tipo{white-space:nowrap}
+.foco .diaPlano h4{text-transform:none}
+.foco .dataCrono{text-transform:capitalize}
+.foco .semana summary b{white-space:nowrap;margin-right:8px}
