@@ -15,7 +15,61 @@ strong{color:#ff6a4d}
 </head>
 <body>
 <main><h1>Biblioteca do Aprovade<strong>x</strong></h1><p>Abra o link completo de convite para acessar os livros.</p></main>
+<script src="/config.js"></script>
 <script>
+const libraryOrigin='https://biblioteca-aprovadex-endrikes.affectionatemars32.chatgpt.site'
+let client,loading,activeUser
+function auth(){
+ if(!loading)loading=new Promise((resolve,reject)=>{
+  const script=document.createElement('script')
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'
+  script.onerror=reject
+  script.onload=()=>{
+   const {url,chave}=window.APROVADEX_SUPABASE
+   client=window.supabase.createClient(url,chave,{auth:{persistSession:true,flowType:'pkce',detectSessionInUrl:false}})
+   client.auth.onAuthStateChange((event,session)=>{
+    if(activeUser&&session?.user.id!==activeUser)location.reload()
+   })
+   resolve(client)
+  }
+  document.head.appendChild(script)
+ })
+ return loading
+}
+window.addEventListener('message',async event=>{
+ const frame=document.querySelector('iframe')
+ if(!frame||event.source!==frame.contentWindow||event.origin!==libraryOrigin)return
+ const {kind,id,key,value}=event.data||{}
+ if(typeof id!=='string')return
+ const reply=data=>event.source.postMessage({kind:'av-response',id,...data},libraryOrigin)
+ try{
+  if(kind==='guest-read'||kind==='guest-write'){
+   if(!/^[a-f0-9-]{36}$/.test(key))return
+   const path='av-biblioteca:guest:'+key
+   if(kind==='guest-write')localStorage.setItem(path,JSON.stringify(value))
+   return reply({value:kind==='guest-read'?JSON.parse(localStorage.getItem(path)):true})
+  }
+  if(kind==='reload'){location.reload();return}
+  if(kind==='disconnect'){
+   sessionStorage.removeItem('av-biblioteca:connected')
+   location.reload()
+   return
+  }
+  if(kind!=='connect'&&kind!=='restore')return
+  if(kind==='restore'&&!sessionStorage.getItem('av-biblioteca:connected'))return reply({value:null})
+  const sb=await auth()
+  const {data:{session}}=await sb.auth.getSession()
+  if(!session)return reply({value:null})
+  if(kind==='connect'){
+   if(!confirm('Conectar a biblioteca à conta '+(session.user.email||'Aprovadex')+' para sincronizar suas notas e marcações privadas?'))return reply({value:null})
+   sessionStorage.setItem('av-biblioteca:connected',session.user.id)
+  }
+  if(sessionStorage.getItem('av-biblioteca:connected')!==session.user.id)return reply({value:null})
+  activeUser=session.user.id
+  reply({value:session.access_token})
+ }catch{reply({error:true})}
+})
+
 function abrirBiblioteca(){
  const convite=new URLSearchParams(location.hash.slice(1)).get('convite')
  if(!/^[a-f0-9]{64}$/.test(convite||''))return
