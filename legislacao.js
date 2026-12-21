@@ -4,7 +4,7 @@ window.LEGIS_NOTAS = window.LEGIS_NOTAS || {};
 let H = {}; // utilitários do app.js, entregues na chamada
 const LEIS_CATALOGO = [
   { id: "codigo-penal", nome: "Código Penal", norma: "Decreto-Lei nº 2.848/1940", v: "cp1" },
-  { nome: "Código de Processo Penal", norma: "Decreto-Lei nº 3.689/1941" },
+  { id: "codigo-processo-penal", nome: "Código de Processo Penal", norma: "Decreto-Lei nº 3.689/1941", v: "cpp1" },
   { nome: "Constituição Federal", norma: "Constituição de 1988" },
   { nome: "Lei de Execução Penal", norma: "Lei nº 7.210/1984" },
   { nome: "Lei de Drogas", norma: "Lei nº 11.343/2006" },
@@ -58,11 +58,11 @@ function linhaLei(l, i, art) {
 function artigoLei(it, notas) {
   const n = notas[it.a] || {};
   const linhas = it.l.map((l, i) => (it.s && it.s[i] ? `<p class="lrub">${H.esc(it.s[i])}</p>` : "") + linhaLei(l, i, it.a)).join("");
-  const busca = H.semAcento(`art ${it.a} ${it.r || ""} ${it.l.map(l => l[0]).join(" ")} ${n.c ? n.c.replace(/<[^>]+>/g, " ") : ""}`);
+  const busca = H.semAcento(`art ${it.a} ${it.r || ""} ${it.l.map(l => l[0]).join(" ")} ${n.c ? n.c.replace(/<[^>]+>/g, " ") : ""} ${(n.j || []).join(" ").replace(/<[^>]+>/g, " ")}`);
   return `<article class="lartigo${n.e ? " lestrela" : ""}" id="lei-art-${H.esc(it.a)}" data-busca="${H.esc(busca)}" data-estrela="${n.e ? 1 : 0}">
     ${it.r ? `<p class="lrubrica">${H.esc(it.r)}</p>` : ""}
     <div class="ltexto">${n.e ? '<span class="lstar" title="Artigo muito cobrado">★</span>' : ""}${linhas}</div>
-    ${n.c || n.s ? `<div class="lnota">${n.c ? `<p class="lnotaTit">Explicando</p>${n.c}` : ""}${n.s ? `<div class="lsum">${n.s.map(s => `<p>${s}</p>`).join("")}</div>` : ""}</div>` : ""}
+    ${n.c || n.s || n.j ? `<div class="lnota">${n.c ? `<p class="lnotaTit">Explicando</p>${n.c}` : ""}${n.j ? `<div class="ljur"><p class="lnotaTit">Jurisprudência</p>${n.j.map(s => `<p>${s}</p>`).join("")}</div>` : ""}${n.s ? `<div class="lsum">${n.s.map(s => `<p>${s}</p>`).join("")}</div>` : ""}</div>` : ""}
   </article>`;
 }
 

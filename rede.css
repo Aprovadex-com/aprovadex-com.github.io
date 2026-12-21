@@ -592,3 +592,7 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
  .capaEstudo .seguirEstudo{font-size:13px;padding:10px 14px}
  .vitrine .vias{gap:3px}
 }
+.ljur{margin:10px -14px 0;padding:8px 14px;border-top:1px dashed var(--line);background:light-dark(#fff7e8,#2a2112)}
+.ljur:last-child{margin-bottom:-10px;border-radius:0 0 10px 10px}
+.ljur p{margin:.45em 0}
+.ljur+.lsum{margin-top:0}
