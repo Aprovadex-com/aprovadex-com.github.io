@@ -3,8 +3,8 @@ window.LEGISLACAO = window.LEGISLACAO || [];
 window.LEGIS_NOTAS = window.LEGIS_NOTAS || {};
 let H = {}; // utilitários do app.js, entregues na chamada
 const LEIS_CATALOGO = [
-  { id: "constituicao-federal", nome: "Constituição Federal", norma: "Constituição de 1988, arts. 1º a 250", v: "cf1" },
-  { id: "adct", nome: "ADCT", norma: "Ato das Disposições Constitucionais Transitórias", v: "cf1" },
+  { id: "constituicao-federal", nome: "Constituição Federal", norma: "Constituição de 1988, arts. 1º a 250", v: "cf2" },
+  { id: "adct", nome: "ADCT", norma: "Ato das Disposições Constitucionais Transitórias", v: "cf2" },
   { id: "codigo-penal", nome: "Código Penal", norma: "Decreto-Lei nº 2.848/1940", v: "cp1" },
   { id: "codigo-processo-penal", nome: "Código de Processo Penal", norma: "Decreto-Lei nº 3.689/1941", v: "cpp1" },
   { id: "mandado-seguranca", nome: "Lei do Mandado de Segurança", norma: "Lei nº 12.016/2009", v: "cf1" },
@@ -54,14 +54,14 @@ const RE_DESTAQUE = new RegExp(
 
 function destaqueLei(txt) {
   let h = H.esc(txt).replace(RE_DESTAQUE, (m, num, neg) => num ? `<span class="lnum">${m}</span>` : `<span class="lneg">${m}</span>`);
-  h = h.replace(/^(Parágrafo único\.?\s*-?|§\s*\d+º?(?:-[A-Z])?\.?\s*-?|[IVXL]+\s*[-–]|[a-z]\)|Pena\s*[-–:])/, "<b>$1</b>");
+  h = h.replace(/^(Parágrafo único\.?\s*-?|§\s*\d+º?(?:-[A-Z])?\.?\s*-?|[IVXLCDM]+(?:-[A-Z])?\s*[-–]|[a-z]\)|Pena\s*[-–:])/, "<b>$1</b>");
   return h;
 }
 
 function linhaLei(l, i, art) {
   const [txt, nota] = l;
   const rev = nota && /revogad/i.test(nota) && txt.replace(/^(Art\.|§|[IVXL]+|[a-z]\)|Parágrafo único)[\s\dº°oA-Z.,–-]*$/i, "").trim() === "";
-  const cls = i === 0 ? "lcap" : /^§|^Parágrafo/.test(txt) ? "lpar" : /^[IVXL]+\s*[-–]/.test(txt) ? "linc" : /^[a-z]\)/.test(txt) ? "lali" : /^Pena/.test(txt) ? "lpena" : "lpar";
+  const cls = i === 0 ? "lcap" : /^§|^Parágrafo/.test(txt) ? "lpar" : /^[IVXLCDM]+(?:-[A-Z])?\s*[-–]/.test(txt) ? "linc" : /^[a-z]\)/.test(txt) ? "lali" : /^Pena/.test(txt) ? "lpena" : "lpar";
   const rot = i === 0 ? `<b class="lart">Art. ${H.esc(art)}${/^\d$/.test(art) ? "º" : ""}${/^\d+$/.test(art) ? "" : ""}</b> ` : "";
   const corpo = rev ? `<s>${H.esc(txt || "")}</s> <span class="lrev">(${H.esc(nota)})</span>` : destaqueLei(txt) + (nota ? ` <span class="lred">(${H.esc(nota)})</span>` : "");
   return `<p class="${cls}${rev ? " lrevog" : ""}">${rot}${corpo}</p>`;
