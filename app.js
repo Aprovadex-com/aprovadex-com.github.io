@@ -24,6 +24,11 @@ function salvar() {
 }
 const com = { status: "carregando", posts: [], resps: [], reacs: [], dens: [], nomes: {}, pode: null, abertos: new Set(), pend: false };
 let usr = null, meuId = null, souDono = false;
+// No site público o acesso exige conta: sem login, só a tela de entrada e as páginas informativas.
+let sessaoVerificada = false;
+const ROTAS_LIVRES = ["inicio","entrar","cadastro","como-funciona","regras","privacidade"];
+const rotaLivre = id => ROTAS_LIVRES.includes(id);
+function exigeConta(){ if(window.AUTH && !meuId && !rotaLivre(location.hash.slice(1))) location.replace("#inicio"); }
 (async () => {
   try {
     const P = window.PLATAFORMA;
@@ -32,6 +37,8 @@ let usr = null, meuId = null, souDono = false;
     if (!d) { com.status = "indisponivel"; atualizaCom(); return; }
     db = d; usr = u;
     meuId = u ? await u.id() : null;
+    sessaoVerificada = true;
+    if (window.AUTH) { if (!meuId) exigeConta(); else if ($("#main .aguardaConta")) render(); }
     if(meuId){
       LS += ":" + meuId;
       st = {estudado:{},resp:{}};
@@ -54,7 +61,7 @@ let usr = null, meuId = null, souDono = false;
     syncMsg = "Progresso salvo na sua conta: aparece em qualquer aparelho.";
     salvar();
     if (location.hash !== "#comunidade" && !location.hash.startsWith("#grupo-") && !$("#editorFoco textarea") && !$("#nomeGrupo")) render();
-  } catch (e) { if (com.status === "carregando") { com.status = "erro"; atualizaCom(); } }
+  } catch (e) { if (!sessaoVerificada) { sessaoVerificada = true; exigeConta(); } if (com.status === "carregando") { com.status = "erro"; atualizaCom(); } }
 })();
 
 // ---------- comunidade ----------
@@ -142,7 +149,7 @@ function avisoEscrita() {
 }
 function comunidade() {
   if (!$("#feed")) {
-    $("#main").innerHTML = `<div class="crumb">Aprovadex</div><h2>Comunidade</h2><p class="base">${window.AUTH || window.COMUNIDADE_EM_PREPARO ? "Dúvidas, resumos, arquivos e conquistas de quem estuda junto. As publicações ficam visíveis para todos os visitantes do site." : "Dúvidas, resumos e conquistas de quem estuda junto. Só quem tem acesso a este site vê as publicações."}</p>
+    $("#main").innerHTML = `<div class="crumb">Aprovadex</div><h2>Comunidade</h2><p class="base">${window.AUTH || window.COMUNIDADE_EM_PREPARO ? "Dúvidas, resumos, arquivos e conquistas de quem estuda junto. As publicações ficam visíveis para todos os membros do site." : "Dúvidas, resumos e conquistas de quem estuda junto. Só quem tem acesso a este site vê as publicações."}</p>
     <p class="links"><a href="#como-enviar">Como enviar um arquivo</a><a href="#regras">Regras da comunidade</a><a href="#privacidade">Privacidade</a></p>
     <div id="conta"></div>
     <p class="aviso" id="caviso" hidden>Seu acesso permite ler, mas não publicar. Peça a quem administra o Aprovadex para te convidar com permissão de edição.</p>
@@ -390,14 +397,14 @@ const PAGINAS = {
     <li><b>Cuidado com a informação.</b> Ao afirmar algo sobre lei ou jurisprudência, indique a fonte. Conteúdo da comunidade não substitui a leitura do texto oficial.</li>
   </ol>
   <p>Viu algo errado? Use o botão <b>Denunciar</b> na publicação. A administração pode remover publicações, arquivos e contas que descumpram estas regras.</p>`,
-  "privacidade": `<div class="crumb"><a href="#comunidade">Comunidade</a></div><h2>Política de privacidade</h2><p>Como visitante, seus dados ficam neste navegador. Com a conta conectada, o Supabase também recebe o progresso, os pontos, as datas de prática, as curtidas e os itens salvos. As anotações permanecem locais. No login Google, o serviço de autenticação recebe os dados básicos do perfil e o e-mail. Confira o nome antes de torná-lo público. Outras pessoas com acesso ao mesmo navegador podem consultá-los. Limpar os dados do site apaga os registros locais.</p>
+  "privacidade": `<div class="crumb"><a href="#comunidade">Comunidade</a></div><h2>Política de privacidade</h2><p>Parte dos seus dados fica neste navegador. Com a conta conectada, o Supabase também recebe o progresso, os pontos, as datas de prática, as curtidas e os itens salvos. As anotações permanecem locais. No login Google, o serviço de autenticação recebe os dados básicos do perfil e o e-mail. Confira o nome antes de torná-lo público. Outras pessoas com acesso ao mesmo navegador podem consultá-los. Limpar os dados do site apaga os registros locais.</p>
   <p class="base">Este texto explica, de forma simples, quais dados o Aprovadex guarda e para quê, em atenção à Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
   <h3 class="tit">Quais dados guardamos</h3>
   <p>Ao criar uma conta, guardamos seu nome de exibição, seu e-mail e uma senha protegida. Também ficam guardados o que você publica na comunidade (textos, respostas e arquivos) e, se você estiver conectado, seu progresso nos estudos, como tópicos estudados e questões respondidas. Quem não cria conta pode usar o conteúdo de estudo normalmente; nesse caso, o progresso fica salvo apenas no próprio navegador.</p>
   <h3 class="tit">Para que usamos</h3>
   <p>Os dados servem apenas para permitir o login, mostrar suas publicações com seu nome e salvar seu progresso. Não vendemos nem compartilhamos seus dados com anunciantes.</p>
   <h3 class="tit">O que fica público</h3>
-  <p>Seu nome de exibição, suas publicações, respostas e arquivos enviados ficam visíveis para qualquer visitante do site. Seu e-mail não aparece para ninguém.</p>
+  <p>Seu nome de exibição, suas publicações, respostas e arquivos enviados ficam visíveis para os demais membros do site. Seu e-mail não aparece para ninguém.</p>
   <h3 class="tit">Onde ficam os dados</h3>
   <p>Os dados são armazenados no serviço Supabase, contratado para hospedar o banco de dados e os arquivos do site.</p>
   <h3 class="tit">Seus direitos</h3>
@@ -1659,7 +1666,6 @@ function boasVindas(){
         <a class="lancSec" href="#entrar">Trocar de conta</a>`:`<a class="lancPri" href="#cadastro">Criar conta grátis</a>
         <a class="lancSec" href="#entrar">Já tenho conta</a>`}
       </div>
-      ${window.AUTH?.logado?"":'<a class="lancVisita" href="#" data-entrada>Continuar como visitante →</a>'}
       <ul class="lancRecursos"><li>${ico("livro")}Apostilas</li><li>${ico("questao")}Questões de bancas</li><li>${ico("raio")}Plano de estudos</li><li>${ico("nota")}Comunidade</li></ul>
       <button class="lancComo" aria-controls="cartaAdm">Uma palavra de quem criou o Aprovadex ↓</button>
     </div></div>
@@ -1757,8 +1763,7 @@ function telaAcesso(criar){
       <h2>${criar?"Crie sua conta":"Bem-vindo de volta"}</h2>
       <p class="sub">${criar?"Leva menos de um minuto e é gratuito.":"Entre para continuar de onde parou."}</p>
       ${formulario}
-      <a class="visitar" href="#" data-entrada>Continuar como visitante →</a>
-      <small>Sem conta, seu progresso fica salvo só neste navegador.</small>`}
+      <small>O acesso ao Aprovadex é feito com conta gratuita. Seu progresso fica salvo e aparece em qualquer aparelho.</small>`}
     </div></section>`;
   const ver=$(".verSenha");
   if(ver)ver.onclick=()=>{const i=$("#lsenha"),mostra=i.type==="password";i.type=mostra?"text":"password";ver.textContent=mostra?"Ocultar":"Mostrar";ver.setAttribute("aria-label",mostra?"Ocultar senha":"Mostrar senha");};
@@ -1766,6 +1771,11 @@ function telaAcesso(criar){
 
 function render() {
   const id = location.hash.slice(1);
+  if (window.AUTH && !meuId && !rotaLivre(id)) {
+    if (sessaoVerificada) { location.replace("#inicio"); return; }
+    $("#main").innerHTML = '<p class="aguardaConta ficha">Verificando sua conta…</p>';
+    return;
+  }
   const x = id && acha(id);
   const mat = id && MATS.find(m => m.id === id);
   const ehCom = id === "comunidade" || id in PAGINAS;
