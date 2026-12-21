@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Biblioteca do Aprovadex</title>
+<style>
+html,body,iframe{width:100%;height:100%;margin:0;border:0;display:block}
+body{color:#eaf0ff;background:#0b1a3a;font:16px system-ui}
+main{padding:12vh 7%;text-align:center}
+strong{color:#ff6a4d}
+</style>
+</head>
+<body>
+<main><h1>Biblioteca do Aprovade<strong>x</strong></h1><p>Abra o link completo de convite para acessar os livros.</p></main>
+<script>
+function abrirBiblioteca(){
+ const convite=new URLSearchParams(location.hash.slice(1)).get('convite')
+ if(!/^[a-f0-9]{64}$/.test(convite||''))return
+ const frame=document.createElement('iframe')
+ frame.title='Biblioteca do Aprovadex'
+ frame.referrerPolicy='no-referrer'
+ frame.allow='clipboard-write; fullscreen'
+ frame.src='https://biblioteca-aprovadex-endrikes.affectionatemars32.chatgpt.site/#convite='+convite
+ document.body.replaceChildren(frame)
+}
+abrirBiblioteca()
+window.addEventListener('hashchange',abrirBiblioteca)
+</script>
+</body>
+</html>
