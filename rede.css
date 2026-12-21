@@ -529,3 +529,18 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
 .lnotaTit{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2)}
 .lsum{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;background:light-dark(#eef8f1,#0d2a1d);margin-left:-14px;margin-right:-14px;margin-bottom:-10px;padding:8px 14px;border-radius:0 0 10px 10px}
 .leiCorpo.semNotas .lnota{display:none}
+
+.lanc{padding-top:calc(76px + env(safe-area-inset-top))}
+.abrirConta{position:absolute;top:calc(16px + env(safe-area-inset-top));right:max(16px,4vw);display:flex;align-items:center;gap:9px;padding:6px 15px 6px 6px;border:1px solid #ffffff47;background:#10244de6;color:white;border-radius:40px;font:inherit;cursor:pointer}
+.abrirConta b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#ff896f;color:#0b1a3a}
+.abrirConta span{max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:650}
+#minhaConta{position:fixed;inset:0;margin:auto;padding:28px;width:min(390px,92vw);max-height:90dvh;overflow:auto;border:1px solid #3a507d;border-radius:22px;background:#101f40;color:white;box-shadow:0 24px 80px #03091d88;overflow-wrap:anywhere}
+#minhaConta::backdrop{background:#030921ae;backdrop-filter:blur(5px)}
+#minhaConta h2{margin:0 32px 8px 0;color:white;font-size:24px}
+#minhaConta p{color:#cedaf4;font-size:15px;line-height:1.5;margin:8px 0 20px}
+#minhaConta button,#minhaConta a{display:block;border:none;background:transparent;font:inherit;font-weight:650;cursor:pointer;text-align:center;text-decoration:none;padding:12px;width:100%;color:#dae5ff}
+#minhaConta .fechaConta{position:absolute;right:10px;top:10px;width:44px;padding:0;font-size:27px;height:44px}
+#minhaConta .acaoConta{border-radius:12px;background:#ff795c;color:#0b1937;margin-bottom:8px}
+#minhaConta input{width:100%;margin-top:8px;padding:12px;background:#081530;color:white;font:inherit;border:1px solid #58709c;border-radius:10px}
+#minhaConta .sairConta,#minhaConta #lerro{color:#ffa28d}
+#minhaConta .sairConta{border-top:1px solid #354970;margin-top:6px;padding-bottom:0}

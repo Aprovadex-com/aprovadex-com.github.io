@@ -1553,10 +1553,35 @@ function recarregarConta(destino=location.hash){
   history.replaceState({aposConta:true},"",destino||"#");
   location.reload();
 }
+function painelConta(){
+  const A=window.AUTH, nome=A?.logado?(A.nome||A.sugestao||"").trim():"";
+  return `<button class="abrirConta" aria-haspopup="dialog" aria-controls="minhaConta" aria-label="Minha conta">
+    <b>${nome?esc(Array.from(nome)[0].toUpperCase()):ico("perfil")}</b><span>${esc(nome.split(/\s/)[0]||"Minha conta")}</span>
+  </button>
+  <dialog id="minhaConta" aria-labelledby="tituloConta">
+    <button class="fechaConta" aria-label="Fechar">×</button>
+    <h2 id="tituloConta">Minha conta</h2>
+    ${A?.logado?`<p>${esc(A.email)}</p>
+      <form data-conta="nome">
+        <label for="lnome2">Nome na comunidade</label>
+        <input id="lnome2" required minlength="2" maxlength="60" autocomplete="name" value="${esc(nome.slice(0,60))}">
+        <p>É assim que seu nome aparece nas publicações e respostas.</p>
+        <button class="acaoConta">Salvar nome</button>
+      </form>
+      <p id="lerro" role="alert" hidden></p>
+      <a href="#comunidade">Abrir comunidade →</a>
+      <button class="sairConta" data-conta="sair">Sair da conta</button>`:
+      `<p>Entre para participar da comunidade, compartilhar dúvidas e salvar seu progresso.</p>
+      <a class="acaoConta" href="#entrar">Entrar</a>
+      <a href="#cadastro">Criar conta grátis</a>`}
+  </dialog>`;
+}
 function boasVindas(){
+  const aberto=$("#minhaConta")?.open;
   document.body.classList.add("lancador");
   $("#main").innerHTML=`<section class="lanc" aria-label="Boas-vindas ao Aprovadex">
     <div class="lancFundo" aria-hidden="true"><i></i><i></i><i></i></div>
+    ${painelConta()}
     <div class="lancConteudo">
       <div class="lancLogo">${$(".logo svg").outerHTML}<b>Aprovade<span class="mx">x</span></b></div>
       <h1>Estuda junto,<br>passa <em>junto.</em></h1>
@@ -1571,6 +1596,10 @@ function boasVindas(){
       <ul class="lancRecursos"><li>${ico("livro")}Apostilas</li><li>${ico("questao")}Questões de bancas</li><li>${ico("raio")}Plano de estudos</li><li>${ico("nota")}Comunidade</li></ul>
       <a class="lancComo" href="#como-funciona">Como funciona o Aprovadex</a>
     </div></section>`;
+  const painel=$("#minhaConta");
+  $(".abrirConta").onclick=()=>painel.showModal();
+  $(".fechaConta").onclick=()=>painel.close();
+  if(aberto)painel.showModal();
 }
 function comoFunciona(){
   $("#main").innerHTML=`<article class="comoFunciona">
