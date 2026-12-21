@@ -1,0 +1,3 @@
+// Comentários do Aprovadex: Lei do Habeas Data. Texto próprio.
+window.LEGIS_NOTAS=window.LEGIS_NOTAS||{};
+LEGIS_NOTAS["habeas-data"]={"7":{"e":1,"c":"<p>Três finalidades: conhecer informações sobre o próprio impetrante, retificá-las e, por esta lei, <b>anotar</b> contestação ou explicação sobre dado verdadeiro, mas justificável. Não serve para obter informação de terceiros.</p>"},"8":{"e":1,"c":"<p>A petição precisa provar a <b>recusa</b> administrativa, que inclui a demora: mais de dez dias para o acesso, ou mais de quinze para a retificação ou anotação. Sem essa prova falta interesse de agir (Súmula 2 do STJ).</p>"},"21":{"e":0,"c":"<p>A gratuidade alcança tanto o procedimento administrativo quanto a ação.</p>"}};

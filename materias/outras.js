@@ -5,6 +5,6 @@
   p("portugues", "Língua Portuguesa", ["Interpretação de textos", "Ortografia e acentuação", "Classes de palavras", "Concordância verbal e nominal", "Regência e crase", "Pontuação", "Colocação pronominal", "Sintaxe e período composto"]);
   p("constitucional", "Direito Constitucional", ["Direitos e garantias fundamentais", "Organização do Estado", "Organização dos Poderes", "Controle de constitucionalidade"]);
   p("administrativo", "Direito Administrativo", ["Princípios", "Atos administrativos", "Licitações (Lei 14.133/2021)", "Contratos administrativos", "Improbidade administrativa", "Responsabilidade civil do Estado", "Agentes públicos e regime disciplinar", "Organização administrativa, poderes e bens públicos", "Processo administrativo e controle"]);
-  p("civil", "Direito Civil", ["LINDB", "Pessoas", "Negócio jurídico", "Prescrição e decadência", "Obrigações", "Contratos"]);
+  p("civil", "Direito Civil", ["LINDB", "Pessoas", "Negócio jurídico", "Prescrição e decadência", "Obrigações", "Contratos", "Bens, posse e direitos reais", "Responsabilidade civil", "Família", "Sucessões"]);
   p("processo-civil", "Processo Civil", ["Normas fundamentais", "Competência", "Tutelas provisórias", "Procedimento comum", "Recursos"]);
 })();
