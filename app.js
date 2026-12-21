@@ -1204,7 +1204,7 @@ function modulosAlvo(id){
   return blocos;
 }
 for(const [id,c] of Object.entries(certames)){
-  EDITAIS[id]={grupo:"Alvos do momento",nome:c.nome,desc:c.municipal?"Anexo III do Edital 01/2026 da Prefeitura de Silvânia-GO, dividido em blocos de estudo. A data da prova não consta dos anexos: informe a data divulgada no edital.":c.sec?`Cebraspe · Edital nº 1 de 17/12/2026 · Item ${c.sec}.2. Prova prevista para ${dataBR(c.prova+"T12:00:00")}.`:c.modelo?"Trilha preliminar por carreira. Consulte o órgão para confirmar as exigências do cargo.":"Anexo I da FGV dividido em blocos de estudo. Confira retificações na página oficial."};
+  EDITAIS[id]={grupo:"Alvos do momento",nome:c.nome,desc:c.municipal?"Banca Aroeira · Anexo III do Edital 01/2026 da Prefeitura de Silvânia-GO, dividido em blocos de estudo. A data da prova não consta dos anexos: informe a data divulgada no edital.":c.sec?`Cebraspe · Edital nº 1 de 17/12/2026 · Item ${c.sec}.2. Prova prevista para ${dataBR(c.prova+"T12:00:00")}.`:c.modelo?"Trilha preliminar por carreira. Consulte o órgão para confirmar as exigências do cargo.":"Anexo I da FGV dividido em blocos de estudo. Confira retificações na página oficial."};
   c.ids=new Set(modulosAlvo(id).flatMap(b=>b.itens.flatMap(i=>i.relacionadas.map(a=>a.t.id))));
 }
 function alvoAtual(){return Object.hasOwn(certames,st.alvo)?certames[st.alvo]:null;}
@@ -1247,7 +1247,7 @@ function paginaAlvos(){
         <a class="ir" href="#meu-edital-cronograma" data-foco="${id}">Montar cronograma de ${cargo} →</a></details>`;
     }).join("")}
     <a href="${url}" target="_blank" rel="noopener">Portal oficial ↗</a></article>`).join("")}
-  <h2>Prefeitura de Silvânia-GO</h2><p class="base">Concurso Público 01/2026 · Cargos de perfil jurídico. Conteúdo conforme o Anexo III. Confira datas e retificações no edital.</p>
+  <h2>Prefeitura de Silvânia-GO</h2><p class="base">Concurso Público 01/2026 · Banca Aroeira · Cargos de perfil jurídico. Conteúdo conforme o Anexo III. Confira datas e retificações no edital.</p>
   <article class="ficha alvo">${Object.keys(certames).filter(id=>certames[id].municipal).map(id=>`<p><a href="#meu-edital-cronograma" data-foco="${id}">${esc(cargoDe(id))} →</a></p>`).join("")}<small>Analista de Controle Interno inclui auditoria governamental. Fiscal de Serviços Públicos inclui o Código de Posturas e a fiscalização de obras.</small></article>
   <h2>Editais da FGV</h2><p class="base">Seleção conferida em 20/12/2026. As datas são previstas. Confira inscrições e retificações na banca.</p>
   ${cartoes(false)}
