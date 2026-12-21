@@ -1154,7 +1154,7 @@ for(const [sigla,nome,estado,url] of policias){
     certames[sigla+modelo]={nome:nome+" · "+cargo+" (pré-edital)",modelo,url,prova:""};
   }
 }
-const portal=id=>!certames[id]||certames[id].municipal?"":certames[id].url||"https://conhecimento.fgv.br/concursos/"+id;
+const portal=id=>!certames[id]?"":certames[id].url||"https://conhecimento.fgv.br/concursos/"+id;
 const cacheAlvo=new Map();
 function modulosAlvo(id){
   if(cacheAlvo.has(id))return cacheAlvo.get(id);
@@ -1204,7 +1204,7 @@ function modulosAlvo(id){
   return blocos;
 }
 for(const [id,c] of Object.entries(certames)){
-  EDITAIS[id]={grupo:"Alvos do momento",nome:c.nome,desc:c.municipal?"Banca Aroeira · Anexo III do Edital 01/2026 da Prefeitura de Silvânia-GO, dividido em blocos de estudo. A data da prova não consta dos anexos: informe a data divulgada no edital.":c.sec?`Cebraspe · Edital nº 1 de 17/12/2026 · Item ${c.sec}.2. Prova prevista para ${dataBR(c.prova+"T12:00:00")}.`:c.modelo?"Trilha preliminar por carreira. Consulte o órgão para confirmar as exigências do cargo.":"Anexo I da FGV dividido em blocos de estudo. Confira retificações na página oficial."};
+  EDITAIS[id]={grupo:"Alvos do momento",nome:c.nome,desc:c.municipal?`Banca Aroeira · Edital 01/2026 da Prefeitura de Silvânia-GO. Prova objetiva em ${dataBR(c.prova+"T12:00:00")}. Inscrições de 10/02 a 04/03/2027 em aroeira.org.br. Conteúdo do Anexo III dividido em blocos de estudo.`:c.sec?`Cebraspe · Edital nº 1 de 17/12/2026 · Item ${c.sec}.2. Prova prevista para ${dataBR(c.prova+"T12:00:00")}.`:c.modelo?"Trilha preliminar por carreira. Consulte o órgão para confirmar as exigências do cargo.":"Anexo I da FGV dividido em blocos de estudo. Confira retificações na página oficial."};
   c.ids=new Set(modulosAlvo(id).flatMap(b=>b.itens.flatMap(i=>i.relacionadas.map(a=>a.t.id))));
 }
 function alvoAtual(){return Object.hasOwn(certames,st.alvo)?certames[st.alvo]:null;}
@@ -1247,8 +1247,8 @@ function paginaAlvos(){
         <a class="ir" href="#meu-edital-cronograma" data-foco="${id}">Montar cronograma de ${cargo} →</a></details>`;
     }).join("")}
     <a href="${url}" target="_blank" rel="noopener">Portal oficial ↗</a></article>`).join("")}
-  <h2>Prefeitura de Silvânia-GO</h2><p class="base">Concurso Público 01/2026 · Banca Aroeira · Cargos de perfil jurídico. Conteúdo conforme o Anexo III. Confira datas e retificações no edital.</p>
-  <article class="ficha alvo">${Object.keys(certames).filter(id=>certames[id].municipal).map(id=>`<p><a href="#meu-edital-cronograma" data-foco="${id}">${esc(cargoDe(id))} →</a></p>`).join("")}<small>Analista de Controle Interno inclui auditoria governamental. Fiscal de Serviços Públicos inclui o Código de Posturas e a fiscalização de obras.</small></article>
+  <h2>Prefeitura de Silvânia-GO</h2><p class="base">Concurso Público 01/2026 · Banca Aroeira · Inscrições de 10/02 a 04/03/2027 · Provas objetivas em 04/04/2027 (nível superior) e 11/04/2027 (nível médio). Confira retificações em <a href="https://www.aroeira.org.br" target="_blank" rel="noopener">aroeira.org.br ↗</a>.</p>
+  <article class="ficha alvo">${Object.keys(certames).filter(id=>certames[id].municipal).map(id=>`<p><a href="#meu-edital-cronograma" data-foco="${id}">${esc(cargoDe(id))} →</a> <small>Prova em ${dataBR(certames[id].prova+"T12:00:00")}</small></p>`).join("")}<small>Analista de Controle Interno inclui auditoria governamental. Fiscal de Serviços Públicos inclui o Código de Posturas e a fiscalização de obras.</small></article>
   <h2>Editais da FGV</h2><p class="base">Seleção conferida em 20/12/2026. As datas são previstas. Confira inscrições e retificações na banca.</p>
   ${cartoes(false)}
   <section class="ficha"><h3>Outro concurso?</h3><p>Envie seu próprio edital ou escolha um modelo por carreira.</p><a href="#plano">Enviar meu edital →</a> · <a href="#meu-edital-cronograma">Modelos por carreira →</a></section>`);
