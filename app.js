@@ -222,6 +222,52 @@ $("#menu").addEventListener("click", e => {
 const SIGLA = { portugues: "Pt", constitucional: "CF", administrativo: "Adm", penal: "Pen", "processo-penal": "PP", civil: "Civ", "processo-civil": "PC" };
 const COR = { portugues: "#e8664f", constitucional: "#3b82f6", administrativo: "#14b8a6", penal: "#a855f7", "processo-penal": "#f59e0b", civil: "#ec4899", "processo-civil": "#22c55e" };
 
+// Painel de entrada: primeira tela depois do login, com os caminhos do site.
+function painel(){
+  const e=estatisticas(), g=geral();
+  const pct=e.feitas.length?Math.round(100*e.certas.length/e.feitas.length):null;
+  const nome=(window.AUTH?.nome||st.apelido||"").trim().split(/\s/)[0];
+  const ult=st.ultimo&&acha(st.ultimo);
+  const cont=ult||todos().find(x=>x.t.status==="pronto"&&!st.estudado[x.t.id])||todos().find(x=>x.t.status==="pronto");
+  const erros=caderno(e), hojeErros=erros.filter(vencida).length;
+  const nq=todos().reduce((n,{t})=>n+nQ(t),0), nf=todos().reduce((n,{t})=>n+(t.questoes||[]).filter(ehFlash).length,0);
+  const prontas=todos().filter(x=>x.t.status==="pronto").length;
+  const ed=EDITAIS[destinoFoco()];
+  const destinos=[
+    ["","feed","Feed","Explicações de cada tópico em formato de post, para ler como uma aula.","#ff6a4d"],
+    ["meu-edital","livro","Meu edital",ed?ed.nome:"Escolha o concurso e monte o cronograma.","#3b82f6"],
+    ["questoes","questao","Questões",`${nq} questões · ${e.feitas.filter(x=>!ehFlash(x.q)).length} resolvidas`,"#14b8a6"],
+    ["flashcards","cards","Flashcards",`${nf} cartões para revisão rápida`,"#a855f7"],
+    ["erros","erros","Caderno de erros",hojeErros?`${hojeErros} para revisar hoje`:"Você está em dia com as revisões","#ef4444"],
+    ["meu-edital-cronograma","raio","Cronograma","O que estudar hoje, com teoria, questões e revisão.","#f59e0b"],
+    ["legislacao","lei","Legislação explicada","Lei seca comentada, artigo por artigo.","#0ea5e9"],
+    ["apostilas","livro","Apostilas",`${prontas} apostilas prontas para ler ou salvar em PDF`,"#ec4899"],
+    ["materias","nota","Matérias",`${MATS.length} matérias com resumo, mapa mental e questões`,"#22c55e"],
+    ["alvos","trofeu","Alvos","Concursos com edital publicado e previstos.","#eab308"],
+    ["ranking","trofeu","Ranking","Seus pontos por matéria.","#6366f1"],
+    ["comunidade","nota","Comunidade","Dúvidas, resumos e conquistas de quem estuda junto.","#f97316"]
+  ];
+  $("#main").innerHTML=`<section class="hero painelHero"><div class="lancFundo" aria-hidden="true"><i></i><i></i><i></i></div><div class="hin">
+    <div class="hl">
+      <p class="ola">${esc(new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}))}</p>
+      <h2>${nome?"Olá, "+esc(nome)+"!":"Bem-vindo de volta!"}</h2>
+      <p class="painelLema">Estuda junto, passa junto.</p>
+      ${cont?`<a class="cont" href="#${cont.t.id}"><span class="sig" style="--c:${COR[cont.m.id]}">${SIGLA[cont.m.id]||""}</span><span><small>${ult?"Continue de onde parou":"Comece por aqui"} · ${esc(cont.m.nome)}</small><b>${esc(cont.t.titulo)}</b></span><span class="seta" aria-hidden="true">→</span></a>`:""}
+      <div class="kpis">
+        <div><b>${g.est}<i>/${g.prontos}</i></b><span>tópicos estudados</span></div>
+        <div><b>${e.feitas.length}</b><span>questões respondidas</span></div>
+        <div><b>${e.xp}</b><span>XP</span></div>
+        <div><b>${e.sequencia}<i class="chama">🔥</i></b><span>dias seguidos</span></div>
+      </div>
+    </div>
+    <div class="ring" style="--p:${pct||0}"><div><b>${pct==null?"–":pct+"%"}</b><span>de acertos</span></div></div>
+  </div></section>
+  <section class="sec"><div class="sin">
+    <h3 class="tit">Para onde vamos hoje?</h3>
+    <div class="cards painelCards">${destinos.map(([r,i,t,d,c])=>`<a class="card" href="#${r}" style="--c:${c}"><span class="sig">${ico(i)}</span><h4>${t}</h4><p>${esc(d)}</p></a>`).join("")}</div>
+  </div></section>`;
+}
+
 // ---------- telas ----------
 let aba = "conteudo";
 MATS.forEach((m,i)=>{ SIGLA[m.id] ||= m.sigla; COR[m.id] ||= CORES[i % CORES.length]; });
@@ -230,52 +276,50 @@ function inicio() {
   const pct = g.f ? Math.round(100 * g.c / g.f) : null;
   const ult = st.ultimo && acha(st.ultimo);
   const cont = ult || todos().find(x => x.t.status === "pronto" && !st.estudado[x.t.id]) || todos().find(x => x.t.status === "pronto");
-  const ring = pct == null ? 0 : pct;
-  $("#main").innerHTML = `
-  <section class="hero"><div class="hin">
-    <div class="hl">
-      <p class="ola">Área jurídica</p>
-      <h2>${ult ? "Continue de onde parou" : "Comece pelo primeiro tópico pronto"}</h2>
-      ${cont ? `<a class="cont" href="#${cont.t.id}"><span class="sig" style="--c:${COR[cont.m.id]}">${SIGLA[cont.m.id] || ""}</span><span><small>${esc(cont.m.nome)}</small><b>${esc(cont.t.titulo)}</b></span><span class="seta" aria-hidden="true">→</span></a>` : ""}
-      <div class="kpis">
-        <div><b>${g.est}<i>/${g.prontos}</i></b><span>tópicos estudados</span></div>
-        <div><b>${g.f}</b><span>questões respondidas</span></div>
-      </div>
-    </div>
-    <div class="ring" style="--p:${ring}"><div><b>${pct == null ? "–" : pct + "%"}</b><span>de acertos</span></div></div>
-  </div></section>
-  <section class="sec"><div class="sin">
-    <h3 class="tit">Matérias</h3>
-    <div class="cards">${MATS.map(m => {
+  moldura(null, `<section class="heroAzul heroMat"><div class="heroGrid"><div><div class="sobre">Matérias</div><h1>${ult ? "Continue de onde parou" : "Comece pelo primeiro tópico"}</h1>
+    ${cont ? `<a class="contCard" href="#${cont.t.id}"><span class="sig" style="--c:${COR[cont.m.id]}">${SIGLA[cont.m.id] || ""}</span><span><small>${ult ? "Continue de onde parou" : "Comece por aqui"} · ${esc(cont.m.nome)}</small><b>${esc(cont.t.titulo)}</b></span><span class="seta" aria-hidden="true">→</span></a>` : ""}</div>
+    <div class="heroAnel" style="--p:${pct || 0}"><div><b>${pct == null ? "—" : pct + "%"}</b><span>de acerto</span></div></div></div>
+    <div class="heroStats"><div><strong>${g.est}<small>/${g.prontos}</small></strong><span>tópicos estudados</span></div><div><strong>${g.f}</strong><span>questões respondidas</span></div><div><strong>${MATS.length}</strong><span>matérias</span></div></div></section>
+    <input class="buscaMat" id="buscaMat" type="search" placeholder="Buscar matéria ou tópico" aria-label="Buscar matéria ou tópico">
+    <div class="matGrade">${MATS.map(m => {
       const pr = m.topicos.filter(t => t.status === "pronto");
       const est = pr.filter(t => st.estudado[t.id]).length;
-      const alvo = (pr[0] || m.topicos[0]).id;
-      return `<a class="card" href="#${alvo}" style="--c:${COR[m.id]}"><span class="sig">${SIGLA[m.id] || ""}</span><h4>${esc(m.nome)}</h4><p>${pr.length ? `${pr.length} de ${m.topicos.length} tópicos prontos · ${est} estudado${est === 1 ? "" : "s"}` : `${m.topicos.length} tópicos · aguardando material`}</p><div class="prog"><i style="width:${m.topicos.length ? 100 * est / m.topicos.length : 0}%"></i><i class="pr" style="width:${m.topicos.length ? 100 * (pr.length - est) / m.topicos.length : 0}%"></i></div></a>`;
-    }).join("")}</div>
-    <div class="th"><h3 class="tit">Comunidade</h3><a class="btn" href="#comunidade">Abrir a comunidade</a></div>
-    <div id="prev" class="prev"></div>
-    <p class="sync">${esc(syncMsg)}</p>
-  </div></section>`;
+      return `<details class="matCard" style="--c:${COR[m.id]}" data-busca="${esc(semAcento(m.nome+" "+m.topicos.map(t=>t.titulo).join(" ")))}"><summary><span class="sig">${SIGLA[m.id] || ""}</span><span class="matNome"><b>${esc(m.nome)}</b><small>${pr.length} de ${m.topicos.length} tópicos prontos · ${est} estudado${est === 1 ? "" : "s"}</small><i class="barra"><i style="width:${pr.length ? 100 * est / pr.length : 0}%"></i></i></span></summary>
+        <ol>${m.topicos.map(t => `<li data-busca="${esc(semAcento(t.titulo))}"><a href="#${t.id}" class="${t.status === "pronto" ? "" : "pend"}"><span class="dot ${st.estudado[t.id] ? "ok" : ""}"></span>${esc(t.titulo)}</a><small>${t.status === "pronto" ? (nQ(t) ? nQ(t) + " questões" : "teoria") : "em preparação"}</small></li>`).join("")}</ol></details>`;
+    }).join("")}</div>`);
+  $("#buscaMat").oninput = ev => {
+    const q = semAcento(ev.target.value.trim());
+    document.querySelectorAll(".matCard").forEach(d => {
+      const ok = !q || d.dataset.busca.includes(q);
+      d.hidden = !ok; d.open = !!q && ok;
+      d.querySelectorAll("li").forEach(li => li.hidden = !!q && !li.dataset.busca.includes(q) && !semAcento(d.querySelector("b").textContent).includes(q));
+    });
+  };
 }
 
 function topico(m, t) {
-  abertas.add(m.id);
   if (st.ultimo !== t.id) { st.ultimo = t.id; salvar(); }
-  const head = `<div class="links"><a href="#post-${t.id}">${t.status==="pronto"?"Rever post":""}</a>${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila (PDF)</a>`:""}<a href="#erros">Caderno de erros</a></div><div class="crumb">${esc(m.nome)}</div><h2>${esc(t.titulo)}</h2>${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}`;
+  const k = m.topicos.indexOf(t), ant = m.topicos[k - 1], prox = m.topicos[k + 1];
+  const head = `<section class="heroAzul heroTop"><div class="crumb topCrumb"><a href="#materias">Matérias</a> › <select id="topSel" aria-label="Escolher tópico de ${esc(m.nome)}">${m.topicos.map(x => `<option value="${x.id}" ${x === t ? "selected" : ""}>${esc(m.nome)} · ${esc(x.titulo)}${x.status === "pronto" ? "" : " (em preparação)"}</option>`).join("")}</select></div>
+    <div class="sobre">${esc(m.nome)} · tópico ${k + 1} de ${m.topicos.length}</div><h1 class="topTit">${esc(t.titulo)}</h1>
+    ${t.base ? `<p class="base">Base: ${esc(t.base)}</p>` : ""}${t.doutrina ? `<p class="base">Referência bibliográfica: ${esc(t.doutrina)}</p>` : ""}${(t.leis || m.leis || []).length ? `<p class="base">Legislação: ${(t.leis || m.leis).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.nome)}</a>`).join(" · ")}</p>` : ""}</section>
+    <div class="links">${t.status === "pronto" ? `<a href="#post-${t.id}">Rever post</a><a href="#apostila-${t.id}">Apostila (PDF)</a>` : ""}${nQ(t) ? `<a href="#praticar-${t.id}">Treinar questões</a>` : ""}<a href="#flashcards-${t.id}">Flashcards</a><a href="#erros">Caderno de erros</a></div>`;
+  const pe = `<nav class="topNav" aria-label="Tópicos vizinhos">${ant ? `<a href="#${ant.id}"><small>← Anterior</small>${esc(ant.titulo)}</a>` : "<span></span>"}${prox ? `<a href="#${prox.id}" class="prox"><small>Próximo →</small>${esc(prox.titulo)}</a>` : ""}</nav>`;
   if (t.status !== "pronto") {
-    $("#main").innerHTML = head + `<div class="vazio"><h3>Em preparação</h3><p>Este tópico ainda não tem conteúdo. Em breve ele terá resumo, mapa mental e questões.</p></div>`;
-    return;
-  }
-  const p = placar(t);
-  $("#main").innerHTML = head + (t.atualizacao ? `<div class="atual">${esc(t.atualizacao)}</div>` : "") +
+    moldura(null, head + `<div class="vazio"><h3>Em preparação</h3><p>Este tópico ainda não tem conteúdo. Em breve ele terá resumo, mapa mental e questões.</p></div>` + pe);
+  } else {
+    const p = placar(t);
+    moldura(null, head + (t.atualizacao ? `<div class="atual">${esc(t.atualizacao)}</div>` : "") +
     `<div class="bar"><div class="tabs" role="tablist">
       <button role="tab" data-aba="conteudo" aria-selected="${aba === "conteudo"}">Conteúdo</button>
       <button role="tab" data-aba="mapa" aria-selected="${aba === "mapa"}">Mapa mental</button>
       <button role="tab" data-aba="questoes" aria-selected="${aba === "questoes"}">Questões <small>(${p.feitas}/${p.total})</small></button>
-    </div><button class="btn ${st.estudado[t.id] ? "on" : ""}" id="estudei">${st.estudado[t.id] ? "Estudado ✓" : "Marcar como estudado"}</button></div><div class="pane" id="pane"></div>`;
-  if (aba === "conteudo") $("#pane").innerHTML = `<div class="txt">${t.resumo}</div>`;
-  if (aba === "mapa") mapa(t);
-  if (aba === "questoes") questoes(t);
+    </div><button class="btn ${st.estudado[t.id] ? "on" : ""}" id="estudei">${st.estudado[t.id] ? "Estudado ✓" : "Marcar como estudado"}</button></div><div class="pane" id="pane"></div>` + pe);
+    if (aba === "conteudo") $("#pane").innerHTML = `<div class="txt">${t.resumo}</div>`;
+    if (aba === "mapa") mapa(t);
+    if (aba === "questoes") questoes(t);
+  }
+  $("#topSel").onchange = ev => { location.hash = ev.target.value; };
 }
 
 function no(n, d, cor) {
@@ -366,7 +410,7 @@ function bancoQuestoes() {
       <label>Tipo<select id="tipoQ">${opt("",tipoBanco,"Todos")}${opt("ce",tipoBanco,"Certo ou errado")}${opt("me",tipoBanco,"Múltipla escolha")}</select></label>
       <label>Situação<select id="sitQ">${opt("",sitBanco,"Todas")}${opt("nova",sitBanco,"Não resolvidas")}${opt("feita",sitBanco,"Resolvidas")}${opt("certa",sitBanco,"Acertei")}${opt("errada",sitBanco,"Errei")}</select></label>
       ${materiaBanco||bancaBanco||difBanco||sitBanco||tipoBanco?'<button class="btn" id="limparQ">Limpar filtros</button>':""}</div>`;
-  const hero = `<section class="qhero"><div><h1>Banco de questões</h1><p>Questões de provas da área jurídica e questões autorais do Aprovadex no estilo das bancas, com comentário e gabarito. Flashcards ficam na <a href="#flashcards">aba própria</a>.</p>
+  const hero = `<section class="qhero heroAzul"><div><div class="sobre">Questões</div><h1>Banco de questões</h1><p>Questões de provas da área jurídica e questões autorais do Aprovadex no estilo das bancas, com comentário e gabarito. Flashcards ficam na <a href="#flashcards">aba própria</a>.</p>
       <div class="qacoes"><button class="ir" data-atalho="nova">Continuar de onde parei →</button><button class="btn" data-atalho="errada">Refazer as que errei</button></div></div>
       <div class="qnums"><div><strong>${feitasG}</strong>de ${doAlvo.length} resolvidas</div><div><strong>${pct}%</strong>de acerto</div><div><strong>${doAlvo.length-feitasG}</strong>por fazer</div></div>
       <div class="meter"><i style="width:${doAlvo.length?100*feitasG/doAlvo.length:0}%"></i></div></section>`;
@@ -543,7 +587,7 @@ const SECUNDARIOS=[["legislacao","lei","Legislação"],["apostilas","livro","Apo
 function menuLateral(rota){
   const h=location.hash.slice(1), atual=r=>h===r||(r==="apostilas"&&h.startsWith("apostila-"))||(r==="legislacao"&&h.startsWith("lei-"));
   const escuro=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
-  return `<div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao(rota)}</nav>${SECUNDARIOS.map(([r,i,t])=>`<a href="#${r}" ${atual(r)?'aria-current="page"':""}>${ico(i)} ${t}</a>`).join("")}
+  return `<div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><a href="#painel" class="irPainel">${ico("raio")} Painel</a><nav>${navegacao(rota)}</nav>${SECUNDARIOS.map(([r,i,t])=>`<a href="#${r}" ${atual(r)?'aria-current="page"':""}>${ico(i)} ${t}</a>`).join("")}
     <button class="temaBtn" data-tema>${escuro?"☀ Modo claro":"☾ Modo escuro"}</button></div>`;
 }
 const editoriais={
@@ -640,33 +684,17 @@ function vitrine(){
   const revisar=erros.find(vencida), item=revisar||erros[0];
   const nome=(window.AUTH?.nome||st.apelido||"").trim().split(/\s/)[0];
   const atalhos=[["meu-edital-cronograma","raio","Cronograma"],["meu-edital","livro","Meu edital"],["legislacao","lei","Legislação"],["erros","nota","Revisões"]];
+  const e=estatisticas(), pct=e.feitas.length?Math.round(100*e.certas.length/e.feitas.length)+"%":"—";
+  const nRev=erros.filter(vencida).length;
+  const frase=revisar?`Você tem ${nRev} quest${nRev===1?"ão":"ões"} para revisar hoje. Revisar no dia certo é o que fixa a matéria.`:item?`Vale reforçar: ${item.t.titulo}.`:st.plano?"Seu cronograma de hoje já está pronto.":"Comece resolvendo questões e o site monta seu caderno de erros.";
   return `<section class="vitrine">
-    <div class="capaEstudo">
-      <svg class="paisagem" viewBox="0 0 360 210" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="ceu" x2="0" y2="1"><stop stop-color="#304796"/><stop offset=".48" stop-color="#9977ba"/><stop offset=".77" stop-color="#ff996e"/></linearGradient>
-          <linearGradient id="sol" x2="0" y2="1"><stop stop-color="#fff5c6"/><stop offset="1" stop-color="#ffa36f"/></linearGradient>
-          <linearGradient id="nevoa"><stop stop-color="#112452"/><stop offset=".68" stop-color="#112452" stop-opacity="0"/></linearGradient>
-        </defs>
-        <path fill="url(#ceu)" d="M0 0H360V210H0Z"/>
-        <g fill="#fff1cb"><circle cx="242" cy="116" r="95" opacity=".09"/><circle cx="242" cy="116" r="72" opacity=".14"/><circle cx="242" cy="116" r="50" fill="url(#sol)"/>
-        <path d="M151 33l2 7 7 2-7 2-2 7-2-7-7-2 7-2zm161 21 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
-        <circle cx="273" cy="25" r="1.5"/><circle cx="192" cy="64" r="1.4"/><circle cx="115" cy="80" r="2"/></g>
-        <path fill="#9466a3" d="M0 145L100 84 131 110 171 97 232 147 304 93 360 111V210H0Z"/>
-        <path fill="#504e94" d="M0 158L88 110 147 129 184 116 237 154 264 143 360 75V210H0Z"/>
-        <path fill="#fb9d8b" d="M360 75L264 143 310 122 321 110 328 111Z"/>
-        <path fill="#283c79" d="M0 145L102 115 179 153 225 165 314 127 360 123V210H0Z"/>
-        <path fill="#102554" d="M0 140Q128 129 238 204L360 148V210H0Z"/>
-        <path fill="#0a193d" d="M120 210Q231 182 266 166T360 124V210Z"/>
-        <path stroke="#182653" fill="none" stroke-width="2" stroke-linecap="round" d="M202 49q7-1 11 5 2-6 10-8m-42 14q5 0 8 4 2-5 7-5"/>
-        <path fill="url(#nevoa)" d="M0 0H360V210H0Z"/>
-      </svg>
-      <div class="textoDia">
-        <div class="dataDia">${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</div>
-        <h1>${nome?"Olá, "+esc(nome)+"!":"Vamos estudar?"}</h1>
-        <p>${item?esc(item.t.titulo):"Estuda junto, passa junto."}</p>
-      <a class="seguirEstudo" href="${revisar?"#revisar":item?"#post-"+item.t.id:st.plano?"#meu-edital-cronograma":"#questoes"}">${revisar?"Revisar agora":item?"Reforçar teoria":st.plano?"Ver cronograma de hoje":"Praticar questões"} →</a>
-      </div>
+    <div class="heroAzul heroFeed"><div class="heroGrid"><div>
+      <div class="sobre">${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</div>
+      <h1>${nome?"Olá, "+esc(nome)+"!":"Vamos estudar?"}</h1>
+      <p>${esc(frase)}</p>
+      <a class="heroCta" href="${revisar?"#revisar":item?"#post-"+item.t.id:st.plano?"#meu-edital-cronograma":"#questoes"}">${revisar?"Revisar agora":item?"Reforçar teoria":st.plano?"Ver cronograma de hoje":"Praticar questões"} →</a></div>
+      <div class="heroAnel" style="--p:${Math.min(100,e.hoje*20)}" title="Meta diária: 5 questões"><div><b>${Math.min(e.hoje,5)}/5</b><span>meta de hoje</span></div></div></div>
+      <div class="heroStats"><div><strong>${e.xp}</strong><span>XP</span></div><div><strong>${e.sequencia}<i class="chama">🔥</i></strong><span>dias seguidos</span></div><div><strong>${pct}</strong><span>de acerto</span></div><div><strong>${nRev}</strong><span>revisões hoje</span></div></div>
     </div>
     <nav class="vias" aria-label="Atalhos de estudo">${atalhos.map(([id,i,t])=>`<a href="#${id}">${ico(i)}${t}</a>`).join("")}
       <details><summary>••• <span>Mais</span></summary><div>
@@ -1013,7 +1041,7 @@ function apostilas(id){
       ${t.atualizacao?`<p class="atual">${esc(t.atualizacao)}</p>`:""}</header>
       <section class="txt">${t.resumo}</section>
       ${t.mapa?`<section class="txt"><h3>Esquema para revisão</h3>${esquema(t.mapa,0)}</section>`:""}
-      <footer class="pefolha">Aprovadex · Estuda junto, passa junto · Material de estudo. Confira os textos legais na fonte oficial.</footer>
+      <footer class="pefolha">Aprovadex · Estuda junto, passa junto. Material de estudo. Confira os textos legais na fonte oficial.</footer>
     </article>
     <div class="praticar noprint">${nQ(t)?`<a class="ir" href="#praticar-${t.id}">Resolver ${nQ(t)} questões →</a>`:""}<a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a><a href="#${t.id}">Mapa mental interativo</a></div>
     <div class="vizinhos noprint">${ant?`<a href="#apostila-${ant.id}">← ${esc(ant.titulo)}</a>`:"<span></span>"}${prox?`<a href="#apostila-${prox.id}">${esc(prox.titulo)} →</a>`:""}</div>`;
@@ -1500,7 +1528,11 @@ function meuEdital(aba){
       ${st.plano?.concurso===id?`<p>Prova em ${dataBR(st.plano.prova+"T12:00:00")} · ${st.plano.horas} h por dia</p>`:st.plano?"<small>O plano ativo é de outro concurso. Trocar o foco mantém seu cronograma.</small>":""}</section>
       <section class="ficha"><h3>Meu material</h3><div class="links"><a href="#meu-edital-textos">${d.textos?.length||0} textos</a><a href="#meu-edital-livros">${d.livros?.length||0} apostilas salvas</a><a href="#meu-edital-grupos">Estudar com amigos →</a></div></section>`;
   }
-  moldura("meu-edital",`<div class="foco"><h1>Meu edital</h1><section class="focoTopo"><label>Concurso em foco${seletorConcurso(id)}</label></section>
+  const dataProva=st.plano?.concurso===id?st.plano.prova:certames[id]?.prova, faltam=dataProva?Math.round((meiaNoite(dataProva+"T12:00:00")-meiaNoite(Date.now()))/864e5):null;
+  moldura("meu-edital",`<div class="foco"><section class="heroAzul heroEdital"><div class="sobre">Meu edital</div><h1>${faltam!=null&&faltam>=0?`Faltam ${faltam} dia${faltam===1?"":"s"} para a prova`:"Seu caminho até a aprovação"}</h1>
+      <label class="seletorVidro">Concurso em foco${seletorConcurso(id)}</label>
+      <div class="heroStats"><div><strong>${p.est}<small>/${p.n}</small></strong><span>assuntos estudados</span></div><div><strong>${p.pe}%</strong><span>do edital</span></div><div><strong>${p.rev}</strong><span>revisados</span></div>${dataProva?`<div><strong>${dataBR(dataProva+"T12:00:00").slice(0,5)}</strong><span>data da prova</span></div>`:""}</div>
+      <i class="barraHero"><i style="width:${p.pe}%"></i></i></section>
     <nav aria-label="Meu edital">${abas.map(([k,n])=>`<a href="#meu-edital${k==="inicio"?"":"-"+k}" ${k===aba?'aria-current="page"':""}>${n}</a>`).join("")}</nav>${corpo}</div>`);
   $("#concurso").onchange=ev=>{mudarAlvo(ev.target.value);st.edital=st.foco=ev.target.value;salvar();meuEdital(aba);};
   if($("#abrirLista"))$("#abrirLista").onclick=()=>{st.edital=id;salvar();};
@@ -1880,7 +1912,7 @@ function paginaPlano(escolhido=""){
 
 // A entrada vale para uma carga do documento. A navegação interna usa o hash.
 const retornoAuth=["code","error","recuperar"].some(k=>new URLSearchParams(location.search).has(k));
-const destinoEntrada=["#como-funciona","#inicio","#entrar","#cadastro"].includes(location.hash)?"#":location.hash||"#";
+const destinoEntrada=["#como-funciona","#inicio","#entrar","#cadastro","","#"].includes(location.hash)?"#painel":location.hash;
 if(history.state?.aposConta){
   history.replaceState(null,"");
 }else if(!retornoAuth && window.AUTH && !["#cadastro","#como-funciona"].includes(location.hash)){
@@ -2108,7 +2140,8 @@ function render() {
   if(planejar){st.foco=st.edital=id.slice(9);salvar();location.replace("#meu-edital-cronograma");return;}
   if(id==="edital"){location.replace("#meu-edital-programa");return;}
   const alvos=planejar||id==="alvos";
-  const rede = banco || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como;
+  const telaMat = id==="materias";
+  const rede = banco || !!x || telaMat || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como;
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
@@ -2127,18 +2160,22 @@ function render() {
   else if(apost)apostilas(id);
   else if(legis)paginaLegislacao(id,{$,esc,ico,semAcento,estatisticas,navegacao,painelPessoal,menuLateral});
   else if (banco) bancoQuestoes();
+  else if (x) topico(x.m, x.t);
+  else if (telaMat) inicio();
+  else if (id==="painel") painel();
   else if (rede) social(id);
   else if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];
   else if (x) topico(x.m, x.t);
   else if (mat) { location.replace("#" + mat.topicos[0].id); return; }
   else if (ehCom) comunidade();
   else { inicio(); desenhaPrev(); }
-  document.body.classList.toggle("home", !x && !ehCom);
+  document.body.classList.toggle("home", rede || (!x && !ehCom));
+  document.body.classList.toggle("modoFoco", !!st.modoFoco); botaoFoco();
   const nc = $("#nav-com"); if (nc) nc.toggleAttribute("aria-current", ehCom);
   if (id in PAGINAS) { const ni = $("#nav-inicio"), nm = $("#nav-mat"); ni?.removeAttribute("aria-current"); nm?.removeAttribute("aria-current"); menu(""); return; }
   const ni = $("#nav-inicio"), nm = $("#nav-mat");
   if (ni && nm) {
-    ni.toggleAttribute("aria-current", !x && !ehCom && !banco); nm.toggleAttribute("aria-current", !!x);
+    ni.toggleAttribute("aria-current", !x && !ehCom && !banco && (!id || id.startsWith("post-"))); nm.toggleAttribute("aria-current", !!x);
 
     nm.href="#materias";
   }
@@ -2257,6 +2294,14 @@ $("#main").addEventListener("click", async e => {
 });
 
 addEventListener("hashchange", () => { filtroSocial=""; limiteFeed=5; aba = "conteudo"; render(); scrollTo(0, 0); entrada(); });
+function botaoFoco(){
+  let b=document.getElementById("modoFocoBtn");
+  if(!b){b=document.createElement("button");b.id="modoFocoBtn";b.type="button";document.body.appendChild(b);b.onclick=alternaFoco;}
+  b.textContent=st.modoFoco?"⤡ Sair do modo foco":"⤢ Modo foco";
+  b.setAttribute("aria-pressed",String(!!st.modoFoco));
+  b.title=st.modoFoco?"Mostrar de novo os menus laterais (tecla F)":"Esconder os menus laterais e ler só o conteúdo (tecla F)";
+}
+function alternaFoco(){st.modoFoco=!st.modoFoco;salvar();document.body.classList.toggle("modoFoco",st.modoFoco);botaoFoco();avisoRapido(st.modoFoco?"Modo foco ativado. Tecla F ou o botão no canto para sair.":"Menus laterais de volta.");}
 function entrada(){const m=$("#main");if(!m)return;m.classList.remove("entra");void m.offsetWidth;m.classList.add("entra");}
 document.addEventListener("click",e=>{
   if(!e.target.closest("[data-tema]"))return;
@@ -2277,6 +2322,7 @@ document.addEventListener("keydown",e=>{
       if(alvo){e.preventDefault();alvo.click();return;}
     }
   }
+  if(k==="f"&&document.body.classList.contains("social")){e.preventDefault();alternaFoco();return;}
   if(e.key==="ArrowRight"){const b=$("#proxima")||$("#seguir")||$("#avancar:not([hidden])");if(b){e.preventDefault();b.click();}}
   if(e.key==="ArrowLeft"){const b=$("#anterior");if(b&&!b.disabled){e.preventDefault();b.click();}}
 });
