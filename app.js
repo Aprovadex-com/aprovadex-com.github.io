@@ -192,9 +192,9 @@ async function grava(fn, errEl) {
 const todos = () => MATS.flatMap(m => m.topicos.map(t => ({ m, t })));
 const acha = id => todos().find(x => x.t.id === id);
 function placar(t) {
-  const r = st.resp[t.id] || {}, qs = t.questoes || [];
+  const r = st.resp[t.id] || {}, qs = qsDe(t);
   let feitas = 0, certas = 0;
-  qs.forEach((q, i) => { if (i in r) { feitas++; if (r[i] === q.gabarito) certas++; } });
+  qs.forEach(({q, i}) => { if (i in r) { feitas++; if (r[i] === q.gabarito) certas++; } });
   return { feitas, certas, total: qs.length };
 }
 function geral() {
@@ -297,12 +297,28 @@ function marcaRamo(li, fechar) {
   b.querySelector(".mais").textContent = fechar ? "+" + n : "";
 }
 
-function questoes(t) {
-  const r = st.resp[t.id] || {}, p = placar(t);
+// Flashcards ficam só na aba Flashcards; o banco de questões traz apenas questões.
+const ehFlash=q=>/^Flashcard Aprovadex/.test(q?.fonte||"");
+const qsDe=t=>(t.questoes||[]).map((q,i)=>({q,i})).filter(x=>!ehFlash(x.q));
+const nQ=t=>qsDe(t).length;
+const DIFS=["fácil","média","difícil"];
+function dificuldade(q){
+  if(q.dif)return DIFS.includes(q.dif)?q.dif:"média";
+  const f=semAcento((q.fonte||"").toLowerCase()), n=((q.enunciado||"")+(q.alternativas||[]).join(" ")).length;
+  let p=0;
+  if(/juiz|magistratura|promotor|procurador|defensor|delegado|ministerio publico|\bmp[a-z]*-|\bmpe\b|cartorio|notarial/.test(f))p+=.5;
+  if(q.tipo==="ce"){if(n>230)p+=1;else if(n<110)p-=1;}else{if(n>1250)p+=1;else if(n<600)p-=1;}
+  if(/exceto|incorret|nao e correto|nao esta correto/.test(semAcento((q.enunciado||"").toLowerCase())))p+=.5;
+  return p>=1?"difícil":p<0?"fácil":"média";
+}
+const corDif=d=>d==="fácil"?"facil":d==="difícil"?"dificil":"media";
+const situacaoQ=(t,i,q)=>{const r=st.resp[t.id]||{};return !(i in r)?"nova":r[i]===q.gabarito?"certa":"errada";};
 
+function questoes(t) {
+  const r = st.resp[t.id] || {}, p = placar(t), lista=qsDe(t);
   $("#pane").innerHTML = `<div class="qhead"><div class="score"><b>${p.certas} de ${p.feitas} certas</b><div class="meter"><i style="width:${p.feitas ? 100 * p.certas / p.feitas : 0}%"></i></div></div>
-  ${p.feitas ? `<button class="btn" id="refazer">Refazer questões</button>` : ""}</div>` +
-  t.questoes.map((q,i)=>cartaoQuestao(q,i,r,i+1)).join("");
+  <a class="btn" href="#questoes" data-mat-banco="${acha(t.id)?.m.id||""}">Abrir no banco de questões</a>${p.feitas ? `<button class="btn" id="refazer">Refazer questões</button>` : ""}</div>` +
+  (lista.map(({q,i},n)=>cartaoQuestao(q,i,r,n+1)).join("")||`<p class="base">Este assunto ainda não tem questões. Treine com os <a href="#flashcards-${t.id}">flashcards</a>.</p>`);
 }
 const explicaDe=q=>q.explica||window.EXPLICACOES?.[(q.enunciado||"").slice(0,90)];
 function explicacao(q,t){
@@ -314,9 +330,9 @@ function explicacao(q,t){
 const textoBase=q=>q.texto?`<details class="textoBase"><summary>Ler o texto${q.texto.titulo?" · "+esc(q.texto.titulo):""}</summary><ol>${q.texto.linhas.map(l=>`<li>${esc(l)}</li>`).join("")}</ol>${q.texto.fonte?`<small>${esc(q.texto.fonte)}</small>`:""}</details>`:"";
 function cartaoQuestao(q,i,r,numero){
     const L = "ABCDE";
-    const feita = i in r, v = r[i];
+    const feita = i in r, v = r[i], d=dificuldade(q), flash=ehFlash(q);
     const ops = q.tipo === "ce" ? [[true, "Certo"], [false, "Errado"]] : q.alternativas.map((a, k) => [k, `<b>${L[k]})</b> <span>${esc(a)}</span>`]);
-    return `<div class="q"><div class="tag">Questão ${numero} · ${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</div>${q.fonte ? `<div class="fonteQ">${esc(q.fonte)}</div>` : ""}${textoBase(q)}<p>${esc(q.enunciado)}</p>
+    return `<div class="q"><div class="qtags"><span class="tag">${flash?"Cartão":"Questão"} ${numero}</span><span class="chip">${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</span>${flash?"":`<span class="chip dif ${corDif(d)}" title="Nível de dificuldade">${d[0].toUpperCase()+d.slice(1)}</span>`}${feita?`<span class="chip ${v===q.gabarito?"ok":"no"}">${v===q.gabarito?"✓ Resolvida · acertou":"✗ Resolvida · errou"}</span>`:""}</div>${q.fonte ? `<div class="fonteQ">${esc(q.fonte)}</div>` : ""}${textoBase(q)}<p>${esc(q.enunciado)}</p>
     <div class="ops ${q.tipo}">${ops.map(([val, lab]) => {
       let c = "";
       if (feita) { if (val === q.gabarito) c = "certa"; else if (val === v) c = "errada"; }
@@ -325,45 +341,99 @@ function cartaoQuestao(q,i,r,numero){
     ${feita ? `<div class="com"><b class="${v === q.gabarito ? "ok" : "no"}">${v === q.gabarito ? "Você acertou." : "Você errou."}</b> ${explicaDe(q)?explicacao(q):esc(q.comentario)}</div>` : ""}</div>`;
 }
 
-let materiaBanco = "", bancaBanco = "", posBanco = 0;
-const origemQ = q => q.banca || "Aprovadex";
+// ---------- banco de questões ----------
+let navAberto = false, materiaBanco = "", bancaBanco = "", posBanco = 0, difBanco = "", sitBanco = "", tipoBanco = "", paginaNav = 0;
+const origemQ = q => q.banca || (/estilo (Cebraspe|FGV)/.exec(q.fonte||"")?.[0].replace("estilo","Aprovadex · estilo")) || "Aprovadex";
+const POR_PAGINA=40;
 function bancoQuestoes() {
-  const materias = materiasAlvo().filter(m=>m.topicos.some(t=>t.questoes?.length));
+  const materias = materiasAlvo().filter(m=>m.topicos.some(t=>nQ(t)));
   if(!materias.some(m=>m.id===materiaBanco))materiaBanco="";
-  if(!materias.length){$("#main").innerHTML="<p>Nenhuma questão disponível para este alvo.</p>";return;}
-  const todasQ = todos().filter(({m,t})=>noAlvo(t)&&(!materiaBanco || m.id===materiaBanco))
-    .flatMap(({m,t})=>(t.questoes||[]).map((q,i)=>({m,t,q,i})));
-  const bancas = [...new Set(todasQ.map(x=>origemQ(x.q)))].sort();
+  if(!materias.length){moldura("questoes","<h1>Questões</h1><p>Nenhuma questão disponível para este alvo.</p>");return;}
+  const doAlvo = todos().filter(({t})=>noAlvo(t)).flatMap(({m,t})=>qsDe(t).map(({q,i})=>({m,t,q,i,k:chaveQ(t,i)})));
+  const daMateria = doAlvo.filter(x=>!materiaBanco||x.m.id===materiaBanco);
+  const bancas = [...new Set(daMateria.map(x=>origemQ(x.q)))].sort((a,b)=>a.startsWith("Aprovadex")-b.startsWith("Aprovadex")||a.localeCompare(b));
   if (bancaBanco && !bancas.includes(bancaBanco)) bancaBanco = "";
-  const itens = todasQ.filter(x=>!bancaBanco || origemQ(x.q)===bancaBanco);
+  const itens = daMateria.filter(x=>(!bancaBanco||origemQ(x.q)===bancaBanco)&&(!difBanco||dificuldade(x.q)===difBanco)&&(!tipoBanco||x.q.tipo===tipoBanco)&&
+    (!sitBanco||(sitBanco==="nova"?situacaoQ(x.t,x.i,x.q)==="nova":sitBanco==="feita"?situacaoQ(x.t,x.i,x.q)!=="nova":situacaoQ(x.t,x.i,x.q)===sitBanco)));
+  const sit = doAlvo.map(x=>situacaoQ(x.t,x.i,x.q));
+  const feitasG = sit.filter(s=>s!=="nova").length, certasG = sit.filter(s=>s==="certa").length;
+  const pct = feitasG?Math.round(100*certasG/feitasG):0;
+  const opt=(v,atual,txt)=>`<option value="${esc(v)}" ${v===atual?"selected":""}>${esc(txt)}</option>`;
+  const filtros = `<div class="qfiltros">
+      <label>Matéria<select id="disciplina">${opt("",materiaBanco,"Todas as matérias")}${materias.map(x=>opt(x.id,materiaBanco,x.nome)).join("")}</select></label>
+      <label>Banca<select id="bancaQ">${opt("",bancaBanco,"Todas as bancas")}${bancas.map(b=>opt(b,bancaBanco,b==="Aprovadex"?"Questões do Aprovadex":b)).join("")}</select></label>
+      <label>Dificuldade<select id="difQ">${opt("",difBanco,"Todas")}${DIFS.map(d=>opt(d,difBanco,d[0].toUpperCase()+d.slice(1))).join("")}</select></label>
+      <label>Tipo<select id="tipoQ">${opt("",tipoBanco,"Todos")}${opt("ce",tipoBanco,"Certo ou errado")}${opt("me",tipoBanco,"Múltipla escolha")}</select></label>
+      <label>Situação<select id="sitQ">${opt("",sitBanco,"Todas")}${opt("nova",sitBanco,"Não resolvidas")}${opt("feita",sitBanco,"Resolvidas")}${opt("certa",sitBanco,"Acertei")}${opt("errada",sitBanco,"Errei")}</select></label>
+      ${materiaBanco||bancaBanco||difBanco||sitBanco||tipoBanco?'<button class="btn" id="limparQ">Limpar filtros</button>':""}</div>`;
+  const hero = `<section class="qhero"><div><h1>Banco de questões</h1><p>Questões de provas da área jurídica e questões autorais do Aprovadex no estilo das bancas, com comentário e gabarito. Flashcards ficam na <a href="#flashcards">aba própria</a>.</p>
+      <div class="qacoes"><button class="ir" data-atalho="nova">Continuar de onde parei →</button><button class="btn" data-atalho="errada">Refazer as que errei</button></div></div>
+      <div class="qnums"><div><strong>${feitasG}</strong>de ${doAlvo.length} resolvidas</div><div><strong>${pct}%</strong>de acerto</div><div><strong>${doAlvo.length-feitasG}</strong>por fazer</div></div>
+      <div class="meter"><i style="width:${doAlvo.length?100*feitasG/doAlvo.length:0}%"></i></div></section>`;
+  if(!itens.length){
+    moldura("questoes",hero+filtros+`<section class="ficha"><h3>Nenhuma questão com esses filtros</h3><p>Mude a matéria, a banca ou a situação para ver outras questões.</p></section>`);
+    ligaBanco([]);return;
+  }
   if (posBanco >= itens.length) posBanco = 0;
-  const {m,t,q,i} = itens[posBanco];
-  const feitas = itens.filter(x=>x.i in (st.resp[x.t.id]||{}));
-  const certas = feitas.filter(x=>st.resp[x.t.id][x.i]===x.q.gabarito).length;
+  if (posBanco < 0) posBanco = itens.length-1;
+  const pagina=Math.floor(posBanco/POR_PAGINA), ini=pagina*POR_PAGINA, fim=Math.min(itens.length,ini+POR_PAGINA);
+  const {m,t,q,i,k} = itens[posBanco];
   const respostas = st.resp[t.id]||{};
-  $("#main").innerHTML = `<div class="crumb">Prática jurídica</div><h2>Questões</h2>
-    <div class="filtros"><select id="disciplina" aria-label="Filtrar por matéria">
-      <option value="">Todas as matérias</option>
-      ${materias.map(x=>`<option value="${x.id}" ${x.id===materiaBanco?"selected":""}>${esc(x.nome)}</option>`).join("")}
-    </select><select id="bancaQ" aria-label="Filtrar por banca"><option value="">Todas as bancas</option>${bancas.map(b=>`<option value="${esc(b)}" ${b===bancaBanco?"selected":""}>${b==="Aprovadex"?"Questões do Aprovadex":esc(b)}</option>`).join("")}</select><span class="base">${feitas.length} de ${itens.length} respondidas · ${certas} acertos</span></div>
-    <div class="meter"><i style="width:${100*feitas.length/itens.length}%"></i></div>
-    <p class="base">${esc(m.nome)} · <a href="#${t.id}">${esc(t.titulo)}</a></p>
-    <div aria-live="polite">${cartaoQuestao(q,i,respostas,posBanco+1)}</div>
-    <div class="links"><a href="#post-${t.id}">Rever post</a><a href="#flashcards-${t.id}">Flashcards</a><a href="#erros">Caderno de erros</a></div>
-    ${st.erros?.[chaveQ(t,i)]?`<a class="avisoErro" href="#erros">Caderno de erros · ${prazoTexto(st.erros[chaveQ(t,i)])} →</a>`:""}
-    <div class="filtros"><button class="btn" id="anterior" ${posBanco===0?"disabled":""}>Anterior</button>
-    ${i in respostas?'<button class="btn" id="repetir">Refazer</button>':""}
-    <button class="btn" id="proxima">${posBanco===itens.length-1?"Voltar à primeira":"Próxima →"}</button></div>`;
-  $("#disciplina").onchange=e=>{materiaBanco=e.target.value; posBanco=0; bancoQuestoes();};
-  $("#bancaQ").onchange=e=>{bancaBanco=e.target.value; posBanco=0; bancoQuestoes();};
-  $("#anterior").onclick=()=>{posBanco--; bancoQuestoes();};
-  $("#proxima").onclick=()=>{posBanco=(posBanco+1)%itens.length; bancoQuestoes();};
+  const navQ = `<details class="qnav" ${innerWidth>=900||navAberto?"open":""}><summary class="qnavtopo"><b>${itens.length} questões nesta seleção · você está na ${posBanco+1}ª</b><span><i class="pt certa"></i>acertei <i class="pt errada"></i>errei <i class="pt nova"></i>não resolvida</span></summary>
+      <div class="qchips">${itens.slice(ini,fim).map((x,n)=>`<button class="qchip ${situacaoQ(x.t,x.i,x.q)} ${ini+n===posBanco?"atual":""}" data-pos="${ini+n}" aria-label="Questão ${ini+n+1}" ${ini+n===posBanco?'aria-current="true"':""}>${ini+n+1}</button>`).join("")}</div>
+      ${itens.length>POR_PAGINA?`<div class="qpag"><button class="btn" data-pag="${ini-POR_PAGINA}" ${pagina===0?"disabled":""}>‹ Anteriores</button><span>${ini+1} a ${fim} de ${itens.length}</span><button class="btn" data-pag="${fim}" ${fim>=itens.length?"disabled":""}>Seguintes ›</button></div>`:""}</details>`;
+  moldura("questoes", hero + filtros + navQ + `
+    <div class="qlocal">${esc(m.nome)} · <a href="#${t.id}">${esc(t.titulo)}</a></div>
+    <div aria-live="polite" class="qatual">${cartaoQuestao(q,i,respostas,posBanco+1)}</div>
+    ${st.erros?.[k]?`<a class="avisoErro" href="#erros">Caderno de erros · ${prazoTexto(st.erros[k])} →</a>`:""}
+    <div class="qpasso"><button class="btn" id="anterior">← Anterior</button>
+    ${i in respostas?'<button class="btn" id="repetir">Refazer esta</button>':""}
+    <button class="ir" id="proxima">${posBanco===itens.length-1?"Voltar à primeira":"Próxima →"}</button></div>
+    <div class="links"><a href="#post-${t.id}">Rever a teoria</a><a href="#apostila-${t.id}">Apostila (PDF)</a><a href="#erros">Caderno de erros</a></div>
+    <section class="qcoment" id="qcoment" data-q="${esc(k)}"><h3>${ico("nota")} Comentários dos alunos</h3><div class="lista">Carregando comentários…</div>
+      <form id="formComent"><textarea maxlength="1500" required placeholder="Explique o seu raciocínio, aponte uma dúvida ou compartilhe uma dica sobre esta questão."></textarea><button class="ir">Comentar</button></form>
+      <small>Comentários ficam visíveis para todos os alunos com conta. Siga as <a href="#regras">regras da comunidade</a>.</small></section>`);
+  ligaBanco(itens);
   const repetir=$("#repetir");
   if(repetir) repetir.onclick=()=>{delete respostas[i]; salvar(); bancoQuestoes();};
-  document.querySelectorAll("#main .op").forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll("#main .qatual .op").forEach(btn=>btn.onclick=()=>{
     responder(t,btn); $("#xp").textContent=estatisticas().xp+" XP";
-    bancoQuestoes();
+    const y=scrollY; bancoQuestoes(); scrollTo(0,y);
   });
+  carregaComentarios(k);
+}
+function ligaBanco(itens){
+  const muda=(sel,f)=>{const el=$(sel); if(el) el.onchange=e=>{f(e.target.value); posBanco=0; bancoQuestoes();};};
+  muda("#disciplina",v=>materiaBanco=v); muda("#bancaQ",v=>bancaBanco=v); muda("#difQ",v=>difBanco=v); muda("#sitQ",v=>sitBanco=v); muda("#tipoQ",v=>tipoBanco=v);
+  if($("#limparQ"))$("#limparQ").onclick=()=>{materiaBanco=bancaBanco=difBanco=sitBanco=tipoBanco="";posBanco=0;bancoQuestoes();};
+  document.querySelectorAll("[data-atalho]").forEach(b=>b.onclick=()=>{sitBanco=b.dataset.atalho;posBanco=0;bancoQuestoes();});
+  const vai=p=>{posBanco=p;bancoQuestoes();$(".qlocal")?.scrollIntoView({block:"start"});};
+  const nav=$(".qnav"); if(nav) nav.ontoggle=()=>{navAberto=nav.open;};
+  document.querySelectorAll("[data-pos]").forEach(b=>b.onclick=()=>vai(Number(b.dataset.pos)));
+  document.querySelectorAll("[data-pag]").forEach(b=>b.onclick=()=>{posBanco=Number(b.dataset.pag);bancoQuestoes();});
+  if($("#anterior"))$("#anterior").onclick=()=>vai(posBanco-1);
+  if($("#proxima"))$("#proxima").onclick=()=>vai((posBanco+1)%itens.length);
+}
+async function carregaComentarios(k){
+  const box=$("#qcoment"); if(!box)return;
+  const lista=box.querySelector(".lista"), form=$("#formComent");
+  if(!window.AUTH?.comentarios){lista.innerHTML="<p class='base'>Os comentários ficam disponíveis com a conta conectada.</p>";form.hidden=true;return;}
+  const pinta=async()=>{
+    try{
+      const {lista:cs,perfis,eu,admin}=await window.AUTH.comentarios(k);
+      if($("#qcoment")?.dataset.q!==k)return;
+      lista.innerHTML=cs.length?cs.map(c=>`<div class="mensagem"><b>${c.autor===eu?"Você":esc(perfis[c.autor]?.name||"Participante")}</b><small>${esc(new Date(Number(c.criado)).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}))}</small><p>${esc(c.texto)}</p>${c.autor===eu||admin?`<button class="link" data-apaga="${esc(c.id)}">Excluir</button>`:""}</div>`).join(""):"<p class='base'>Ainda não há comentários. Seja o primeiro a explicar esta questão.</p>";
+      lista.querySelectorAll("[data-apaga]").forEach(b=>b.onclick=async()=>{if(!confirm("Excluir este comentário?"))return;try{await window.AUTH.apagarComentario(b.dataset.apaga);pinta();}catch(e){alert("Não foi possível excluir.");}});
+    }catch(e){lista.innerHTML="<p class='base'>Os comentários ainda não estão disponíveis. Tente de novo mais tarde.</p>";form.hidden=true;}
+  };
+  form.onsubmit=async e=>{
+    e.preventDefault(); e.stopPropagation();
+    const campo=form.querySelector("textarea"), texto=campo.value.trim(); if(!texto)return;
+    const b=form.querySelector("button"); b.disabled=true;
+    try{await window.AUTH.comentar(k,texto);campo.value="";await pinta();}catch(er){alert("Não foi possível enviar o comentário. Confira se você está conectado.");}
+    b.disabled=false;
+  };
+  pinta();
 }
 function responder(t,op){
   estatisticas();
@@ -468,7 +538,7 @@ const editoriais={
  "penal-erro-tipo":["Quando o erro exclui o dolo?","O erro sobre elemento constitutivo do tipo legal exclui o dolo. Pode restar punição por crime culposo se houver previsão legal."]
 };
 const ordemEditorial=Object.keys(editoriais);
-const publicacoes=todos().filter(x=>x.t.status==="pronto"&&(x.t.questoes?.length||x.t.resumo));
+const publicacoes=todos().filter(x=>x.t.status==="pronto"&&(nQ(x.t)||x.t.resumo));
 publicacoes.sort((a,b)=>ordemEditorial.concat(a.t.id).indexOf(a.t.id)-ordemEditorial.concat(b.t.id).indexOf(b.t.id));
 function arte(n){
   return `<svg class="arte" viewBox="0 0 240 240" aria-hidden="true">
@@ -509,7 +579,7 @@ function vistaPost({m,t},n,aberto){
     <button data-acao="nota">${ico("nota")}${st.notas?.[t.id]?"Minha nota":"Anotar"}</button>
     <button data-acao="enviar">${ico("enviar")}Compartilhar</button></div>
     <form hidden class="anotar"><textarea maxlength="1200" aria-label="Anotação privada" placeholder="Sua anotação neste navegador">${esc(st.notas?.[t.id]||"")}</textarea><button class="btn">Salvar nota</button> <button type="button" data-acao="discutir">Enviar para debate ↗</button></form>
-    ${t.questoes?.length?`<div class="praticar"><a class="ir" href="#praticar-${t.id}">Resolver ${t.questoes.length} questões →</a>
+    ${nQ(t)?`<div class="praticar"><a class="ir" href="#praticar-${t.id}">Resolver ${nQ(t)} questões →</a>
     <a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a></div>`:""}</article>`;
 }
 function painelPessoal(e){
@@ -736,7 +806,7 @@ function treinoPagina(id){
   const assunto=id.replace(/^(flashcards|praticar)-/,"");
   const todosCards=id==="flashcards";
   const base=id.startsWith("revisar")?caderno(e).filter(x=>id==="revisar"?vencida(x):x.nivel<5&&x.t.id===id.slice(8)):e.lista.filter(x=>id.startsWith("refazer-")?x.k===id.slice(8):
-    (todosCards?noAlvo(x.t):x.t.id===assunto)&&(!flash||x.q.tipo==="ce"));
+    (todosCards?noAlvo(x.t):x.t.id===assunto)&&(flash?ehFlash(x.q):!ehFlash(x.q)));
   const titulo=flash?"Flashcards":revisao?"Revisão":"Questões do post";
   moldura(flash?"flashcards":revisao?"erros":"questoes",`<h1>${titulo}</h1>
     ${todosCards?`<div class="filtros"><select id="fcMat" aria-label="Matéria"><option value="">Todas as matérias</option>${opcoesMaterias(base)}</select><label><input type="checkbox" id="fcSalvos"> Só salvos</label><label><input type="checkbox" id="fcErros"> Só os que errei</label></div>`:""}
@@ -746,7 +816,7 @@ function treinoPagina(id){
   function pintar(){
     const item=fila[pos];
     if(!item){
-      box.innerHTML=`<section class="ficha"><h3>${pos?`Rodada concluída · ${acertos} de ${pos} acertos`:"Nenhuma questão nesta seleção"}</h3><p><a href="#erros">Caderno de erros →</a></p><a href="#">Voltar ao feed</a> ${pos&&!revisao?'<button id="reiniciar" class="btn">Praticar novamente</button>':""}</section>`;
+      box.innerHTML=`<section class="ficha"><h3>${pos?`Rodada concluída · ${acertos} de ${pos} acertos`:flash?"Nenhum flashcard nesta seleção":"Nenhuma questão nesta seleção"}</h3>${!pos&&flash&&!todosCards?`<p>Este assunto ainda não tem flashcards. <a href="#praticar-${assunto}">Resolva as questões dele →</a></p>`:""}<h3 hidden></h3><p><a href="#erros">Caderno de erros →</a></p><a href="#">Voltar ao feed</a> ${pos&&!revisao?'<button id="reiniciar" class="btn">Praticar novamente</button>':""}</section>`;
       if($("#reiniciar")) $("#reiniciar").onclick=()=>{pos=acertos=0;pintar();};
       return;
     }
@@ -790,7 +860,7 @@ function treinoPagina(id){
 
 function desafioAmigos(id){
   const seed=/^desafio-\d{1,8}$/.test(id)?Number(id.slice(8)):Number(new Date().toISOString().slice(0,10).replaceAll("-",""));
-  const lista=estatisticas().lista.filter(x=>noAlvo(x.t));
+  const lista=estatisticas().lista.filter(x=>noAlvo(x.t)&&!ehFlash(x.q));
   const rodada=Array.from({length:5},(_,i)=>lista[(seed+i*17)%lista.length]);
   let etapa=0,pontos=0;
   function mostrar(){
@@ -840,7 +910,7 @@ function postsPorMateria(){
       const n=m.topicos.filter(temPost).length;
       return `<section class="ficha estante" data-mat="${m.id}"><h3>${esc(m.nome)} <small>${n} de ${m.topicos.length} posts</small></h3>
       ${assuntosDe(m).map(([nome,ts])=>`<h4 class="assunto">${esc(nome)}</h4><ol>${ts.map(t=>temPost(t)
-        ?`<li data-busca="${esc(semAcento(t.titulo+" "+nome+" "+palavrasMapa(t.mapa)+" "+(t.base||"")))}"><a href="#post-${t.id}">${esc(t.titulo)}</a><small>${t.questoes?.length?t.questoes.length+" questões":"Explicação"}${st.estudado?.[t.id]?" · estudado ✓":""}</small></li>`
+        ?`<li data-busca="${esc(semAcento(t.titulo+" "+nome+" "+palavrasMapa(t.mapa)+" "+(t.base||"")))}"><a href="#post-${t.id}">${esc(t.titulo)}</a><small>${nQ(t)?nQ(t)+" questões":"Explicação"}${st.estudado?.[t.id]?" · estudado ✓":""}</small></li>`
         :`<li class="breve" data-busca="${esc(semAcento(t.titulo+" "+nome))}"><span>${esc(t.titulo)}</span><small>Em preparação</small></li>`).join("")}</ol>`).join("")}</section>`;
     }).join("")}`;
 }
@@ -931,7 +1001,7 @@ function apostilas(id){
       ${t.mapa?`<section class="txt"><h3>Esquema para revisão</h3>${esquema(t.mapa,0)}</section>`:""}
       <footer class="pefolha">Aprovadex · Estuda junto, passa junto · Material de estudo. Confira os textos legais na fonte oficial.</footer>
     </article>
-    <div class="praticar noprint">${t.questoes?.length?`<a class="ir" href="#praticar-${t.id}">Resolver ${t.questoes.length} questões →</a>`:""}<a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a><a href="#${t.id}">Mapa mental interativo</a></div>
+    <div class="praticar noprint">${nQ(t)?`<a class="ir" href="#praticar-${t.id}">Resolver ${nQ(t)} questões →</a>`:""}<a href="#flashcards-${t.id}">${ico("cards")} Flashcards</a><a href="#${t.id}">Mapa mental interativo</a></div>
     <div class="vizinhos noprint">${ant?`<a href="#apostila-${ant.id}">← ${esc(ant.titulo)}</a>`:"<span></span>"}${prox?`<a href="#apostila-${prox.id}">${esc(prox.titulo)} →</a>`:""}</div>`;
   } else {
     const prontas=m=>m.topicos.filter(t=>t.status==="pronto").length;
@@ -946,7 +1016,7 @@ function apostilas(id){
       const pr=m.topicos.filter(t=>t.status==="pronto").length;
       if(!pr&&!filtroApostila)return `<section class="ficha estante breveMat"><h3>${esc(m.nome)} <small>Em preparação</small></h3><p>${m.topicos.length} tópicos previstos: ${esc(m.topicos.map(t=>t.titulo).join(", "))}.</p></section>`;
       return `<section class="ficha estante" data-mat="${m.id}"><h3>${esc(m.nome)} <small>${pr} de ${m.topicos.length} prontas</small></h3><ol>${m.topicos.map(t=>t.status==="pronto"
-        ?`<li data-busca="${esc(semAcento(t.titulo))}"><a href="#apostila-${t.id}">${esc(t.titulo)}</a><small>${t.questoes?.length||0} questões${st.estudado[t.id]?" · estudado ✓":""}</small></li>`
+        ?`<li data-busca="${esc(semAcento(t.titulo))}"><a href="#apostila-${t.id}">${esc(t.titulo)}</a><small>${nQ(t)} questões${st.estudado[t.id]?" · estudado ✓":""}</small></li>`
         :`<li class="breve" data-busca="${esc(semAcento(t.titulo))}"><span>${esc(t.titulo)}</span><small>Em preparação</small></li>`).join("")}</ol></section>`;
     }).join("")}`;
   }
@@ -1214,7 +1284,7 @@ function materiasAlvo(){
 }
 function mudarAlvo(id){
   st.alvo=certames[id]?id:null;
-  materiaBanco=bancaBanco=filtroApostila=filtroSocial="";posBanco=0;
+  materiaBanco=bancaBanco=difBanco=sitBanco=tipoBanco=filtroApostila=filtroSocial="";posBanco=0;
 }
 
 function paginaAlvos(){
@@ -1257,7 +1327,7 @@ function paginaAlvos(){
 }
 function linksAlvo(i){
   return `<details class="trecho"><summary>${i.pre?"Temas sugeridos":"Conteúdo do edital"}</summary><p>${esc(i.texto)}</p></details>
-  ${i.relacionadas.map(({t})=>`<div class="links"><a href="#apostila-${t.id}">${esc(t.titulo)}</a>${t.questoes?.length?`<a href="#praticar-${t.id}">Questões →</a>`:""}</div>`).join("")||'<small>Estude este bloco com material externo.</small>'}`;
+  ${i.relacionadas.map(({t})=>`<div class="links"><a href="#apostila-${t.id}">${esc(t.titulo)}</a>${nQ(t)?`<a href="#praticar-${t.id}">Questões →</a>`:""}</div>`).join("")||'<small>Estude este bloco com material externo.</small>'}`;
 }
 
 function itensEdital(id){
@@ -1281,7 +1351,7 @@ function seletorConcurso(atual){
 function linksItem(i){
   if(i.texto)return linksAlvo(i);
   const t=i.topico; if(!t)return `<small class="semMat">Sem material no site ainda</small>`;
-  const nq=t.questoes?.length||0;
+  const nq=nQ(t)||0;
   return `<span class="linksItem">${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila</a>`:`<small class="semMat">Apostila em preparação</small>`}${nq?`<a href="#praticar-${t.id}">${nq} questões</a>`:""}</span>`;
 }
 // O caderno pessoal é local e nunca faz parte das publicações da comunidade.
@@ -1488,13 +1558,13 @@ function materiaisItem(i){
 }
 function conteudoItem(i,materia){
   const mats=materiaisItem(i);
-  if(mats.length)return `<div class="matItem">${mats.map(t=>`<span><b>${esc((acha(t.id)?.m?.nome?acha(t.id).m.nome+" · ":"")+t.titulo)}</b><a href="#post-${t.id}">Explicação</a><a href="#apostila-${t.id}">Apostila (PDF)</a>${t.questoes?.length?`<a href="#praticar-${t.id}">${t.questoes.length} questões</a>`:""}</span>`).join("")}</div>`;
+  if(mats.length)return `<div class="matItem">${mats.map(t=>`<span><b>${esc((acha(t.id)?.m?.nome?acha(t.id).m.nome+" · ":"")+t.titulo)}</b><a href="#post-${t.id}">Explicação</a><a href="#apostila-${t.id}">Apostila (PDF)</a>${nQ(t)?`<a href="#praticar-${t.id}">${nQ(t)} questões</a>`:""}</span>`).join("")}</div>`;
   const busca="https://www.google.com/search?q="+encodeURIComponent((materia||"")+" "+String(i.texto||i.t).slice(0,140));
   return `<p class="semMat">Ainda não há material deste assunto no site. Estude por material externo (livro, lei seca ou curso). <a href="${busca}" target="_blank" rel="noopener">Pesquisar ↗</a></p>`;
 }
 function questoesMateria(itens){
   const vistos=new Set(), lista=[];
-  for(const i of itens)for(const t of materiaisItem(i))if(t.questoes?.length&&!vistos.has(t.id)){vistos.add(t.id);lista.push(t);}
+  for(const i of itens)for(const t of materiaisItem(i))if(nQ(t)&&!vistos.has(t.id)){vistos.add(t.id);lista.push(t);}
   return lista;
 }
 function montaCronograma(cfg){
@@ -1561,7 +1631,7 @@ function montaCronograma(cfg){
 }
 function sessaoHtml(s,marca=true,titulo=true){
   const nq=Math.max(1,Math.round(s.qMin/MIN_QUESTAO));
-  const alvoQ=s.teoria.map(x=>materiaisItem(x.i).find(t=>t.questoes?.length)).find(Boolean)||s.qs[0];
+  const alvoQ=s.teoria.map(x=>materiaisItem(x.i).find(t=>nQ(t))).find(Boolean)||s.qs[0];
   return `<div class="sessao">${titulo?`<h4>${esc(s.materia)}</h4>`:""}<ul>
     ${s.teoria.map(x=>`<li>${marca?`<label><input type="checkbox" data-marca="estudado" data-k="${x.i.k}" ${st.estudado[x.i.k]?"checked":""}> `:""}<span class="tipo est">Teoria</span> ${esc(rotuloItem(x.i))} · ${fmtH(x.usa)}${x.parcial?" (continua na próxima sessão)":""}${marca?"</label>":""}
       ${trechoEdital(x.i)}${conteudoItem(x.i,s.materia)}</li>`).join("")}
@@ -1710,7 +1780,7 @@ function montaPlano(cfg){
     }
   }
   // Depois de estudar e revisar tudo, os dias restantes viram rodadas de questões por tópico.
-  const comQuestoes=ordem.filter(i=>i.topico?.questoes?.length); let giro=0;
+  const comQuestoes=ordem.filter(i=>i.topico&&nQ(i.topico)); let giro=0;
   const proximaPratica=()=>comQuestoes.length?{i:comQuestoes[giro++%comQuestoes.length],tipo:"questões",min:40}:null;
   const hoje=meiaNoite(Date.now()), prova=meiaNoite(cfg.prova+"T12:00:00");
   const diasTotais=Math.round((prova-hoje)/864e5);
@@ -2025,7 +2095,7 @@ function render() {
   if(planejar){st.foco=st.edital=id.slice(9);salvar();location.replace("#meu-edital-cronograma");return;}
   if(id==="edital"){location.replace("#meu-edital-programa");return;}
   const alvos=planejar||id==="alvos";
-  const rede = alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como;
+  const rede = banco || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como;
   document.body.classList.toggle("social",rede);
   document.body.classList.toggle("dados",id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
@@ -2043,14 +2113,14 @@ function render() {
   else if(organiza)(id==="edital"?paginaEdital:paginaPlano)();
   else if(apost)apostilas(id);
   else if(legis)paginaLegislacao(id,{$,esc,ico,semAcento,estatisticas,navegacao,painelPessoal});
-  else if (rede) social(id);
   else if (banco) bancoQuestoes();
+  else if (rede) social(id);
   else if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];
   else if (x) topico(x.m, x.t);
   else if (mat) { location.replace("#" + mat.topicos[0].id); return; }
   else if (ehCom) comunidade();
   else { inicio(); desenhaPrev(); }
-  document.body.classList.toggle("home", !x && !ehCom && !banco);
+  document.body.classList.toggle("home", !x && !ehCom);
   const nc = $("#nav-com"); if (nc) nc.toggleAttribute("aria-current", ehCom);
   if (id in PAGINAS) { const ni = $("#nav-inicio"), nm = $("#nav-mat"); ni?.removeAttribute("aria-current"); nm?.removeAttribute("aria-current"); menu(""); return; }
   const ni = $("#nav-inicio"), nm = $("#nav-mat");
@@ -2071,7 +2141,9 @@ $("#main").addEventListener("click", e => {
   if (op && x && !op.disabled) {
     responder(x.t,op); const y = scrollY; render(); scrollTo(0, y); return;
   }
-  if (e.target.closest("#refazer") && x) { delete st.resp[x.t.id]; salvar(); render(); return; }
+  if (e.target.closest("#refazer") && x) { const r=st.resp[x.t.id]||{}; for(const {i} of qsDe(x.t)) delete r[i]; salvar(); render(); return; }
+  const mb = e.target.closest("[data-mat-banco]");
+  if (mb) { materiaBanco = mb.dataset.matBanco; bancaBanco=difBanco=sitBanco=tipoBanco=""; posBanco = 0; }
   const tg = e.target.closest("[data-tg]");
   if (tg) { const li = tg.parentElement; if (li.tagName === "LI") marcaRamo(li, !li.classList.contains("fechado")); return; }
   if (e.target.closest("#mmab")) document.querySelectorAll(".mm li").forEach(li => li.querySelector(":scope>ul") && marcaRamo(li, false));

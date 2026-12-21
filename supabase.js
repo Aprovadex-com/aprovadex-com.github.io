@@ -140,6 +140,23 @@
       const ids=[...new Set(r.data.map(x=>x.autor))];
       return {post:p.data,respostas:r.data,perfis:ids.length?await user.profiles(ids):{}};
     },
+    async comentarios(questao){
+      await iniciar();
+      const r=await sb.from("comentarios").select("id,autor,texto,criado").eq("questao",questao).order("criado",{ascending:true}).limit(200);
+      if(r.error)throw erro(r.error);
+      const ids=[...new Set(r.data.map(x=>x.autor))];
+      return {lista:r.data,perfis:ids.length?await user.profiles(ids):{},eu:sessao?.user.id||null,admin};
+    },
+    async comentar(questao,texto){
+      await iniciar();
+      const {error}=await sb.from("comentarios").insert({questao,texto,criado:Date.now()});
+      if(error)throw erro(error);
+    },
+    async apagarComentario(id){
+      await iniciar();
+      const {error}=await sb.from("comentarios").delete().eq("id",id);
+      if(error)throw erro(error);
+    },
     get logado() { return !!sessao; },
     get nome() { return meuNome; },
     get email() { return sessao?.user.email || ""; },

@@ -104,3 +104,18 @@ create policy arquivos_envio on storage.objects for insert to authenticated
 create policy arquivos_apagar on storage.objects for delete to authenticated
   using (bucket_id = 'arquivos' and ((storage.foldername(name))[1] = auth.uid()::text or public.eh_admin()));
 create policy arquivos_ler on storage.objects for select using (bucket_id = 'arquivos');
+
+-- Comentários nas questões (cada questão é identificada por "id-do-tópico.número").
+create table if not exists public.comentarios (
+  id uuid primary key default gen_random_uuid(),
+  questao text not null check (char_length(questao) between 3 and 120),
+  autor uuid not null default auth.uid() references auth.users on delete cascade,
+  texto text not null check (char_length(texto) between 1 and 1500),
+  criado bigint not null
+);
+create index if not exists comentarios_questao on public.comentarios (questao, criado);
+alter table public.comentarios enable row level security;
+create policy comentarios_ler on public.comentarios for select to authenticated using (true);
+create policy comentarios_criar on public.comentarios for insert to authenticated with check (autor = auth.uid());
+create policy comentarios_apagar on public.comentarios for delete to authenticated using (autor = auth.uid() or public.eh_admin());
+grant select, insert, delete on public.comentarios to authenticated;

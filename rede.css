@@ -639,3 +639,53 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
 .foco .semana summary{display:block}
 .rede .meta{color:light-dark(var(--h),#fff)}
 .rede .meta p,.rede .meta small{color:light-dark(var(--mute),#cad7f4)}
+/* Banco de questões */
+.qhero{background:linear-gradient(135deg,var(--navy),var(--navy3));color:var(--onnavy);border-radius:20px;padding:22px;display:grid;gap:16px;margin-bottom:16px}
+.qhero h1{color:#fff;font-size:28px;margin-bottom:6px}
+.qhero p{margin:0;color:var(--onmute);font-size:14px;max-width:62ch}.qhero p a{color:#fff;font-weight:700}
+.qacoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rede .qhero button.ir:not(.btn){background:var(--acc);color:#fff;border:0}
+.qhero .btn{background:transparent;color:#fff;border-color:#ffffff55}
+.qnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qnums div{background:#ffffff14;border-radius:14px;padding:10px 12px;font-size:12px;color:var(--onmute)}
+.qnums strong{display:block;font:800 24px/1.1 "Plus Jakarta Sans",Inter,sans-serif;color:#fff}.qnums small{font-size:14px;color:var(--onmute)}
+.qhero .meter{width:100%;background:#ffffff26}
+.qfiltros{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px;align-items:end}
+.qfiltros label{display:grid;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
+.qfiltros select{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 8px;font:inherit;font-size:14px}
+.qnav{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px;background:var(--soft)}
+.qnavtopo{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:13px;margin-bottom:10px}
+.qnavtopo span{color:var(--mute);display:flex;align-items:center;gap:5px}
+.pt{width:10px;height:10px;border-radius:3px;display:inline-block;margin-left:6px}
+.pt.certa,.rede .qnav button.qchip.certa{background:var(--oksoft);border-color:var(--ok);color:var(--ok)}
+.pt.errada,.rede .qnav button.qchip.errada{background:var(--badsoft);border-color:var(--bad);color:var(--bad)}
+.pt.nova{background:var(--bg);border:1px solid var(--line)}
+.qchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}
+.rede .qnav button.qchip{border:1.5px solid var(--line);background:var(--bg);border-radius:9px;min-height:36px;padding:0;font-size:13px;font-weight:700;color:var(--mute)}
+.rede .qnav button.qchip.atual{outline:3px solid var(--acc);outline-offset:1px;color:var(--ink)}
+.qpag{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:13px;color:var(--mute)}
+.qpag .btn{min-height:36px;padding:4px 12px;font-size:13px}
+.qlocal{font-size:13px;color:var(--mute);margin:4px 0 8px;scroll-margin-top:80px}.qlocal a{color:var(--h);font-weight:700}
+.qtags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.q .qtags .tag{margin:0;color:var(--h);font-weight:800}
+.chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--mute);border:1px solid var(--line)}
+.chip.dif.facil{background:var(--oksoft);color:var(--ok);border-color:transparent}
+.chip.dif.media{background:var(--gold);color:light-dark(#8a5a00,#f2c94c);border-color:transparent}
+.chip.dif.dificil{background:var(--badsoft);color:var(--bad);border-color:transparent}
+.chip.ok{color:var(--ok);border-color:var(--ok)}.chip.no{color:var(--bad);border-color:var(--bad)}
+.qatual .q{background:var(--bg);box-shadow:0 6px 22px light-dark(#12275a14,#0006)}
+.qpasso{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:6px 0 12px}
+.qcoment{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.qcoment h3{display:flex;align-items:center;gap:8px;font-size:17px;margin-bottom:8px}.qcoment h3 svg{width:18px;height:18px}
+.qcoment .mensagem{border-top:1px solid var(--line);padding:10px 0}
+.qcoment .mensagem small{color:var(--mute);margin-left:8px;font-size:12px}
+.qcoment .mensagem p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.rede .qcoment button.link{color:var(--bad);font-size:12px;padding:2px 0}
+.qcoment form{display:grid;gap:8px;margin:12px 0 6px}
+.qcoment textarea{min-height:84px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px;resize:vertical}
+.qcoment form .ir{justify-self:end;border:0}
+.qcoment>small{color:var(--mute);font-size:12px}
+@media(min-width:1400px){.qhero{grid-template-columns:1.4fr 1fr;align-items:center}.qhero .meter{grid-column:1/-1}}
+.qnav>summary{cursor:pointer;list-style:none;margin-bottom:0}.qnav>summary::-webkit-details-marker{display:none}
+.qnav>summary b::after{content:" ▾";color:var(--mute)}.qnav[open]>summary b::after{content:" ▴"}
+.qnav[open]>summary{margin-bottom:10px}
