@@ -172,7 +172,7 @@ function desenhaConta() {
   else if (A.logado) c.innerHTML = `<form class="login" data-conta="nome"><h3>Como você quer aparecer na comunidade?</h3><input id="lnome2" value="${esc(String(A.sugestao||"").slice(0,60))}" maxlength="60" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name"><button class="btn pri">Salvar nome</button><p class="erro" id="lerro" hidden></p></form>`;
   else if (location.hash === "#perfil") c.innerHTML = `<section class="ficha convitePerfil">${$(".logo svg").outerHTML}<div><b>Entre na sua conta</b><p>Salve seu progresso em qualquer aparelho e participe da comunidade.</p><a class="ir" href="#entrar">Entrar</a> <a href="#cadastro">Criar conta grátis</a></div></section>`;
   else c.innerHTML = `<form class="login" data-conta="entrar"><h3>Entrar ou criar conta</h3>
-    ${window.APROVADEX_SUPABASE?.google ? '<button class="btn google" type="button" data-conta="google">Continuar com Google</button><p>Ou use seu e-mail</p>' : ""}<p class="base">Qualquer pessoa lê. Para publicar, responder ou enviar arquivos, crie uma conta gratuita.</p>
+    ${window.APROVADEX_SUPABASE?.google ? '<button class="btn google" type="button" data-conta="google">Continuar com Google</button><p>Ou use seu e-mail</p>' : ""}<p class="base">Para ler, publicar, responder ou enviar arquivos, entre com sua conta gratuita.</p>
     <div class="lgrid"><input id="lnome" maxlength="60" placeholder="Seu nome (só para criar conta)" aria-label="Seu nome" autocomplete="name">
     <input id="lemail" type="email" placeholder="E-mail" aria-label="E-mail" autocomplete="email">
     <input id="lsenha" type="password" placeholder="Senha (mínimo 6 caracteres)" aria-label="Senha" autocomplete="current-password"></div>
@@ -1633,7 +1633,7 @@ function contaTopo(id){
 function avisosDoSite(){
   return `    <section class="ficha"><h2>Perguntas frequentes</h2>
       <details><summary>O Aprovadex é pago?</summary><p>Não. É grátis e sempre será. Não há planos pagos nem conteúdo bloqueado.</p></details>
-      <details><summary>Preciso criar conta?</summary><p>Não é obrigatório. A conta serve para guardar seu progresso em qualquer aparelho e para publicar na comunidade.</p></details>
+      <details><summary>Preciso criar conta?</summary><p>Sim. O acesso ao Aprovadex é feito com cadastro, que é gratuito e leva menos de um minuto. Com a conta, seu progresso fica guardado em qualquer aparelho e você pode participar da comunidade.</p></details>
       <details><summary>De onde vêm as questões?</summary><p>As questões de bancas foram transcritas das provas e dos gabaritos definitivos publicados pelas próprias organizadoras, com a indicação da banca, do órgão, do cargo e do ano. As demais são autorais do Aprovadex e vêm identificadas como tal.</p></details>
       <details><summary>Quais dados meus ficam guardados?</summary><p>Nome de exibição, e-mail e o seu progresso de estudo. O e-mail não aparece para ninguém. Veja a <a href="#privacidade">política de privacidade</a>.</p></details>
       <details><summary>Encontrei um erro. Como aviso?</summary><p>Escreva para <a href="mailto:contato.aprovadex@gmail.com">contato.aprovadex@gmail.com</a>. Toda correção é bem-vinda.</p></details>
@@ -1709,7 +1709,7 @@ function comoFunciona(){
       <h2>Por que criamos o Aprovadex</h2>
       <p>Quem estuda para uma prova conhece a cena. O edital está em uma aba, as anotações em outra e aquela questão que você queria refazer ficou perdida em algum lugar.</p>
       <p>Criamos o Aprovadex para reunir essas partes do estudo e aproximar quem está se preparando para o mesmo objetivo. A ideia é que, mesmo com pouco tempo no dia, você saiba por onde começar e o que precisa rever.</p>
-      <p>O acesso é gratuito. Queremos que cada estudante possa aprender no próprio ritmo e compartilhar o que descobriu pelo caminho.</p>
+      <p>O acesso é gratuito e feito com cadastro. Queremos que cada estudante possa aprender no próprio ritmo e compartilhar o que descobriu pelo caminho.</p>
       <p class="assina">Equipe Aprovadex</p>
     </section>
     <section class="rotina"><h2>Do edital à revisão</h2>
