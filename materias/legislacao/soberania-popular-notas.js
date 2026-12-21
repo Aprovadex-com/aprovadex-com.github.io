@@ -1,0 +1,3 @@
+// Comentários do Aprovadex: Lei da Soberania Popular. Texto próprio.
+window.LEGIS_NOTAS=window.LEGIS_NOTAS||{};
+LEGIS_NOTAS["soberania-popular"]={"2":{"e":1,"c":"<p>Plebiscito vem <b>antes</b> do ato; referendo vem <b>depois</b> e ratifica ou rejeita. O referendo pode ser convocado em até 30 dias da promulgação da lei ou da adoção da medida (art. 11).</p>"},"3":{"e":1,"c":"<p>A convocação cabe ao Congresso, por decreto legislativo, proposto por um terço dos membros de qualquer das Casas.</p>"},"13":{"e":1,"c":"<p>Iniciativa popular: 1% do eleitorado nacional, distribuído por pelo menos cinco Estados, com três décimos por cento em cada um. O projeto trata de <b>um só assunto</b> e não pode ser rejeitado por vício de forma.</p>"}};

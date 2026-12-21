@@ -1,0 +1,3 @@
+// Comentários do Aprovadex: Lei das CPIs. Texto próprio.
+window.LEGIS_NOTAS=window.LEGIS_NOTAS||{};
+LEGIS_NOTAS["cpi"]={"1":{"e":1,"c":"<p>Um terço dos membros, fato determinado e prazo certo. Preenchidos esses requisitos, a instalação é direito da <b>minoria</b> e não depende da vontade da maioria.</p>"},"2":{"e":0,"c":"<p>A comissão pode requerer documentos, ouvir indiciados, inquirir testemunhas e convocar Ministros. Medidas reservadas ao juiz, como a interceptação telefônica, ficam de fora.</p>"},"3":{"e":0,"c":"<p>O investigado e a testemunha podem ir acompanhados de advogado. O investigado tem direito ao silêncio e, segundo o STF, não pode ser conduzido à força para interrogatório (ADPFs 395 e 444).</p>"}};

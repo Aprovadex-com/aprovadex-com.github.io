@@ -3,9 +3,20 @@ window.LEGISLACAO = window.LEGISLACAO || [];
 window.LEGIS_NOTAS = window.LEGIS_NOTAS || {};
 let H = {}; // utilitários do app.js, entregues na chamada
 const LEIS_CATALOGO = [
+  { id: "constituicao-federal", nome: "Constituição Federal", norma: "Constituição de 1988, arts. 1º a 250", v: "cf1" },
+  { id: "adct", nome: "ADCT", norma: "Ato das Disposições Constitucionais Transitórias", v: "cf1" },
   { id: "codigo-penal", nome: "Código Penal", norma: "Decreto-Lei nº 2.848/1940", v: "cp1" },
   { id: "codigo-processo-penal", nome: "Código de Processo Penal", norma: "Decreto-Lei nº 3.689/1941", v: "cpp1" },
-  { nome: "Constituição Federal", norma: "Constituição de 1988" },
+  { id: "mandado-seguranca", nome: "Lei do Mandado de Segurança", norma: "Lei nº 12.016/2009", v: "cf1" },
+  { id: "mandado-injuncao", nome: "Lei do Mandado de Injunção", norma: "Lei nº 13.300/2016", v: "cf1" },
+  { id: "habeas-data", nome: "Lei do Habeas Data", norma: "Lei nº 9.507/1997", v: "cf1" },
+  { id: "acao-popular", nome: "Lei da Ação Popular", norma: "Lei nº 4.717/1965", v: "cf1" },
+  { id: "adi-adc-ado", nome: "Lei da ADI, ADO e ADC", norma: "Lei nº 9.868/1999", v: "cf1" },
+  { id: "adpf", nome: "Lei da ADPF", norma: "Lei nº 9.882/1999", v: "cf1" },
+  { id: "adi-interventiva", nome: "Lei da Representação Interventiva", norma: "Lei nº 12.562/2011", v: "cf1" },
+  { id: "sumula-vinculante", nome: "Lei da Súmula Vinculante", norma: "Lei nº 11.417/2006", v: "cf1" },
+  { id: "soberania-popular", nome: "Lei da Soberania Popular", norma: "Lei nº 9.709/1998", v: "cf1" },
+  { id: "cpi", nome: "Lei das CPIs", norma: "Lei nº 1.579/1952", v: "cf1" },
   { nome: "Lei de Execução Penal", norma: "Lei nº 7.210/1984" },
   { nome: "Lei de Drogas", norma: "Lei nº 11.343/2006" },
   { nome: "Lei Maria da Penha", norma: "Lei nº 11.340/2006" },
@@ -36,6 +47,7 @@ const NUM_PAL = "um|uma|dois|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|
 const RE_DESTAQUE = new RegExp(
   "(\\b\\d+(?:[.,]\\d+)?(?:\\/\\d+)?\\s*\\([^)]{1,60}\\)(?:\\s*(?:anos?|meses|m[êe]s|dias?|horas?|vezes|salários?[- ]m[íi]nimos?))?" +
   "|\\b(?:" + NUM_PAL + ")(?:\\s+e\\s+(?:" + NUM_PAL + "))?(?:\\s+(?:a|e)\\s+(?:" + NUM_PAL + ")(?:\\s+e\\s+(?:" + NUM_PAL + "))?)?\\s+(?:anos?|meses|dias?|horas?|salários?\\s+m[íi]nimos?|dias-multa)\\b" +
+  "|\\b\\d+(?:[.,]\\d+)*(?:%|\\s+(?:anos?|meses|m[êe]s|dias?|horas?|turnos?|vezes|membros|habitantes|milh(?:ão|ões)|mil)\\b)" +
   "|\\b(?:um|dois)\\s+(?:sexto|quinto|quarto|terço|terços|sextos)\\b|\\bmetade\\b|\\bdobro\\b|\\btriplo\\b|\\b\\d+\\/\\d+\\b)" +
   "|(\\b(?:não|nem|salvo|exceto|ressalvad[oa]s?|sem|ainda que|embora|desde que|somente|só|apenas|vedad[oa]s?|independentemente|nunca|jamais)\\b)",
   "gi");
@@ -81,7 +93,7 @@ function paginaLegislacao(id, aux) {
       const nEstrela = Object.values(notas).filter(x => x.e).length;
       const heads = lei.itens.map((it, k) => it.h ? `<button type="button" data-ir="lei-h-${k}">${H.esc(it.h)}</button>` : "").join("");
       centro = `<div class="escolha noprint"><a href="#legislacao">← Legislação</a></div>
-      <header class="ficha leiCapa"><small>LEGISLAÇÃO EXPLICADA</small><h1>${H.esc(lei.nome)}</h1><p>${H.esc(lei.norma)}. Texto compilado conforme a fonte oficial, com destaques e comentários do Aprovadex. <a href="${H.esc(lei.fonte)}" target="_blank" rel="noopener">Ver no Planalto</a></p>
+      <header class="ficha leiCapa"><small>LEGISLAÇÃO EXPLICADA</small><h1>${H.esc(lei.nome)}</h1><p>${H.esc(lei.norma)}. ${H.esc(lei.aviso || "Texto compilado conforme a fonte oficial, com destaques e comentários do Aprovadex.")} <a href="${H.esc(lei.fonte)}" target="_blank" rel="noopener">Ver no Planalto</a></p>
       <p class="legenda"><span class="lnum">números e prazos</span> <span class="lneg">negações e exceções</span> <span class="lstarL">★ mais cobrados</span> <span class="lredL">(redação e revogações)</span></p></header>
       <div class="leiBarra noprint"><input id="leiBusca" type="search" class="busca" placeholder="Buscar artigo ou palavra (ex.: 121, peculato, prescrição)" value="${H.esc(leiFiltro.q)}" aria-label="Buscar na lei">
         <label><input type="checkbox" id="leiEstrela" ${leiFiltro.estrela ? "checked" : ""}> Só os ${nEstrela} mais cobrados</label>
