@@ -13,7 +13,7 @@ body.social{background:light-dark(#f3f5fa,#080f20)}
 .lateral a{padding:13px 16px;color:var(--mute);font-weight:600;border-radius:13px;margin-bottom:4px;gap:16px}
 .lateral a[aria-current],.lateral a:hover{color:var(--h);background:light-dark(#e1e8fb,#192b50)}
 .lateral nav{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
-#tema{color:var(--mute);margin:14px 10px}
+.rede .lateral button.temaBtn{color:var(--mute);margin:14px 6px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px}
 .escolha{margin:0 0 18px;gap:20px;font-weight:700;color:var(--mute);font-size:15px}
 .escolha a[aria-current]{color:var(--h);border-bottom:3px solid var(--acc);padding:6px 0}
 .escolha select,.ficha input{font:inherit;font-weight:500;font-size:14px;padding:9px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:var(--bg);margin-left:auto;max-width:46%}
@@ -689,3 +689,45 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
 .qnav>summary{cursor:pointer;list-style:none;margin-bottom:0}.qnav>summary::-webkit-details-marker{display:none}
 .qnav>summary b::after{content:" ▾";color:var(--mute)}.qnav[open]>summary b::after{content:" ▴"}
 .qnav[open]>summary{margin-bottom:10px}
+/* Camada de movimento e interação */
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes treme{0%,100%{transform:none}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes sobe{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+#main.entra .centro,#main.entra>.wrap,#main.entra>h2,#main.entra .vazio,#main.entra .txt{animation:entra .32s ease both}
+#main.entra .direita{animation:entra .32s .08s ease both}
+.respondeu .op.certa{animation:pop .4s ease}
+.respondeu .op.errada{animation:treme .4s ease}
+.ficha,.q,.post,.pessoal,.meta,.leiCard,.estante li,.qchip,.op,.btn,.ir,.lateral a{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}
+@media(hover:hover){
+ a.ficha:hover,.leiCard:hover,.post:hover{transform:translateY(-2px);box-shadow:0 10px 26px light-dark(#12275a1f,#0008)}
+ .op:hover:not(:disabled){transform:translateX(2px)}
+ .lateral a:hover{transform:translateX(3px)}
+ .ir:hover,.btn:hover{transform:translateY(-1px)}
+}
+.ir:active,.btn:active,.op:active:not(:disabled),.qchip:active{transform:scale(.97)}
+#avisos{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:grid;gap:8px;pointer-events:none;width:min(92vw,420px)}
+.aviso{background:var(--navy);color:#fff;border-radius:14px;padding:12px 16px;font-weight:650;font-size:14px;box-shadow:0 12px 30px #0005;animation:sobe .25s ease both;text-align:center}
+.aviso.ok{background:light-dark(#0f7d57,#14543d)}.aviso.no{background:light-dark(#b42833,#6b1c24)}
+.aviso.sai{opacity:0;transform:translateY(8px);transition:.35s}
+@media(min-width:900px){#avisos{bottom:28px}}
+/* Painel pessoal com anel de acertos */
+.numeros{align-items:center;gap:6px}
+.numeros .anel{--p:0;width:74px;height:74px;border-radius:50%;display:grid;place-content:center;background:radial-gradient(closest-side,var(--bg) 78%,transparent 80% 100%),conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);flex:none}
+.numeros .anel b{font-size:17px;line-height:1}.numeros .anel span{font-size:10px}
+.chama{font-style:normal;font-size:15px;margin-left:2px}
+/* Atalhos de teclado */
+.atalhosQ{font-size:12px;color:var(--mute);margin:0 0 10px}
+.atalhosQ kbd{font:600 11px/1 Inter,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 5px;background:var(--soft);color:var(--ink)}
+@media(hover:none){.atalhosQ{display:none}}
+/* Links de apoio como botões leves */
+.links a,.rede .filtros>a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px}
+.links a:empty{display:none}
+.links a:hover{border-color:var(--h)}
+/* Abas do Meu edital em pílulas roláveis */
+.foco nav{justify-content:flex-start;gap:6px;padding-bottom:4px;scrollbar-width:none}.foco nav::-webkit-scrollbar{display:none}
+.foco nav a{border:1px solid var(--line);border-radius:999px;padding:7px 14px;text-decoration:none;font-weight:650}
+.foco nav [aria-current]{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+@media(max-width:540px){.foco nav a{font-size:12.5px;padding:6px 11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.foco nav a{flex:none}

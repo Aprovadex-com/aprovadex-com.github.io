@@ -389,6 +389,7 @@ function bancoQuestoes() {
     <div class="qpasso"><button class="btn" id="anterior">← Anterior</button>
     ${i in respostas?'<button class="btn" id="repetir">Refazer esta</button>':""}
     <button class="ir" id="proxima">${posBanco===itens.length-1?"Voltar à primeira":"Próxima →"}</button></div>
+    <p class="atalhosQ">No computador: teclas <kbd>A</kbd> a <kbd>E</kbd> ou <kbd>C</kbd>/<kbd>E</kbd> para responder e <kbd>←</kbd> <kbd>→</kbd> para navegar.</p>
     <div class="links"><a href="#post-${t.id}">Rever a teoria</a><a href="#apostila-${t.id}">Apostila (PDF)</a><a href="#erros">Caderno de erros</a></div>
     <section class="qcoment" id="qcoment" data-q="${esc(k)}"><h3>${ico("nota")} Comentários dos alunos</h3><div class="lista">Carregando comentários…</div>
       <form id="formComent"><textarea maxlength="1500" required placeholder="Explique o seu raciocínio, aponte uma dúvida ou compartilhe uma dica sobre esta questão."></textarea><button class="ir">Comentar</button></form>
@@ -437,9 +438,19 @@ async function carregaComentarios(k){
 }
 function responder(t,op){
   estatisticas();
-  const i=Number(op.dataset.q), raw=op.dataset.v;
+  const i=Number(op.dataset.q), raw=op.dataset.v, ja=!!premiadas()[chaveQ(t,i)];
   (st.resp[t.id] ||= {})[i]=t.questoes[i].tipo==="ce"?raw==="true":Number(raw);
   registrar(t,i); creditar(t,i); salvar();
+  const ok=st.resp[t.id][i]===t.questoes[i].gabarito;
+  avisoRapido(ok?(ja?"Acertou de novo!":"Acertou! +10 XP"):"Errou. A questão foi para o caderno de erros.",ok?"ok":"no");
+  document.body.classList.add("respondeu"); clearTimeout(responder.tm); responder.tm=setTimeout(()=>document.body.classList.remove("respondeu"),700);
+}
+// Aviso flutuante curto, usado nas respostas e em outras ações.
+function avisoRapido(txt,tipo=""){
+  let box=document.getElementById("avisos");
+  if(!box){box=document.createElement("div");box.id="avisos";box.setAttribute("aria-live","polite");document.body.appendChild(box);}
+  const el=document.createElement("div");el.className="aviso "+tipo;el.textContent=txt;box.appendChild(el);
+  setTimeout(()=>el.classList.add("sai"),2200);setTimeout(()=>el.remove(),2600);
 }
 
 const PAGINAS = {
@@ -526,7 +537,15 @@ const icones={
 };
 function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="${icones[id]}"/></svg>`;}
 const atalhos=[["","feed","Feed"],["meu-edital","livro","Meu edital"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["alvos","trofeu","Alvos"]];
-const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
+const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota&&(rota||/^#?$/.test(location.hash)||/^#post-/.test(location.hash))?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
+// Menu lateral único para todas as páginas no formato de rede.
+const SECUNDARIOS=[["legislacao","lei","Legislação"],["apostilas","livro","Apostilas"],["meu-edital-cronograma","raio","Cronograma"],["meu-edital-programa","questao","Conteúdo do edital"],["posts","nota","Posts por matéria"],["materias","livro","Matérias"],["ranking","trofeu","Ranking"],["salvos","salvo","Salvos"],["comunidade","nota","Comunidade"],["plano","nota","Enviar meu edital"],["como-funciona","questao","Como funciona"]];
+function menuLateral(rota){
+  const h=location.hash.slice(1), atual=r=>h===r||(r==="apostilas"&&h.startsWith("apostila-"))||(r==="legislacao"&&h.startsWith("lei-"));
+  const escuro=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
+  return `<div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao(rota)}</nav>${SECUNDARIOS.map(([r,i,t])=>`<a href="#${r}" ${atual(r)?'aria-current="page"':""}>${ico(i)} ${t}</a>`).join("")}
+    <button class="temaBtn" data-tema>${escuro?"☀ Modo claro":"☾ Modo escuro"}</button></div>`;
+}
 const editoriais={
  "penal-dolo-culpa":["Dolo eventual ou culpa consciente?","Nos dois casos, a pessoa prevê o resultado. A diferença está na atitude diante do risco.","No dolo eventual, o agente assume o risco de produzir o resultado. Na culpa consciente, confia que conseguirá evitá-lo. A mera previsão, sozinha, não resolve a questão."],
  "constitucional-fundamentos":["É preciso pedir licença para protestar?","Uma reunião pacífica em praça pública exige aviso prévio. Mas aviso e autorização são coisas diferentes."],
@@ -586,8 +605,8 @@ function painelPessoal(e){
   const nomePerfil=window.AUTH?.nome||st.apelido||"Estudante";
   return `<section class="pessoal"><div class="autor"><span class="selo">${esc(nomePerfil.slice(0,1).toUpperCase())}</span><div><b>${esc(nomePerfil)}</b><small>Nível ${1+Math.floor(e.xp/100)} · ${e.xp} XP</small></div></div>
     <progress max="100" value="${e.xp%100}"></progress><small>Faltam ${100-e.xp%100} XP para o próximo nível</small>
-    <div class="numeros"><div><b>${e.feitas.length}</b>Questões</div><div><b>${e.feitas.length?Math.round(100*e.certas.length/e.feitas.length)+"%":"—"}</b>Acertos</div></div></section>
-    <section class="meta"><b>${ico("raio")} Desafio diário</b><p>Responda 5 questões diferentes</p><progress max="5" value="${e.hoje}"></progress><small>${e.hoje>=5?"Meta concluída!":e.hoje+" de 5 hoje"}</small><small>${e.sequencia} dia${e.sequencia===1?"":"s"} de sequência</small><a href="#questoes">Praticar →</a></section>`;
+    <div class="numeros"><div class="anel" style="--p:${e.feitas.length?Math.round(100*e.certas.length/e.feitas.length):0}"><b>${e.feitas.length?Math.round(100*e.certas.length/e.feitas.length)+"%":"—"}</b><span>acertos</span></div><div><b>${e.feitas.length}</b>questões</div><div><b>${e.sequencia}<i class="chama">🔥</i></b>sequência</div></div></section>
+    <section class="meta"><b>${ico("raio")} Desafio diário</b><p>Responda 5 questões diferentes</p><progress max="5" value="${e.hoje}"></progress><small>${e.hoje>=5?"Meta concluída!":e.hoje+" de 5 hoje"}</small><a href="#questoes">Praticar →</a></section>`;
 }
 function diagnostico(e){
   const tentativas=e.lista.flatMap(x=>st.historico?.[x.k]||[]);
@@ -608,7 +627,6 @@ function perfilSocial(e,ranking){
   }).filter(x=>x.feitas||x.xp).sort((a,b)=>b.xp-a.xp||b.certas-a.certas);
   return `<h1>${ranking?"Ranking por matéria":"Meu progresso"}</h1>
     ${!ranking?`<div id="conta">${window.AUTH?"":'<section class="ficha"><b>Perfil de visitante</b><p>Seu progresso fica neste navegador.</p><a href="#entrar">Entrar ou criar conta →</a></section>'}</div><section class="ficha"><p><a href="#salvos">Publicações salvas</a> · <a href="#curtidas">Curtidas</a></p></section>`:""}
-    <section class="ficha"><a href="#materias">Matérias</a> · <a href="#ranking">Ranking</a> · <a href="#comunidade">Comunidade</a> · <button id="modoPerfil">Alternar tema</button></section>
     ${!ranking?diagnostico(e):""}
     <section class="ficha"><h3>${ranking?"Seus pontos":"Desempenho por matéria"}</h3>
     <p>O primeiro acerto em cada questão vale 10 XP. Refazer não acumula pontos. Dados neste navegador.</p>
@@ -693,8 +711,7 @@ const prazoTexto=x=>x.nivel===5?"Dominada":vencida(x)?"Revisar hoje":"Revisão e
 const rotulo=(q,v)=>q.tipo==="ce"?(v?"Certo":"Errado"):q.alternativas[v];
 const opcoesMaterias=lista=>[...new Set(lista.map(x=>x.m))].map(m=>`<option value="${m.id}">${esc(m.nome)} (${lista.filter(x=>x.m===m).length})</option>`).join("");
 function moldura(rota,html){
-  $("#main").innerHTML=`<div class="rede estudos"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao(rota)}</nav>
-    <a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#meu-edital-programa">${ico("questao")} Conteúdo do edital</a><a href="#meu-edital-cronograma">${ico("raio")} Cronograma</a><a href="#plano" ${location.hash==="#plano"?'aria-current="page"':""}>${ico("nota")} Enviar meu edital</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#como-funciona" ${location.hash==="#como-funciona"?'aria-current="page"':""}>${ico("nota")} Como funciona</a></div>
+  $("#main").innerHTML=`<div class="rede estudos">${menuLateral(rota)}
     <div class="centro">${html}</div><div class="direita">${painelPessoal(estatisticas())}</div></div>`;
 }
 function resumoErros(e){
@@ -865,7 +882,7 @@ function desafioAmigos(id){
   let etapa=0,pontos=0;
   function mostrar(){
     const item=rodada[etapa];
-    $("#main").innerHTML=`<div class="rede"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao("")}</nav></div>
+    $("#main").innerHTML=`<div class="rede">${menuLateral(null)}
       <div class="centro"><h1>Desafio entre amigos</h1><section class="ficha">
       <p>Compartilhe o link e compare os resultados da mesma rodada de 5 questões. Cada um joga no próprio aparelho.</p>
       <button class="btn" id="convite">${item?"Convidar amigos ↗":"Compartilhar resultado ↗"}</button>
@@ -922,9 +939,7 @@ function social(id){
   const grupo=["salvos","curtidas"].includes(id)?id:"";
   const lista=publicacoes.filter(({t,m})=>unico?t.id===id.slice(5):noAlvo(t)&&(!grupo||st[grupo]?.[t.id])&&(!filtroSocial||m.id===filtroSocial));
   $("#main").innerHTML=`<div class="rede">
-    <div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao(id)}</nav>
-    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#salvos">${ico("salvo")} Salvos</a><a href="#comunidade">${ico("nota")} Comunidade</a><a href="#como-funciona">${ico("questao")} Como funciona</a>
-    <button id="tema">${document.documentElement.dataset.theme==="dark"?"Modo claro":"Modo escuro"}</button></div>
+    ${menuLateral(id)}
     <div class="centro">${perfil?perfilSocial(e,id==="ranking"):`
     ${!grupo&&!unico&&!porMateria?vitrine():""}<div class="escolha"><a href="#" ${!grupo&&!porMateria?'aria-current="page"':""}>Feed jurídico</a><a href="#posts" ${porMateria?'aria-current="page"':""}>Por matéria</a><a href="#apostilas">Apostilas</a><a href="#salvos" ${grupo==="salvos"?'aria-current="page"':""}>Salvos</a>
     ${unico?"":`<select id="assunto" aria-label="Filtrar por matéria"><option value="">Todas as matérias</option>${MATS.filter(m=>publicacoes.some(x=>x.m===m&&noAlvo(x.t))).map(m=>`<option value="${m.id}" ${m.id===filtroSocial?"selected":""}>${esc(m.nome)}</option>`).join("")}</select>`}</div>
@@ -944,8 +959,7 @@ function social(id){
 
   }
 
-  $("#tema").onclick=()=>{st.tema=document.documentElement.dataset.theme==="dark"?"light":"dark";salvar();render();};
-  if($("#modoPerfil")) $("#modoPerfil").onclick=$("#tema").onclick;
+
   for(const post of document.querySelectorAll("[data-post]")){
     const {t}=acha(post.dataset.post);
     const form=post.querySelector("form");
@@ -1020,8 +1034,7 @@ function apostilas(id){
         :`<li class="breve" data-busca="${esc(semAcento(t.titulo))}"><span>${esc(t.titulo)}</span><small>Em preparação</small></li>`).join("")}</ol></section>`;
     }).join("")}`;
   }
-  $("#main").innerHTML=`<div class="rede"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${navegacao("")}</nav>
-    <a href="#posts">${ico("nota")} Posts por matéria</a><a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas" aria-current="page">${ico("livro")} Apostilas</a><a href="#edital">${ico("questao")} Edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#materias">${ico("livro")} Matérias</a><a href="#ranking">${ico("trofeu")} Ranking</a><a href="#comunidade">${ico("nota")} Comunidade</a></div>
+  $("#main").innerHTML=`<div class="rede">${menuLateral(null)}
     <div class="centro">${centro}</div><div class="direita">${painelPessoal(e)}</div></div>`;
   ligarLivros(destinoFoco());
   if($("#imprimir"))$("#imprimir").onclick=()=>window.print();
@@ -2112,7 +2125,7 @@ function render() {
   else if(grupo)salaGrupo(id.slice(6));
   else if(organiza)(id==="edital"?paginaEdital:paginaPlano)();
   else if(apost)apostilas(id);
-  else if(legis)paginaLegislacao(id,{$,esc,ico,semAcento,estatisticas,navegacao,painelPessoal});
+  else if(legis)paginaLegislacao(id,{$,esc,ico,semAcento,estatisticas,navegacao,painelPessoal,menuLateral});
   else if (banco) bancoQuestoes();
   else if (rede) social(id);
   else if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];
@@ -2243,7 +2256,30 @@ $("#main").addEventListener("click", async e => {
   }
 });
 
-addEventListener("hashchange", () => { filtroSocial=""; limiteFeed=5; aba = "conteudo"; render(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { filtroSocial=""; limiteFeed=5; aba = "conteudo"; render(); scrollTo(0, 0); entrada(); });
+function entrada(){const m=$("#main");if(!m)return;m.classList.remove("entra");void m.offsetWidth;m.classList.add("entra");}
+document.addEventListener("click",e=>{
+  if(!e.target.closest("[data-tema]"))return;
+  const escuro=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
+  st.tema=escuro?"light":"dark";salvar();render();
+});
+// Atalhos de teclado nas questões: A a E (ou 1 a 5), C ou E no certo/errado, setas para navegar.
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable)return;
+  const card=$(".qatual .q")||$(".face .q")||$("#main [aria-live] .q");
+  const k=e.key.toLowerCase();
+  if(card){
+    const ops=[...card.querySelectorAll(".op:not(:disabled)")];
+    if(ops.length){
+      let alvo=null;
+      if(card.querySelector(".ops.ce")){if(k==="c")alvo=ops[0];if(k==="e")alvo=ops[1];}
+      else{const n="abcde".indexOf(k)>=0?"abcde".indexOf(k):"12345".indexOf(k);if(n>=0)alvo=ops[n];}
+      if(alvo){e.preventDefault();alvo.click();return;}
+    }
+  }
+  if(e.key==="ArrowRight"){const b=$("#proxima")||$("#seguir")||$("#avancar:not([hidden])");if(b){e.preventDefault();b.click();}}
+  if(e.key==="ArrowLeft"){const b=$("#anterior");if(b&&!b.disabled){e.preventDefault();b.click();}}
+});
 if (matchMedia("(max-width:860px)").matches) $("#nav").open = false;
 render();
 }

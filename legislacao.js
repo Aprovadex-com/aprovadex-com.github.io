@@ -107,8 +107,7 @@ function paginaLegislacao(id, aux) {
     <p class="ficha">A lei seca, artigo por artigo, com os pontos de prova destacados: números e prazos em roxo, negações e exceções em laranja, estrela nos artigos mais cobrados e um comentário explicando o que cada dispositivo quer dizer, com as súmulas relacionadas.</p>
     ${LEIS_CATALOGO.map(l => l.id ? `<a class="ficha leiCard" href="#lei-${l.id}"><b>${H.esc(l.nome)}</b><small>${H.esc(l.norma)} · disponível</small></a>` : `<div class="ficha leiCard breve"><b>${H.esc(l.nome)}</b><small>${H.esc(l.norma)} · em preparação</small></div>`).join("")}`;
   }
-  H.$("#main").innerHTML = `<div class="rede"><div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><nav>${H.navegacao("")}</nav>
-    <a href="#legislacao" aria-current="page">${H.ico("lei")} Legislação</a><a href="#apostilas">${H.ico("livro")} Apostilas</a><a href="#edital">${H.ico("questao")} Edital</a><a href="#plano">${H.ico("raio")} Plano de estudos</a><a href="#materias">${H.ico("livro")} Matérias</a><a href="#comunidade">${H.ico("nota")} Comunidade</a></div>
+  H.$("#main").innerHTML = `<div class="rede">${H.menuLateral(null)}
     <div class="centro">${centro}</div><div class="direita">${H.painelPessoal(e)}</div></div>`;
   const corpo = H.$("#leiCorpo");
   if (!corpo) return;
