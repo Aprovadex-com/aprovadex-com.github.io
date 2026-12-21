@@ -1623,10 +1623,30 @@ function contaTopo(id){
     d.showModal();
   };
 }
+function avisosDoSite(){
+  return `    <section class="ficha"><h2>Perguntas frequentes</h2>
+      <details><summary>O Aprovadex é pago?</summary><p>Não. É grátis e sempre será. Não há planos pagos nem conteúdo bloqueado.</p></details>
+      <details><summary>Preciso criar conta?</summary><p>Não é obrigatório. A conta serve para guardar seu progresso em qualquer aparelho e para publicar na comunidade.</p></details>
+      <details><summary>De onde vêm as questões?</summary><p>As questões de bancas foram transcritas das provas e dos gabaritos definitivos publicados pelas próprias organizadoras, com a indicação da banca, do órgão, do cargo e do ano. As demais são autorais do Aprovadex e vêm identificadas como tal.</p></details>
+      <details><summary>Quais dados meus ficam guardados?</summary><p>Nome de exibição, e-mail e o seu progresso de estudo. O e-mail não aparece para ninguém. Veja a <a href="#privacidade">política de privacidade</a>.</p></details>
+      <details><summary>Encontrei um erro. Como aviso?</summary><p>Escreva para <a href="mailto:contato.aprovadex@gmail.com">contato.aprovadex@gmail.com</a>. Toda correção é bem-vinda.</p></details>
+    </section>
+    <section class="ficha avisos"><h2>Avisos importantes</h2><ul>
+      <li>O Aprovadex é um material de apoio ao estudo. Ele não substitui a leitura da legislação, do edital oficial do seu concurso e das obras de referência.</li>
+      <li>Os textos legais devem ser conferidos na fonte oficial, como o portal planalto.gov.br, pois a legislação muda com frequência.</li>
+      <li>O Aprovadex não tem vínculo com bancas organizadoras, órgãos públicos, a OAB ou o INEP. Os modelos de edital reúnem matérias usuais de cada carreira e não reproduzem nenhum edital específico.</li>
+      <li>As obras doutrinárias citadas pertencem aos respectivos autores e editoras. Os resumos são elaborados pelo Aprovadex e indicam a referência consultada.</li>
+      <li>O site não promete aprovação. O resultado depende da dedicação de cada estudante, e é justamente nisso que queremos ajudar.</li>
+    </ul></section>
+`;
+}
 function boasVindas(){
+  const posicao=$(".lanc")?.scrollTop||0;
+  const abertas=[...document.querySelectorAll(".lanc details")].map(d=>d.open);
   const aberto=$("#minhaConta")?.open;
   document.body.classList.add("lancador");
   $("#main").innerHTML=`<section class="lanc" aria-label="Boas-vindas ao Aprovadex">
+    <div class="primeiraTela" tabindex="-1">
     <div class="lancFundo" aria-hidden="true"><i></i><i></i><i></i></div>
     ${painelConta()}
     <div class="lancConteudo">
@@ -1641,8 +1661,34 @@ function boasVindas(){
       </div>
       ${window.AUTH?.logado?"":'<a class="lancVisita" href="#" data-entrada>Continuar como visitante →</a>'}
       <ul class="lancRecursos"><li>${ico("livro")}Apostilas</li><li>${ico("questao")}Questões de bancas</li><li>${ico("raio")}Plano de estudos</li><li>${ico("nota")}Comunidade</li></ul>
-      <a class="lancComo" href="#como-funciona">Como funciona o Aprovadex</a>
-    </div></section>`;
+      <button class="lancComo" aria-controls="cartaAdm">Uma palavra de quem criou o Aprovadex ↓</button>
+    </div></div>
+    <article class="comoFunciona leituraInicio" id="cartaAdm" tabindex="-1" aria-labelledby="tituloCarta">
+      <div class="assinaturaMarca">${$(".logo svg").outerHTML} Carta da administração</div>
+      <h2 id="tituloCarta">Pra quem está <em>do outro lado da tela.</em></h2>
+      <p>Talvez você tenha acabado de chegar do trabalho e só agora conseguiu sentar pra estudar. Ou talvez esteja aqui logo cedo, aproveitando o silêncio antes de a casa acordar.</p>
+      <p>Seja qual for o seu horário, queria te dar as boas-vindas.</p>
+      <p>Tem dia em que a gente lê a mesma página três vezes e, na hora de resolver a questão, erra de novo. E dá uma vontade danada de perguntar pra alguém “onde foi que eu me perdi?”</p>
+      <p>Foi pensando nesses dias que eu criei o Aprovadex. Queria que você tivesse onde guardar aquela questão, voltar nela com calma e, se a dúvida continuasse, conversar com alguém que também está estudando.</p>
+      <p>É daí que vem o nosso Caderno de Erros. Quando você erra uma questão ou um flashcard, o site guarda o que precisa ser revisto e marca uma revisão. E, se você só tiver meia hora amanhã, o plano de estudos ajuda a decidir por onde começar.</p>
+      <p>Também quis deixar esse espaço aberto e gratuito. Já custa muito achar tempo pra estudar.</p>
+      <p>Se você encontrar por aqui alguém com a mesma dúvida que um dia foi sua, pare um minutinho e conte como conseguiu entender. Às vezes, uma explicação com as suas palavras é o que faltava pra outra pessoa.</p>
+      <p>É assim que eu espero que essa caminhada fique um pouco menos árdua pra todos nós.</p>
+      <p class="despedida">Bons estudos. A gente se vê por aqui.</p>
+      <p class="assina">Administração do Aprovadex</p>
+      <a class="lerGuia" href="#como-funciona">Como funciona o Aprovadex →</a>
+      ${avisosDoSite()}
+      <button class="sobreVoltar">↑ Voltar à tela de entrada</button>
+    </article></section>`;
+  const tela=$(".lanc");
+  tela.querySelectorAll("details").forEach((d,i)=>d.open=!!abertas[i]);
+  tela.scrollTop=posicao;
+  function irAte(elemento){
+    elemento.focus({preventScroll:true});
+    tela.scrollTo({top:elemento.offsetTop,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  }
+  $(".lancComo").onclick=()=>irAte($("#cartaAdm"));
+  $(".sobreVoltar").onclick=()=>irAte($(".primeiraTela"));
   const painel=$("#minhaConta");
   $(".abrirConta").onclick=()=>painel.showModal();
   $(".fechaConta").onclick=()=>painel.close();
@@ -1670,20 +1716,7 @@ function comoFunciona(){
       <h3>Com quem posso estudar?</h3>
       <p>Na comunidade, você pode perguntar como outra pessoa resolveu aquela questão, compartilhar um resumo ou reunir um grupo para estudar o mesmo edital.</p>
     </section>
-    <section class="ficha"><h2>Perguntas frequentes</h2>
-      <details><summary>O Aprovadex é pago?</summary><p>Não. É grátis e sempre será. Não há planos pagos nem conteúdo bloqueado.</p></details>
-      <details><summary>Preciso criar conta?</summary><p>Não é obrigatório. A conta serve para guardar seu progresso em qualquer aparelho e para publicar na comunidade.</p></details>
-      <details><summary>De onde vêm as questões?</summary><p>As questões de bancas foram transcritas das provas e dos gabaritos definitivos publicados pelas próprias organizadoras, com a indicação da banca, do órgão, do cargo e do ano. As demais são autorais do Aprovadex e vêm identificadas como tal.</p></details>
-      <details><summary>Quais dados meus ficam guardados?</summary><p>Nome de exibição, e-mail e o seu progresso de estudo. O e-mail não aparece para ninguém. Veja a <a href="#privacidade">política de privacidade</a>.</p></details>
-      <details><summary>Encontrei um erro. Como aviso?</summary><p>Escreva para <a href="mailto:contato.aprovadex@gmail.com">contato.aprovadex@gmail.com</a>. Toda correção é bem-vinda.</p></details>
-    </section>
-    <section class="ficha avisos"><h2>Avisos importantes</h2><ul>
-      <li>O Aprovadex é um material de apoio ao estudo. Ele não substitui a leitura da legislação, do edital oficial do seu concurso e das obras de referência.</li>
-      <li>Os textos legais devem ser conferidos na fonte oficial, como o portal planalto.gov.br, pois a legislação muda com frequência.</li>
-      <li>O Aprovadex não tem vínculo com bancas organizadoras, órgãos públicos, a OAB ou o INEP. Os modelos de edital reúnem matérias usuais de cada carreira e não reproduzem nenhum edital específico.</li>
-      <li>As obras doutrinárias citadas pertencem aos respectivos autores e editoras. Os resumos são elaborados pelo Aprovadex e indicam a referência consultada.</li>
-      <li>O site não promete aprovação. O resultado depende da dedicação de cada estudante, e é justamente nisso que queremos ajudar.</li>
-    </ul></section>
+    ${avisosDoSite()}
     <a class="sobreVoltar" href="#inicio">← Voltar à tela de entrada</a>
   </article>`;
 }
