@@ -323,7 +323,7 @@ const origemQ = q => q.banca || "Aprovadex";
 function bancoQuestoes() {
   const materias = materiasAlvo().filter(m=>m.topicos.some(t=>t.questoes?.length));
   if(!materias.some(m=>m.id===materiaBanco))materiaBanco="";
-  if(!materias.length){$("#main").innerHTML=faixaAlvo()+"<p>Nenhuma questão disponível para este alvo.</p>";return;}
+  if(!materias.length){$("#main").innerHTML="<p>Nenhuma questão disponível para este alvo.</p>";return;}
   const todasQ = todos().filter(({m,t})=>noAlvo(t)&&(!materiaBanco || m.id===materiaBanco))
     .flatMap(({m,t})=>(t.questoes||[]).map((q,i)=>({m,t,q,i})));
   const bancas = [...new Set(todasQ.map(x=>origemQ(x.q)))].sort();
@@ -542,33 +542,36 @@ function perfilSocial(e,ranking){
 }
 function vitrine(){
   const erros=caderno(estatisticas()).filter(x=>x.nivel<5);
-  const revisar=erros.find(vencida), item=revisar||erros[0], foco=alvoAtual();
+  const revisar=erros.find(vencida), item=revisar||erros[0];
   const nome=(window.AUTH?.nome||st.apelido||"").trim().split(/\s/)[0];
-  const data=st.plano?.concurso===st.alvo&&st.plano?.prova||foco?.prova;
-  const dias=data?Math.round((meiaNoite(data+"T12:00:00")-meiaNoite(Date.now()))/864e5):0;
   const atalhos=[["plano","raio","Plano"],["meu-edital","livro","Meu edital"],["legislacao","lei","Legislação"],["erros","nota","Revisões"]];
   return `<section class="vitrine">
     <div class="capaEstudo">
-      <svg class="mira" viewBox="0 0 200 180" aria-hidden="true">
-        <g fill="none" stroke="#93bdff" opacity=".33"><circle cx="99" cy="96" r="79"/><circle cx="99" cy="96" r="94" stroke-dasharray="3 6"/></g>
-        <g transform="rotate(-15 100 95)">
-          <ellipse cx="100" cy="101" rx="59" ry="64" fill="#091c48"/>
-          <ellipse cx="96" cy="95" rx="59" ry="64" fill="#ff7657"/>
-          <ellipse cx="96" cy="95" rx="46" ry="50" fill="#fff3dd"/>
-          <ellipse cx="96" cy="95" rx="34" ry="37" fill="#ff7657"/>
-          <ellipse cx="96" cy="95" rx="21" ry="23" fill="#fff3dd"/>
-          <circle cx="96" cy="95" r="10" fill="#ff7657"/>
-        </g>
-        <path d="M96 97L171 22" stroke="#142447" stroke-width="8" stroke-linecap="round"/>
-        <path d="M96 94L171 19" stroke="#ffe3a3" stroke-width="4" stroke-linecap="round"/>
-        <path d="M143 47V28L170 2V21L190 20L162 47Z" fill="#ffd183"/><path d="M143 47L170 21L190 20L162 47Z" fill="#ff9968"/>
-        <path fill="#fff5d3" d="M27 39l3 10 9 3-9 3-3 10-3-10-9-3 9-3zm140 69 3 9 8 3-8 3-3 9-3-9-8-3 8-3z"/>
+      <svg class="paisagem" viewBox="0 0 360 210" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="ceu" x2="0" y2="1"><stop stop-color="#304796"/><stop offset=".48" stop-color="#9977ba"/><stop offset=".77" stop-color="#ff996e"/></linearGradient>
+          <linearGradient id="sol" x2="0" y2="1"><stop stop-color="#fff5c6"/><stop offset="1" stop-color="#ffa36f"/></linearGradient>
+          <linearGradient id="nevoa"><stop stop-color="#112452"/><stop offset=".68" stop-color="#112452" stop-opacity="0"/></linearGradient>
+        </defs>
+        <path fill="url(#ceu)" d="M0 0H360V210H0Z"/>
+        <g fill="#fff1cb"><circle cx="242" cy="116" r="95" opacity=".09"/><circle cx="242" cy="116" r="72" opacity=".14"/><circle cx="242" cy="116" r="50" fill="url(#sol)"/>
+        <path d="M151 33l2 7 7 2-7 2-2 7-2-7-7-2 7-2zm161 21 1 4 4 1-4 1-1 4-1-4-4-1 4-1z"/>
+        <circle cx="273" cy="25" r="1.5"/><circle cx="192" cy="64" r="1.4"/><circle cx="115" cy="80" r="2"/></g>
+        <path fill="#9466a3" d="M0 145L100 84 131 110 171 97 232 147 304 93 360 111V210H0Z"/>
+        <path fill="#504e94" d="M0 158L88 110 147 129 184 116 237 154 264 143 360 75V210H0Z"/>
+        <path fill="#fb9d8b" d="M360 75L264 143 310 122 321 110 328 111Z"/>
+        <path fill="#283c79" d="M0 145L102 115 179 153 225 165 314 127 360 123V210H0Z"/>
+        <path fill="#102554" d="M0 140Q128 129 238 204L360 148V210H0Z"/>
+        <path fill="#0a193d" d="M120 210Q231 182 266 166T360 124V210Z"/>
+        <path stroke="#182653" fill="none" stroke-width="2" stroke-linecap="round" d="M202 49q7-1 11 5 2-6 10-8m-42 14q5 0 8 4 2-5 7-5"/>
+        <path fill="url(#nevoa)" d="M0 0H360V210H0Z"/>
       </svg>
-      <a class="mudarFoco" href="#alvos">${ico("trofeu")} ${foco?"Em foco · Alterar":"Escolher alvo"} →</a>
-      <h1>${foco?esc(foco.nome):nome?"Olá, "+esc(nome)+"!":"Vamos estudar?"}</h1>
-      <p>${foco&&dias>0?dias+" dias até a "+(data===foco.prova?"prova":"meta")+" · "+dataBR(data+"T12:00:00"):"Estuda junto, passa junto."}</p>
+      <div class="textoDia">
+        <div class="dataDia">${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</div>
+        <h1>${nome?"Olá, "+esc(nome)+"!":"Vamos estudar?"}</h1>
+        <p>${item?esc(item.t.titulo):"Estuda junto, passa junto."}</p>
       <a class="seguirEstudo" href="${revisar?"#revisar":item?"#post-"+item.t.id:st.plano?"#plano":"#questoes"}">${revisar?"Revisar agora":item?"Reforçar teoria":st.plano?"Ver plano de hoje":"Praticar questões"} →</a>
-      ${item?`<span>${esc(item.t.titulo)}</span>`:""}
+      </div>
     </div>
     <nav class="vias" aria-label="Atalhos de estudo">${atalhos.map(([id,i,t])=>`<a href="#${id}">${ico(i)}${t}</a>`).join("")}
       <details><summary>••• <span>Mais</span></summary><div>
@@ -1198,10 +1201,7 @@ function mudarAlvo(id){
   st.alvo=certames[id]?id:null;
   materiaBanco=bancaBanco=filtroApostila=filtroSocial="";posBanco=0;
 }
-function faixaAlvo(){
-  const c=alvoAtual();
-  return c?`<a class="faixaAlvo" href="#alvos">Em foco · ${esc(c.nome)} <b>Alterar →</b></a>`:"";
-}
+
 function paginaAlvos(){
   const atual=alvoAtual(), hoje=meiaNoite(Date.now());
   const cartoes=pc=>Object.entries(certames).filter(([,c])=>!c.modelo&&!!c.sec===pc).map(([id,c])=>{
@@ -1441,7 +1441,7 @@ function paginaEdital(){
   const escolhaMaterias=id==="personalizado"?`<section class="ficha"><h3>Matérias do seu edital</h3><div class="escolheMat">${MATS.map(m=>`<label><input type="checkbox" data-mat="${m.id}" ${(st.editalMaterias||[]).includes(m.id)?"checked":""}> ${esc(m.nome)}</label>`).join("")}</div></section>`:"";
   moldura("",`<h1>Edital verticalizado</h1>
     <p><a href="#plano">Enviar meu edital no plano de estudos →</a></p>
-    <div class="escolha" style="flex-wrap:wrap"><a href="#alvos">Alvos</a><a href="#meu-edital">Meu edital</a><a href="#edital" aria-current="page">Edital</a><a href="#plano">Plano de estudos</a>${seletorConcurso(id)}</div>
+    <div class="escolha" style="flex-wrap:wrap"><a href="#meu-edital">Meu edital</a><a href="#edital" aria-current="page">Edital</a><a href="#plano">Plano de estudos</a>${seletorConcurso(id)}</div>
     <section class="ficha">${certames[id]?`<a href="${portal(id)}" target="_blank" rel="noopener">${certames[id].modelo?"Portal oficial":"Edital oficial"} ↗</a>`:""}<p>${esc(ed.desc)} Confira sempre o edital oficial do seu concurso, porque os conteúdos variam.</p>
       <div class="barras"><div><b>${p.pe}%</b> estudado <small>${p.est} de ${p.n} itens</small><progress max="100" value="${p.pe}"></progress></div>
       <div><b>${p.pr}%</b> revisado <small>${p.rev} de ${p.n} itens</small><progress max="100" value="${p.pr}"></progress></div></div>
@@ -1545,7 +1545,7 @@ function paginaPlano(escolhido=""){
       ${semanas.map((s,i)=>`<details class="ficha semana" ${i<2?"open":""}><summary><b>Semana de ${s.ini.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</b><small>${(()=>{const it=s.dias.flatMap(d=>d.itens.filter(x=>!x.parcial));const n=t=>it.filter(x=>x.tipo===t).length;return [n("estudo")&&n("estudo")+" para estudar",n("revisão")&&n("revisão")+" revisões",n("questões")&&n("questões")+" rodadas de questões"].filter(Boolean).join(" · ")||"Reta final";})()}</small></summary>${s.dias.map(diaHtml).join("")}</details>`).join("")}`;
   }
   moldura("",`<h1>Plano de estudos</h1>
-    <div class="escolha" style="flex-wrap:wrap"><a href="#alvos">Alvos</a><a href="#meu-edital">Meu edital</a><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
+    <div class="escolha" style="flex-wrap:wrap"><a href="#meu-edital">Meu edital</a><a href="#edital">Edital</a><a href="#plano" aria-current="page">Plano de estudos</a></div>
     ${alvo?`<section class="ficha"><h3>${esc(alvo.nome)}</h3><p>${alvo.modelo?"Trilha preliminar. Escolha uma data para concluir os estudos. Ajuste":"Ajuste a data,"} os dias e a carga horária. Ao gerar o plano, o feed, as apostilas, as questões e os flashcards passam a mostrar temas relacionados a este edital. Isso substitui o plano ativo e preserva seu histórico.</p><a href="#alvos">← Outros alvos</a></section>`:caixaImportacao()}
     ${novoEdital?`<p class="ficha">O conteúdo da PC-TO foi atualizado. Seu plano ainda usa a data escolhida no pré-edital. <a href="#planejar-${cfg.concurso}">Refazer com a data do edital →</a></p>`:""}
     ${cfg?corpo+`<details class="ficha"><summary><b>Ajustar data, horas e dias</b></summary>${formulario}</details>`:formulario}`);
@@ -1787,8 +1787,6 @@ function render() {
   else if (mat) { location.replace("#" + mat.topicos[0].id); return; }
   else if (ehCom) comunidade();
   else { inicio(); desenhaPrev(); }
-  if(alvoAtual()&&["posts","flashcards","questoes","erros","apostilas"].includes(id))
-    ($(".centro")||$("#main")).insertAdjacentHTML("afterbegin",faixaAlvo());
   document.body.classList.toggle("home", !x && !ehCom && !banco);
   const nc = $("#nav-com"); if (nc) nc.toggleAttribute("aria-current", ehCom);
   if (id in PAGINAS) { const ni = $("#nav-inicio"), nm = $("#nav-mat"); ni?.removeAttribute("aria-current"); nm?.removeAttribute("aria-current"); menu(""); return; }
