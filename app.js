@@ -37,6 +37,7 @@ let usr = null, meuId = null, souDono = false;
       st = {estudado:{},resp:{}};
       try { Object.assign(st,JSON.parse(localStorage.getItem(LS))); } catch {}
     }
+    if(meuId)contaTopo(location.hash.slice(1));
     if(window.AUTH && (meuId&&["#inicio","#entrar","#cadastro"].includes(location.hash)||location.hash==="#perfil" || (meuId && location.hash.startsWith("#meu-edital"))))render();
     souDono = u ? ((await u.isOwner()) ?? false) : false;
     com.pode = u ? await u.can("data.write") : null;
@@ -541,11 +542,40 @@ function perfilSocial(e,ranking){
 }
 function vitrine(){
   const erros=caderno(estatisticas()).filter(x=>x.nivel<5);
-  const alvo=erros.find(vencida);
-  return `<section class="vitrine"><div class="boas"><h1>Estuda junto, passa junto</h1><a href="#desafio">Desafiar amigos</a></div>
-  <nav class="atalhosEstudo" aria-label="Organização"><a href="#alvos">${ico("trofeu")} Alvos do momento</a><a href="#meu-edital">${ico("livro")} Meu edital</a><a href="#plano">${ico("raio")} Plano de estudos</a><a href="#edital">${ico("questao")} Edital</a><a href="#legislacao">${ico("lei")} Legislação</a><a href="#apostilas">${ico("livro")} Apostilas</a><a href="#como-funciona">${ico("nota")} Como funciona</a></nav>
-  ${erros.length?`<a class="recomenda" href="${alvo?"#revisar":"#post-"+erros[0].t.id}">${alvo?"Revisar hoje":"Reforce a teoria"} · ${esc((alvo||erros[0]).t.titulo)} →</a>`:""}</section>`;
+  const revisar=erros.find(vencida), item=revisar||erros[0], foco=alvoAtual();
+  const nome=(window.AUTH?.nome||st.apelido||"").trim().split(/\s/)[0];
+  const data=st.plano?.concurso===st.alvo&&st.plano?.prova||foco?.prova;
+  const dias=data?Math.round((meiaNoite(data+"T12:00:00")-meiaNoite(Date.now()))/864e5):0;
+  const atalhos=[["plano","raio","Plano"],["meu-edital","livro","Meu edital"],["legislacao","lei","Legislação"],["erros","nota","Revisões"]];
+  return `<section class="vitrine">
+    <div class="capaEstudo">
+      <svg class="mira" viewBox="0 0 200 180" aria-hidden="true">
+        <g fill="none" stroke="#93bdff" opacity=".33"><circle cx="99" cy="96" r="79"/><circle cx="99" cy="96" r="94" stroke-dasharray="3 6"/></g>
+        <g transform="rotate(-15 100 95)">
+          <ellipse cx="100" cy="101" rx="59" ry="64" fill="#091c48"/>
+          <ellipse cx="96" cy="95" rx="59" ry="64" fill="#ff7657"/>
+          <ellipse cx="96" cy="95" rx="46" ry="50" fill="#fff3dd"/>
+          <ellipse cx="96" cy="95" rx="34" ry="37" fill="#ff7657"/>
+          <ellipse cx="96" cy="95" rx="21" ry="23" fill="#fff3dd"/>
+          <circle cx="96" cy="95" r="10" fill="#ff7657"/>
+        </g>
+        <path d="M96 97L171 22" stroke="#142447" stroke-width="8" stroke-linecap="round"/>
+        <path d="M96 94L171 19" stroke="#ffe3a3" stroke-width="4" stroke-linecap="round"/>
+        <path d="M143 47V28L170 2V21L190 20L162 47Z" fill="#ffd183"/><path d="M143 47L170 21L190 20L162 47Z" fill="#ff9968"/>
+        <path fill="#fff5d3" d="M27 39l3 10 9 3-9 3-3 10-3-10-9-3 9-3zm140 69 3 9 8 3-8 3-3 9-3-9-8-3 8-3z"/>
+      </svg>
+      <a class="mudarFoco" href="#alvos">${ico("trofeu")} ${foco?"Em foco · Alterar":"Escolher alvo"} →</a>
+      <h1>${foco?esc(foco.nome):nome?"Olá, "+esc(nome)+"!":"Vamos estudar?"}</h1>
+      <p>${foco&&dias>0?dias+" dias até a "+(data===foco.prova?"prova":"meta")+" · "+dataBR(data+"T12:00:00"):"Estuda junto, passa junto."}</p>
+      <a class="seguirEstudo" href="${revisar?"#revisar":item?"#post-"+item.t.id:st.plano?"#plano":"#questoes"}">${revisar?"Revisar agora":item?"Reforçar teoria":st.plano?"Ver plano de hoje":"Praticar questões"} →</a>
+      ${item?`<span>${esc(item.t.titulo)}</span>`:""}
+    </div>
+    <nav class="vias" aria-label="Atalhos de estudo">${atalhos.map(([id,i,t])=>`<a href="#${id}">${ico(i)}${t}</a>`).join("")}
+      <details><summary>••• <span>Mais</span></summary><div>
+      <a href="#edital">Edital</a><a href="#apostilas">Apostilas</a><a href="#desafio">Desafiar amigos</a><a href="#como-funciona">Como funciona</a></div></details>
+    </nav></section>`;
 }
+
 async function enviarEstudo(text,url){
   text = document.querySelector('meta[property="og:title"]').content + "\n" + text;
   try{
@@ -1563,18 +1593,35 @@ function painelConta(){
     <h2 id="tituloConta">Minha conta</h2>
     ${A?.logado?`<p>${esc(A.email)}</p>
       <form data-conta="nome">
-        <label for="lnome2">Nome na comunidade</label>
-        <input id="lnome2" required minlength="2" maxlength="60" autocomplete="name" value="${esc(nome.slice(0,60))}">
+        <label for="nomePainel">Nome na comunidade</label>
+        <input id="nomePainel" required minlength="2" maxlength="60" autocomplete="name" value="${esc(nome.slice(0,60))}">
         <p>É assim que seu nome aparece nas publicações e respostas.</p>
         <button class="acaoConta">Salvar nome</button>
       </form>
-      <p id="lerro" role="alert" hidden></p>
+      <p id="erroPainel" role="alert" hidden></p>
       <a href="#comunidade">Abrir comunidade →</a>
       <button class="sairConta" data-conta="sair">Sair da conta</button>`:
       `<p>Entre para participar da comunidade, compartilhar dúvidas e salvar seu progresso.</p>
       <a class="acaoConta" href="#entrar">Entrar</a>
       <a href="#cadastro">Criar conta grátis</a>`}
   </dialog>`;
+}
+function contaTopo(id){
+  const slot=$("#contaTopo");
+  slot.replaceChildren();
+  if(["inicio","entrar","cadastro","como-funciona"].includes(id))return;
+  const modelo=document.createElement("template");
+  modelo.innerHTML=painelConta();
+  const botao=modelo.content.querySelector("button");
+  slot.append(botao);
+  botao.onclick=()=>{
+    const d=modelo.content.querySelector("dialog").cloneNode(true);
+    $("#main").append(d);
+    d.querySelector(".fechaConta").onclick=()=>d.close();
+    d.addEventListener("close",()=>d.remove(),{once:true});
+    d.querySelectorAll("a").forEach(a=>a.onclick=()=>d.close());
+    d.showModal();
+  };
 }
 function boasVindas(){
   const aberto=$("#minhaConta")?.open;
@@ -1692,7 +1739,8 @@ function render() {
   const acesso=["entrar","cadastro"].includes(id);
 
   $("#acesso").href=window.AUTH?.logado?"#perfil":"#entrar";
-  $("#acesso").hidden=acesso||!window.AUTH||!!window.AUTH.logado;
+  $("#acesso").hidden=true;
+  contaTopo(id);
   const banco = id === "questoes";
   $("#nav-questoes").toggleAttribute("aria-current", banco);
   if(id==="clips"||id.startsWith("clip-")){location.replace("#flashcards");return;}
@@ -1739,7 +1787,7 @@ function render() {
   else if (mat) { location.replace("#" + mat.topicos[0].id); return; }
   else if (ehCom) comunidade();
   else { inicio(); desenhaPrev(); }
-  if(alvoAtual()&&["","posts","flashcards","questoes","erros","apostilas"].includes(id))
+  if(alvoAtual()&&["posts","flashcards","questoes","erros","apostilas"].includes(id))
     ($(".centro")||$("#main")).insertAdjacentHTML("afterbegin",faixaAlvo());
   document.body.classList.toggle("home", !x && !ehCom && !banco);
   const nc = $("#nav-com"); if (nc) nc.toggleAttribute("aria-current", ehCom);
@@ -1801,7 +1849,7 @@ $("#main").addEventListener("change", e => {
   if (e.target.id === "parq") $("#parqn").textContent = e.target.files[0] ? "Arquivo: " + e.target.files[0].name : "Anexar arquivo";
 });
 async function conta(acao) {
-  const A = window.AUTH, er = $("#lerro"); if (!A) return;
+  const A = window.AUTH, er = $("#minhaConta[open] #erroPainel")||$("#lerro"); if (!A) return;
   const v = i => ($(i)?.value || "").trim();
   er.hidden = true;
   const erro = m => { er.hidden = false; er.textContent = m; };
@@ -1814,7 +1862,7 @@ async function conta(acao) {
     }
     if (acao === "trocar") {await A.trocar($("#lsenha").value);recarregarConta();return;}
     if (acao === "sair") { await A.sair(); location.reload(); return; }
-    if (acao === "nome") { const n = v("#lnome2"); if (n.length < 2) return erro("Digite seu nome."); await A.salvarNome(n); recarregarConta(); return; }
+    if (acao === "nome") { const n = v($("#minhaConta[open]")?"#nomePainel":"#lnome2"); if (n.length < 2) return erro("Digite seu nome."); await A.salvarNome(n); recarregarConta(); return; }
     const email = v("#lemail"), senha = $("#lsenha")?.value || "";
     if (!email || !senha) return erro("Preencha e-mail e senha.");
     if (acao === "criar") { const n = v("#lnome"); if (n.length < 2) return erro("Para criar a conta, preencha também o seu nome."); await A.criar(n, email, senha); }

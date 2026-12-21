@@ -544,3 +544,47 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
 #minhaConta input{width:100%;margin-top:8px;padding:12px;background:#081530;color:white;font:inherit;border:1px solid #58709c;border-radius:10px}
 #minhaConta .sairConta,#minhaConta #lerro{color:#ffa28d}
 #minhaConta .sairConta{border-top:1px solid #354970;margin-top:6px;padding-bottom:0}
+
+#contaTopo:empty{display:none}
+#contaTopo .abrirConta{position:static;padding:4px 12px 4px 4px;background:#ffffff0d;border-color:#ffffff30}
+#contaTopo .abrirConta span{max-width:110px}
+#contaTopo .abrirConta:after{content:"";width:6px;height:6px;transform:rotate(45deg);border:solid #c5d3ed;border-width:0 1.5px 1.5px 0;margin:-3px 2px 0 1px}
+.top #linkAlvos{text-decoration:none}
+.top #xp{background:#ffc56a14;padding:7px 11px;border-radius:20px}
+#minhaConta #erroPainel{color:#ffa28d}
+.capaEstudo{isolation:isolate;position:relative;overflow:hidden;padding:22px 24px;border-radius:22px;color:white;background:radial-gradient(ellipse at right top,#3159ad,transparent 72%),linear-gradient(120deg,#0b1c42,#18346d);border:1px solid #4467a655}
+.mira{width:31%;position:absolute;right:1%;top:48%;transform:translateY(-50%);z-index:-1}
+.capaEstudo .mudarFoco{display:inline-flex;align-items:center;gap:7px;color:#ffd09d;font-size:13px;font-weight:700}
+.mudarFoco .ico{width:17px;height:17px}
+.capaEstudo h1{max-width:71%;font-size:clamp(22px,2vw,28px);color:white;line-height:1.17;letter-spacing:-.03em;margin:10px 0 6px;overflow-wrap:anywhere}
+.capaEstudo p{color:#d7e4ff;font-size:14px;margin:0 0 18px}
+.capaEstudo .seguirEstudo{display:inline-block;background:#ff8266;color:#081736;border-radius:12px;font-weight:750;padding:11px 15px;font-size:14px}
+.capaEstudo span{display:inline-block;vertical-align:middle;max-width:32%;margin-left:10px;font-size:13px;line-height:1.3}
+.vias{display:flex;justify-content:space-between;gap:5px;margin-top:12px}
+.vias>a,.vias summary{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);padding:11px 6px;border-radius:12px;font-size:13px;font-weight:650;color:var(--h);cursor:pointer}
+.vias>a{flex:auto}
+.vias .ico{width:17px;height:17px}
+.vias summary{padding-inline:12px}
+.vias summary::-webkit-details-marker{display:none}
+.vias details{position:relative}
+.vias details div{position:absolute;right:0;top:calc(100% + 6px);z-index:4;padding:6px;background:light-dark(white,#132348);border-radius:14px;border:1px solid var(--line);box-shadow:0 10px 32px #07132e33;min-width:185px}
+.vias details a{display:block;padding:10px;color:var(--ink);font-size:14px;border-radius:8px}
+.vias a:hover,.vias summary:hover{background:#749aff22}
+@media(max-width:1000px){
+  #contaTopo .abrirConta span,#contaTopo .abrirConta:after{display:none}
+  #contaTopo .abrirConta{padding:3px}
+}
+@media(max-width:620px){
+  .top #linkAlvos{display:none}
+  .top #xp,.top #linkAlvos~#xp{margin-left:auto;padding:5px}
+  #contaTopo{margin-left:3px}
+  .capaEstudo{padding:16px}
+  .capaEstudo h1{font-size:21px}
+  .capaEstudo p{font-size:12px}
+  .capaEstudo span{display:block;max-width:100%;margin:10px 0 0}
+  .mira{top:35%}
+  .vias>a,.vias summary{flex-direction:column;font-size:11px;gap:4px;padding:8px 3px}
+  .vias summary{min-width:42px}
+  .vias{gap:3px}
+}
+@media(max-width:354px){#contaTopo{margin-left:auto}}
