@@ -848,3 +848,35 @@ body.modoFoco #modoFocoBtn{background:var(--navy2);color:#fff;border-color:var(-
 .metaRing.cumprida b{color:#3fd39b}
 @media(max-width:700px){.painelHero .metaRing{display:grid;width:120px;justify-self:start}.painelHero .metaRing b{font-size:30px}.painelHero .kpis{grid-template-columns:1fr 1fr 1fr}}
 @media(max-width:700px){.painelHero .metaRing{width:150px}.painelHero .metaRing span{font-size:12px}.painelHero .metaRing small{font-size:9.5px}}
+/* revisão geral */
+.rede .filtros a.ir{background:var(--acc);color:#fff!important;font-weight:800;opacity:1;border-color:transparent}
+.rede .filtros a.ir:hover{filter:brightness(1.08)}
+.heroCom p{max-width:620px}
+.heroLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.heroLinks a{background:#ffffff1a;border:1px solid #ffffff33;color:#fff!important;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;text-decoration:none}
+.heroLinks a:hover{background:#ffffff2e}
+.rede .compose{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 6px 20px #0f23500d}
+.paginaTexto{line-height:1.65}
+/* vitrine móvel da tela de entrada */
+.vitrineMovel{position:relative;height:250px;margin-top:22px}
+.vmLogo{position:absolute;right:-30px;bottom:-40px;width:230px;opacity:.16;transform:rotate(-12deg);animation:vmGira 18s ease-in-out infinite}
+.vmLogo svg{width:100%;height:auto}
+.vmCard{position:absolute;background:#ffffff14;border:1px solid #ffffff2e;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;color:#fff;box-shadow:0 18px 40px #0006;animation:vmFlutua 6s ease-in-out infinite}
+.vmQ{left:0;top:34px;width:min(250px,63%);padding:14px 16px;transform:rotate(-2deg)}
+.vmQ small{color:#ffb59f;font-weight:800;font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.vmQ p{margin:6px 0 10px;font-size:13px;line-height:1.45;color:#eaf0ff}
+.vmOps{display:flex;gap:8px}.vmOps span{flex:1;text-align:center;padding:6px;border-radius:10px;border:1px solid #ffffff33;font-size:12px;font-weight:800}
+.vmOps .ok{background:#16a37a;border-color:#16a37a;animation:vmAcerta 6s ease-in-out infinite}
+.vmMeta{right:6px;top:0;padding:12px 14px;display:grid;justify-items:center;gap:6px;animation-delay:-2s}
+.vmMeta span{font-size:11px;font-weight:700;color:#a9b8dc}
+.vmAnel{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,#12275a 76%,transparent 78%),conic-gradient(var(--acc) 80%,#ffffff22 0)}
+.vmAnel b{font-size:20px}.vmAnel i{font-style:normal;font-size:11px;color:#a9b8dc}
+.vmFogo{right:40px;bottom:14px;padding:10px 16px;display:grid;animation-delay:-4s}
+.vmFogo b{font-size:20px}.vmFogo span{font-size:11px;color:#a9b8dc;font-weight:700}
+.vmXp{left:44%;top:150px;padding:6px 12px;font-weight:900;font-size:13px;background:var(--acc);border-color:var(--acc);animation:vmSobe 6s ease-in-out infinite}
+@keyframes vmFlutua{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@keyframes vmGira{0%,100%{rotate:0deg}50%{rotate:8deg}}
+@keyframes vmAcerta{0%,30%{filter:saturate(0) brightness(.7)}40%,100%{filter:none}}
+@keyframes vmSobe{0%,35%{opacity:0;translate:0 14px}45%,75%{opacity:1;translate:0 0}90%,100%{opacity:0;translate:0 -18px}}
+@media(prefers-reduced-motion:reduce){.vitrineMovel *{animation:none!important}}
+@media(max-width:700px){.vitrineMovel{height:220px}.vmLogo{width:170px}}

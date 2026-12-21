@@ -149,8 +149,8 @@ function avisoEscrita() {
 }
 function comunidade() {
   if (!$("#feed")) {
-    $("#main").innerHTML = `<div class="crumb">Aprovadex</div><h2>Comunidade</h2><p class="base">${window.AUTH || window.COMUNIDADE_EM_PREPARO ? "Dúvidas, resumos, arquivos e conquistas de quem estuda junto. As publicações ficam visíveis para todos os membros do site." : "Dúvidas, resumos e conquistas de quem estuda junto. Só quem tem acesso a este site vê as publicações."}</p>
-    <p class="links"><a href="#como-enviar">Como enviar um arquivo</a><a href="#regras">Regras da comunidade</a><a href="#privacidade">Privacidade</a></p>
+    moldura("comunidade", `<section class="heroAzul heroCom"><div class="sobre">Estuda junto, passa junto.</div><h1>Comunidade</h1><p>${window.AUTH || window.COMUNIDADE_EM_PREPARO ? "Dúvidas, resumos, arquivos e conquistas de quem estuda junto. As publicações ficam visíveis para todos os membros do site." : "Dúvidas, resumos e conquistas de quem estuda junto. Só quem tem acesso a este site vê as publicações."}</p>
+    <p class="links heroLinks"><a href="#como-enviar">Como enviar um arquivo</a><a href="#regras">Regras da comunidade</a><a href="#privacidade">Privacidade</a></p></section>
     <div id="conta"></div>
     <p class="aviso" id="caviso" hidden>Seu acesso permite ler, mas não publicar. Peça a quem administra o Aprovadex para te convidar com permissão de edição.</p>
     <form id="pf" class="compose"><textarea id="ptxt" rows="3" maxlength="2000" placeholder="Compartilhe uma dúvida, um resumo ou uma conquista" aria-label="Nova publicação"></textarea>
@@ -159,7 +159,7 @@ function comunidade() {
     ${window.AUTH ? `<label class="anexo" for="parq"><span id="parqn">Anexar arquivo</span><small>PDF, JPG, PNG ou WEBP, até 10 MB</small><input type="file" id="parq" accept="application/pdf,image/jpeg,image/png,image/webp"></label>` : ""}
     <button class="btn pri" id="ppub">Publicar</button></div><p class="erro" id="perro" hidden></p></form>
     <div class="fil"><label for="cfil">Mostrar</label><select id="cfil"><option value="">Tudo</option>${Object.entries(TIPOS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}${MATS.map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join("")}</select></div>
-    <div id="feed"></div>`;
+    <div id="feed"></div>`);
   }
   desenhaFeed(); avisoEscrita(); desenhaConta();
 }
@@ -1032,7 +1032,7 @@ function apostilas(id){
     const k=prontos.indexOf(t),ant=prontos[k-1],prox=prontos[k+1];
     const leis=t.leis||m.leis||[];
     centro=`<div class="escolha noprint"><a href="#apostilas">← Todas as apostilas</a><button class="btn" id="imprimir">Salvar em PDF</button></div>
-    <div class="noprint ficha"><a href="#meu-edital-livros">Meu edital · ${esc(EDITAIS[destinoFoco()].nome)}</a> ${botaoApostila(t,destinoFoco())}</div>
+    <div class="noprint ficha">${temFoco()?`<a href="#meu-edital-livros">Meu edital · ${esc(cargoDe(destinoFoco()))}</a> ${botaoApostila(t,destinoFoco())}`:`<a href="#meu-edital">Escolha seu edital</a> para salvar apostilas e acompanhar o que falta estudar.`}</div>
     <article class="folha">
       <header class="capaFolha"><small>APOSTILA · ${esc(m.nome.toUpperCase())}</small><h1>${esc(t.titulo)}</h1>
       ${t.base?`<p><b>Base legal:</b> ${esc(t.base)}</p>`:""}
@@ -1387,7 +1387,7 @@ function progressoEdital(blocos){
 }
 function seletorConcurso(atual){
   const grupos=[...new Set(Object.values(EDITAIS).map(e=>e.grupo))];
-  return `<select id="concurso" aria-label="Concurso">${grupos.map(g=>`<optgroup label="${esc(g)}">${Object.entries(EDITAIS).filter(([,e])=>e.grupo===g).map(([k,e])=>`<option value="${k}" ${k===atual?"selected":""}>${esc(e.nome)}</option>`).join("")}</optgroup>`).join("")}</select>`;
+  return `<select id="concurso" aria-label="Concurso">${EDITAIS[atual]?"":'<option value="" selected disabled>Escolha o concurso…</option>'}${grupos.map(g=>`<optgroup label="${esc(g)}">${Object.entries(EDITAIS).filter(([,e])=>e.grupo===g).map(([k,e])=>`<option value="${k}" ${k===atual?"selected":""}>${esc(e.nome)}</option>`).join("")}</optgroup>`).join("")}</select>`;
 }
 function linksItem(i){
   if(i.texto)return linksAlvo(i);
@@ -1885,7 +1885,7 @@ function paginaPlano(escolhido=""){
   const cfg=alvo?null:st.plano||null;
   const novoEdital=cfg&&certames[cfg.concurso]?.sec&&!cfg.edital26;
   const formulario=`<form id="planoForm" class="ficha planoForm"><h3>${cfg?"Ajustar plano":"Monte seu plano"}</h3>
-    <label>Concurso ${seletorConcurso(escolhido||(EDITAIS[cfg?.concurso]?cfg.concurso:EDITAIS[st.edital]?st.edital:"delegado"))}</label>
+    <label>Concurso ${seletorConcurso(escolhido||(EDITAIS[cfg?.concurso]?cfg.concurso:EDITAIS[st.edital]?st.edital:""))}</label>
     <label>${(alvo||certames[cfg?.concurso])?.modelo?"Data da sua meta de estudo":"Data da prova ou meta"} <input type="date" id="pProva" required min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}" value="${alvo?.prova||cfg?.prova||""}"></label>
     <label>Horas de estudo por dia <input type="number" id="pHoras" min="0.5" max="14" step="0.5" required value="${cfg?.horas||3}"></label>
     <fieldset><legend>Dias em que vai estudar</legend>${DIAS.map((n,i)=>`<label class="dia"><input type="checkbox" value="${i}" ${(cfg?.dias||[1,2,3,4,5,6]).includes(i)?"checked":""}> ${n}</label>`).join("")}</fieldset>
@@ -1919,6 +1919,7 @@ function paginaPlano(escolhido=""){
     if(!prova||new Date(prova+"T12:00:00")<=new Date()){er.hidden=false;er.textContent="Informe uma data futura.";return;}
     if(!dias.length){er.hidden=false;er.textContent="Escolha pelo menos um dia da semana.";return;}
     if(!(horas>=0.5)){er.hidden=false;er.textContent="Informe as horas por dia.";return;}
+    if(!$("#concurso").value){er.hidden=false;er.textContent="Escolha o concurso.";return;}
     if($("#concurso").value==="personalizado"&&!(st.editalMaterias||[]).length){er.hidden=false;er.innerHTML='Para usar "Monte o seu edital", escolha antes as matérias na aba <a href="#edital">Edital</a>.';st.edital="personalizado";salvar();return;}
     if($("#concurso").value==="importado"){
       try{st.programa=lerLinhas($("#listaPrograma").value);}
@@ -2107,7 +2108,13 @@ function telaAcesso(criar){
       <h1>Estuda junto,<br>passa <em>junto.</em></h1>
       <p class="lema">Resumos, mapas mentais e questões de concurso em um só lugar.</p>
       <ul class="vantagens"><li>Apostilas por tópico, prontas para PDF</li><li>Questões de bancas com gabarito comentado</li><li>Progresso salvo na sua conta, em qualquer aparelho</li></ul>
-      ${arte(0)}
+      <div class="vitrineMovel" aria-hidden="true">
+        <div class="vmLogo">${$(".logo svg")?.outerHTML||""}</div>
+        <div class="vmCard vmQ"><small>Cebraspe · Direito Penal</small><p>No crime impossível, a ineficácia absoluta do meio afasta a punição da tentativa.</p><div class="vmOps"><span class="ok">✓ Certo</span><span>Errado</span></div></div>
+        <div class="vmCard vmMeta"><div class="vmAnel"><b>4<i>/5</i></b></div><span>Meta do dia</span></div>
+        <div class="vmCard vmFogo"><b>12 🔥</b><span>dias seguidos</span></div>
+        <div class="vmCard vmXp">+10 XP</div>
+      </div>
     </div>
     <div class="opcoes">
       ${A?.logado?`<h2>Bem-vindo de volta</h2>
@@ -2166,7 +2173,7 @@ function render() {
   const alvos=planejar||id==="alvos";
   const telaMat = id==="materias";
   const rede = banco || !!x || telaMat || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como;
-  document.body.classList.toggle("social",rede);
+  document.body.classList.toggle("social",rede||ehCom);
   document.body.classList.toggle("dados",id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
   $("#xp").textContent=estatisticas().xp+" XP";
@@ -2188,12 +2195,12 @@ function render() {
   else if (telaMat) inicio();
   else if (id==="painel") painel();
   else if (rede) social(id);
-  else if (id in PAGINAS) $("#main").innerHTML = PAGINAS[id];
+  else if (id in PAGINAS) moldura(null, `<article class="ficha paginaTexto">${PAGINAS[id]}</article>`);
   else if (x) topico(x.m, x.t);
   else if (mat) { location.replace("#" + mat.topicos[0].id); return; }
   else if (ehCom) comunidade();
   else { inicio(); desenhaPrev(); }
-  document.body.classList.toggle("home", rede || (!x && !ehCom));
+  document.body.classList.toggle("home", rede || ehCom || !x);
   document.body.classList.toggle("modoFoco", !!st.modoFoco); botaoFoco();
   const nc = $("#nav-com"); if (nc) nc.toggleAttribute("aria-current", ehCom);
   if (id in PAGINAS) { const ni = $("#nav-inicio"), nm = $("#nav-mat"); ni?.removeAttribute("aria-current"); nm?.removeAttribute("aria-current"); menu(""); return; }
