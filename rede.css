@@ -835,3 +835,8 @@ body.modoFoco #modoFocoBtn{background:var(--navy2);color:#fff;border-color:var(-
 @media(max-width:700px){.painelHero .hin{grid-template-columns:1fr}.painelHero .ring{width:130px;justify-self:start}.painelHero .kpis{gap:18px 26px}.painelHero .kpis b{font-size:28px}.painelCards{grid-template-columns:1fr 1fr;gap:10px}.painelCards .card{padding:14px}.painelCards .card h4{font-size:15.5px}.painelCards .card p{font-size:12.5px}.painelCards .sig{width:38px;height:38px}}
 .painelCards .card{align-content:start}
 @media(max-width:700px){.painelHero .ring{display:none}.painelHero .kpis{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
+.seletoresEdital{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.seletorVidro select:disabled{opacity:.55}
+.heroEdital p b{color:#fff}
+@media(max-width:600px){.seletoresEdital{grid-template-columns:1fr}}
+.heroStats strong small{display:inline!important;margin:0}

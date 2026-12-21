@@ -232,10 +232,9 @@ function painel(){
   const erros=caderno(e), hojeErros=erros.filter(vencida).length;
   const nq=todos().reduce((n,{t})=>n+nQ(t),0), nf=todos().reduce((n,{t})=>n+(t.questoes||[]).filter(ehFlash).length,0);
   const prontas=todos().filter(x=>x.t.status==="pronto").length;
-  const ed=EDITAIS[destinoFoco()];
   const destinos=[
     ["","feed","Feed","Explicações de cada tópico em formato de post, para ler como uma aula.","#ff6a4d"],
-    ["meu-edital","livro","Meu edital",ed?ed.nome:"Escolha o concurso e monte o cronograma.","#3b82f6"],
+    ["meu-edital","livro","Meu edital",temFoco()?orgaoDe(destinoFoco())+" · "+cargoDe(destinoFoco()):"Escolha o edital e o cargo que você vai prestar.","#3b82f6"],
     ["questoes","questao","Questões",`${nq} questões · ${e.feitas.filter(x=>!ehFlash(x.q)).length} resolvidas`,"#14b8a6"],
     ["flashcards","cards","Flashcards",`${nf} cartões para revisão rápida`,"#a855f7"],
     ["erros","erros","Caderno de erros",hojeErros?`${hojeErros} para revisar hoje`:"Você está em dia com as revisões","#ef4444"],
@@ -1396,6 +1395,7 @@ function linksItem(i){
   return `<span class="linksItem">${t.status==="pronto"?`<a href="#apostila-${t.id}">Apostila</a>`:`<small class="semMat">Apostila em preparação</small>`}${nq?`<a href="#praticar-${t.id}">${nq} questões</a>`:""}</span>`;
 }
 // O caderno pessoal é local e nunca faz parte das publicações da comunidade.
+const temFoco=()=>!!(EDITAIS[st.foco]||EDITAIS[st.plano?.concurso]||EDITAIS[st.edital]);
 const destinoFoco=()=>EDITAIS[st.foco]?st.foco:EDITAIS[st.plano?.concurso]?st.plano.concurso:EDITAIS[st.edital]?st.edital:"delegado";
 const chaveFoco=id=>LS+":foco:"+id;
 function lerFoco(id){
@@ -1497,6 +1497,18 @@ async function salaGrupo(gid){
     };
   }catch{sala.textContent="Não foi possível abrir este grupo. Verifique o link ou tente novamente.";}
 }
+function ligaEscolhaEdital(aba){
+  const o=$("#mOrgao"), c=$("#mCargo"); if(!o)return;
+  const escolhe=k=>{mudarAlvo(k);st.edital=st.foco=k;salvar();meuEdital(aba);};
+  o.onchange=()=>{
+    const ids=Object.keys(EDITAIS).filter(k=>orgaoDe(k)===o.value);
+    if(ids.length===1){escolhe(ids[0]);return;}
+    c.disabled=false;
+    c.innerHTML='<option value="" selected disabled>Escolha o cargo…</option>'+ids.map(k=>`<option value="${k}">${esc(cargoDe(k))}</option>`).join("");
+    c.focus();
+  };
+  c.onchange=()=>{if(c.value)escolhe(c.value);};
+}
 function meuEdital(aba){
   const id=destinoFoco(),d=lerFoco(id), blocos=itensEdital(id),p=progressoEdital(blocos);
   const assuntos=blocos.flatMap(b=>b.itens.map(i=>({...i,materia:b.nome})));
@@ -1529,12 +1541,23 @@ function meuEdital(aba){
       <section class="ficha"><h3>Meu material</h3><div class="links"><a href="#meu-edital-textos">${d.textos?.length||0} textos</a><a href="#meu-edital-livros">${d.livros?.length||0} apostilas salvas</a><a href="#meu-edital-grupos">Estudar com amigos →</a></div></section>`;
   }
   const dataProva=st.plano?.concurso===id?st.plano.prova:certames[id]?.prova, faltam=dataProva?Math.round((meiaNoite(dataProva+"T12:00:00")-meiaNoite(Date.now()))/864e5):null;
-  moldura("meu-edital",`<div class="foco"><section class="heroAzul heroEdital"><div class="sobre">Meu edital</div><h1>${faltam!=null&&faltam>=0?`Faltam ${faltam} dia${faltam===1?"":"s"} para a prova`:"Seu caminho até a aprovação"}</h1>
-      <label class="seletorVidro">Concurso em foco${seletorConcurso(id)}</label>
-      <div class="heroStats"><div><strong>${p.est}<small>/${p.n}</small></strong><span>assuntos estudados</span></div><div><strong>${p.pe}%</strong><span>do edital</span></div><div><strong>${p.rev}</strong><span>revisados</span></div>${dataProva?`<div><strong>${dataBR(dataProva+"T12:00:00").slice(0,5)}</strong><span>data da prova</span></div>`:""}</div>
+  const escolheu=temFoco(), org=escolheu?orgaoDe(id):"", cargosOrg=escolheu?Object.keys(EDITAIS).filter(k=>orgaoDe(k)===org):[];
+  const escolha=`<div class="seletoresEdital"><label class="seletorVidro">1. Edital<select id="mOrgao">${escolheu?"":'<option value="" selected disabled>Escolha o edital…</option>'}${opcoesOrgao().map(o=>`<option ${o===org?"selected":""}>${esc(o)}</option>`).join("")}</select></label>
+      <label class="seletorVidro">2. Cargo<select id="mCargo" ${escolheu?"":"disabled"}>${escolheu?cargosOrg.map(k=>`<option value="${k}" ${k===id?"selected":""}>${esc(cargoDe(k))}</option>`).join(""):'<option>Escolha antes o edital</option>'}</select></label></div>`;
+  if(!escolheu){
+    moldura("meu-edital",`<div class="foco"><section class="heroAzul heroEdital"><div class="sobre">Meu edital</div><h1>Qual concurso você vai prestar?</h1>
+      <p>Escolha o edital e o cargo. O site monta o conteúdo programático, mostra o que já tem material aqui e gera o seu cronograma de estudo.</p>${escolha}</section>
+      <section class="ficha"><h3>Ainda não sabe qual escolher?</h3><p>Veja os concursos com edital publicado e os previstos em <a href="#alvos">Alvos</a>. Se o seu concurso não está na lista, <a href="#plano">envie o seu edital</a> ou escolha "Monte o seu" para juntar as matérias você mesmo.</p></section></div>`);
+    ligaEscolhaEdital(aba);
+    return;
+  }
+  moldura("meu-edital",`<div class="foco"><section class="heroAzul heroEdital"><div class="sobre">Meu edital · ${esc(org)}</div><h1>${esc(cargoDe(id))}</h1>
+      <p>${faltam!=null&&faltam>=0?`Faltam <b>${faltam} dia${faltam===1?"":"s"}</b> para a prova.`:"Defina a data da prova no cronograma para ver a contagem regressiva."}</p>
+      ${escolha}
+      <div class="heroStats"><div><strong>${p.est}<small>/${p.n}</small></strong><span>assuntos estudados</span></div><div><strong>${p.pe}%</strong><span>do edital</span></div><div><strong>${p.rev}</strong><span>revisados</span></div>${dataProva?`<div><strong>${dataBR(dataProva+"T12:00:00").slice(0,5)}<small>/${dataProva.slice(2,4)}</small></strong><span>data da prova</span></div>`:""}</div>
       <i class="barraHero"><i style="width:${p.pe}%"></i></i></section>
     <nav aria-label="Meu edital">${abas.map(([k,n])=>`<a href="#meu-edital${k==="inicio"?"":"-"+k}" ${k===aba?'aria-current="page"':""}>${n}</a>`).join("")}</nav>${corpo}</div>`);
-  $("#concurso").onchange=ev=>{mudarAlvo(ev.target.value);st.edital=st.foco=ev.target.value;salvar();meuEdital(aba);};
+  ligaEscolhaEdital(aba);
   if($("#abrirLista"))$("#abrirLista").onclick=()=>{st.edital=id;salvar();};
   if(aba==="livros")ligarLivros(id,()=>meuEdital(aba));
   if(aba==="grupos")ligarGrupos(id);
