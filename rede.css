@@ -632,3 +632,8 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
 .foco .diaPlano h4{text-transform:none}
 .foco .dataCrono{text-transform:capitalize}
 .foco .semana summary b{white-space:nowrap;margin-right:8px}
+.foco .semana summary b{display:block;margin:0 0 2px}
+.foco .semana summary small{display:block}
+.foco .sessao label{display:block}
+.foco .sessao label input{vertical-align:-3px;margin-right:6px}
+.foco .semana summary{display:block}
