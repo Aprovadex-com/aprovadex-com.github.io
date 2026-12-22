@@ -1289,7 +1289,8 @@ function modulosAlvo(id){
     const aulas=MATS.filter(m=>{
       const titulo=normalEdital(m.nome);
       return disciplina.includes(titulo)||m.id==="eca"&&disciplina.includes("crianca e")||
-        m.id==="financeiro"&&disciplina.includes("tributario e financeiro");
+        m.id==="financeiro"&&disciplina.includes("tributario e financeiro")||
+        m.id==="raciocinio-logico"&&/\b(matematica|raciocinio logico)/.test(disciplina);
     });
     // Conhecimentos específicos: busca no próprio texto do bloco as disciplinas que o site já cobre.
     if(!aulas.length&&/especific/.test(disciplina)){
@@ -1303,8 +1304,8 @@ function modulosAlvo(id){
       const relacionadas=aulasT.filter(({t,m})=>{
         if(espec&&!new RegExp("\\b"+curto(m)).test(trecho)&&!(m.id==="administrativo"&&/administracao publica/.test(trecho)))return false;
         const palavras=normalEdital(t.titulo).split(" ").filter(s=>s.length>3&&!["direito","penal","geral","principios","tipo","processo"].includes(s));
-        const expressao={"penal-principios":"legalidade","penal-erro-tipo":"erro de tipo","penal-dolo-culpa":"dolo","administrativo-1":"principios","constitucional-fundamentos":"direitos e garantias","civil-fundamentos":"pessoas naturais","processo-civil-fundamentos":"normas fundamentais","tributario-fundamentos":"tributos","maria-da-penha-4":"medidas protetivas","maria-da-penha-5":"defensoria"}[t.id];
-        return !usados.has(t.id)&&(expressao?trecho.includes(expressao):palavras.length&&trecho.includes(palavras[0])&&(palavras.length===1||palavras.slice(1).some(p=>trecho.includes(p))));
+        const expressao={"penal-principios":"legalidade","penal-erro-tipo":"erro de tipo","penal-dolo-culpa":"dolo","administrativo-1":"principios","constitucional-fundamentos":"direitos e garantias","civil-fundamentos":"pessoas naturais","processo-civil-fundamentos":"normas fundamentais","tributario-fundamentos":"tributos","maria-da-penha-4":"medidas protetivas","maria-da-penha-5":"defensoria","raciocinio-logico-1":"conectivos|proposic","raciocinio-logico-2":"equivalencias|negac","raciocinio-logico-3":"deducao|argument","raciocinio-logico-4":"conjuntos","raciocinio-logico-5":"proporc|porcentagem","raciocinio-logico-6":"sequencial|progress","raciocinio-logico-7":"contagem|probabilidade","raciocinio-logico-8":"juros","raciocinio-logico-9":"estatistica|media"}[t.id];
+        return !usados.has(t.id)&&(expressao?new RegExp(expressao).test(trecho):palavras.length&&trecho.includes(palavras[0])&&(palavras.length===1||palavras.slice(1).some(p=>trecho.includes(p))));
       });
       relacionadas.forEach(x=>usados.add(x.t.id));
       return {k:id+(certames[id].sec?"-2026-":"-")+b+"-"+i,t:nome+" · Bloco "+(i+1)+"/"+partes.length,texto,relacionadas,topico:relacionadas[0]?.t,m:relacionadas[0]?.m,materia:nome};
