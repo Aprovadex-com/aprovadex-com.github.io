@@ -1254,7 +1254,7 @@ function ligarImportacao(f){
   };
 }
 
-const certames={...window.PCTO26,...window.ALVO_FGV,...window.ALVO_SILVANIA};
+const certames={...window.PCTO26,...window.ALVO_FGV,...window.ALVO_SILVANIA,...window.ALVO_DPDF};
 const policias=[
   ["pcmg","PC-MG","Minas Gerais","https://www.policiacivil.mg.gov.br/"],
   ["pcgo","PC-GO","Goiás","https://www.policiacivil.go.gov.br/"]
@@ -1315,7 +1315,7 @@ function modulosAlvo(id){
   return blocos;
 }
 for(const [id,c] of Object.entries(certames)){
-  EDITAIS[id]={grupo:"Alvos do momento",nome:c.nome,desc:c.municipal?`Banca Aroeira · Edital 01/2026 da Prefeitura de Silvânia-GO. Prova objetiva em ${dataBR(c.prova+"T12:00:00")}. Inscrições de 10/02 a 04/03/2027 em aroeira.org.br. Conteúdo do Anexo III dividido em blocos de estudo.`:c.sec?`Cebraspe · Edital nº 1 de 17/12/2026 · Item ${c.sec}.2. Prova prevista para ${dataBR(c.prova+"T12:00:00")}.`:c.modelo?"Trilha preliminar por carreira. Consulte o órgão para confirmar as exigências do cargo.":"Anexo I da FGV dividido em blocos de estudo. Confira retificações na página oficial."};
+  EDITAIS[id]={grupo:"Alvos do momento",nome:c.nome,desc:c.desc?c.desc:c.municipal?`Banca Aroeira · Edital 01/2026 da Prefeitura de Silvânia-GO. Prova objetiva em ${dataBR(c.prova+"T12:00:00")}. Inscrições de 10/02 a 04/03/2027 em aroeira.org.br. Conteúdo do Anexo III dividido em blocos de estudo.`:c.sec?`Cebraspe · Edital nº 1 de 17/12/2026 · Item ${c.sec}.2. Prova prevista para ${dataBR(c.prova+"T12:00:00")}.`:c.modelo?"Trilha preliminar por carreira. Consulte o órgão para confirmar as exigências do cargo.":"Anexo I da FGV dividido em blocos de estudo. Confira retificações na página oficial."};
   c.ids=new Set(modulosAlvo(id).flatMap(b=>b.itens.flatMap(i=>i.relacionadas.map(a=>a.t.id))));
 }
 function alvoAtual(){return Object.hasOwn(certames,st.alvo)?certames[st.alvo]:null;}
@@ -1330,7 +1330,7 @@ function mudarAlvo(id){
 
 function paginaAlvos(){
   const atual=alvoAtual(), hoje=meiaNoite(Date.now());
-  const cartoes=pc=>Object.entries(certames).filter(([,c])=>!c.modelo&&!c.municipal&&!!c.sec===pc).map(([id,c])=>{
+  const cartoes=pc=>Object.entries(certames).filter(([,c])=>!c.modelo&&!c.municipal&&!c.outro&&!!c.sec===pc).map(([id,c])=>{
     const dias=Math.round((meiaNoite(c.prova+"T12:00:00")-hoje)/864e5);
     const blocos=modulosAlvo(id);
     return `<article class="ficha alvo"><small>${pc?"Cebraspe":"FGV"} · ${dias>0?dias+" dias até a prova":dias===0?"Prova prevista para hoje":"Data prevista já passou"}</small>
@@ -1344,6 +1344,16 @@ function paginaAlvos(){
   moldura("alvos",`<h1>Alvos do momento</h1>
   <p class="base">Escolha seu concurso e monte uma rotina com revisões.</p>
   ${atual?`<section class="ficha"><small>Seu foco atual</small><h3>${esc(atual.nome)}</h3><div class="links"><a href="#meu-edital-cronograma">Cronograma</a><a href="#meu-edital-programa">Conteúdo</a><a href="#questoes">Questões</a><a href="#flashcards">Flashcards</a><button class="btn" id="sairAlvo">Mostrar todas as matérias</button></div></section>`:""}
+  <h2>DPDF · Edital publicado</h2>
+  <p class="base">Defensoria Pública do Distrito Federal · Instituto ACCESS · Inscrições de 03/12/2026 a 07/01/2027 · Remuneração inicial de R$ 11.514,95. Confira retificações em <a href="https://www.access.org.br" target="_blank" rel="noopener">access.org.br ↗</a>.</p>
+  ${Object.entries(certames).filter(([,c])=>c.outro).map(([id,c])=>{const dias=Math.round((meiaNoite(c.prova+"T12:00:00")-hoje)/864e5),blocos=modulosAlvo(id);
+    return `<article class="ficha alvo"><small>${esc(c.banca)} · ${dias>0?dias+" dias até a prova":dias===0?"Prova prevista para hoje":"Data prevista já passou"}</small>
+    <h2>${esc(c.nome)}</h2><p>Provas objetiva (70 questões) e discursiva · ${dataBR(c.prova+"T12:00:00")} · 3 vagas imediatas e cadastro reserva</p>
+    <details><summary>O que cai · ${blocos.length} áreas</summary>
+    ${blocos.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}</details>
+    <p>${c.ids.size} aulas relacionadas disponíveis. Os blocos sem aula continuam no cronograma para estudo com material externo.</p>
+    <div class="filtros"><a target="_blank" rel="noopener" href="${portal(id)}">Página da banca ↗</a>
+    ${dias>0?`<a class="ir" href="#meu-edital-cronograma" data-foco="${id}">Montar cronograma →</a>`:""}</div></article>`;}).join("")}
   <h2>PC-TO · Editais publicados</h2>
   <p class="base">Editais nº 1 de 17/12/2026 · Inscrições e pedidos de isenção previstos de 11/01/2027 às 10h até 01/02/2027 às 18h (Brasília). Confira retificações no Cebraspe.</p>
   ${cartoes(true)}
