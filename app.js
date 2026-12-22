@@ -1303,7 +1303,7 @@ function modulosAlvo(id){
       const relacionadas=aulasT.filter(({t,m})=>{
         if(espec&&!new RegExp("\\b"+curto(m)).test(trecho)&&!(m.id==="administrativo"&&/administracao publica/.test(trecho)))return false;
         const palavras=normalEdital(t.titulo).split(" ").filter(s=>s.length>3&&!["direito","penal","geral","principios","tipo","processo"].includes(s));
-        const expressao={"penal-principios":"legalidade","penal-erro-tipo":"erro de tipo","penal-dolo-culpa":"dolo","administrativo-1":"principios","constitucional-fundamentos":"direitos e garantias","civil-fundamentos":"pessoas naturais","processo-civil-fundamentos":"normas fundamentais","tributario-fundamentos":"tributos"}[t.id];
+        const expressao={"penal-principios":"legalidade","penal-erro-tipo":"erro de tipo","penal-dolo-culpa":"dolo","administrativo-1":"principios","constitucional-fundamentos":"direitos e garantias","civil-fundamentos":"pessoas naturais","processo-civil-fundamentos":"normas fundamentais","tributario-fundamentos":"tributos","maria-da-penha-4":"medidas protetivas","maria-da-penha-5":"defensoria"}[t.id];
         return !usados.has(t.id)&&(expressao?trecho.includes(expressao):palavras.length&&trecho.includes(palavras[0])&&(palavras.length===1||palavras.slice(1).some(p=>trecho.includes(p))));
       });
       relacionadas.forEach(x=>usados.add(x.t.id));
