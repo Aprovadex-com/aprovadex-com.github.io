@@ -2026,6 +2026,7 @@ function boasVindas(){
     ${painelConta()}
     <div class="lancConteudo">
       <div class="lancLogo">${$(".logo svg").outerHTML}<b>Aprovade<span class="mx">x</span></b></div>
+      <p class="lancAltara">by <svg class="altaraSimb" viewBox="0 0 285 278" aria-hidden="true"><path d="M142 0 285 278h-75L142 139 74 278H0z" fill="currentColor"/><path d="M142 185 187 278H97z" fill="#3ec8f2"/></svg>Altara</p>
       <h1>Estuda junto,<br>passa <em>junto.</em></h1>
       <p class="lancSub">Resumos, mapas mentais, questões de concurso e plano de estudos em um só lugar.</p>
       <p class="gratis">É grátis e sempre será.</p>
@@ -2073,6 +2074,7 @@ function comoFunciona(){
     <header class="sobreMarca">${$(".logo svg").outerHTML}<b>Aprovade<span>x</span></b></header>
     <h1>Como funciona o Aprovadex</h1>
     <p class="sobreLema">Estuda junto, passa junto.</p>
+    <p class="sobreAltara">Um produto <svg class="altaraSimb" viewBox="0 0 285 278" aria-hidden="true"><path d="M142 0 285 278h-75L142 139 74 278H0z" fill="currentColor"/><path d="M142 185 187 278H97z" fill="#3ec8f2"/></svg><b>Altara</b></p>
     <section class="origem">
       <h2>Por que criamos o Aprovadex</h2>
       <p>Quem estuda para uma prova conhece a cena. O edital está em uma aba, as anotações em outra e aquela questão que você queria refazer ficou perdida em algum lugar.</p>

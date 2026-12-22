@@ -483,7 +483,9 @@ body.apresentacao :is(.top,#rodas,aside,.rodape){display:none!important}
 .sobreMarca svg{width:48px;height:48px}
 .sobreMarca span,.comoFunciona .assina,.comoFunciona .sobreLema{color:#ff9179}
 .comoFunciona h1{text-align:center;color:white;font-size:clamp(31px,5vw,46px);line-height:1.1;letter-spacing:-.04em;margin:30px 0 10px}
-.comoFunciona .sobreLema{text-align:center;font-weight:700;font-size:20px;margin:0 0 42px}
+.comoFunciona .sobreLema{text-align:center;font-weight:700;font-size:20px;margin:0 0 8px}
+.comoFunciona .sobreAltara{justify-content:center;margin:0 0 42px;color:#a9b8dc}.comoFunciona .sobreAltara b,.comoFunciona .sobreAltara .altaraSimb{color:#fff}
+.lanc .lancAltara{display:flex;align-items:center;justify-content:center;gap:5px;margin:8px 0 0;font:600 12px/1 Inter,system-ui,sans-serif;color:#a9b8dc;letter-spacing:.02em}.lanc .lancAltara .altaraSimb{width:13px;height:13px;color:#fff}
 .comoFunciona h2{font-size:24px;color:white;margin:0 0 18px}
 .comoFunciona h3{color:#b7ccff;margin:22px 0 6px;font-size:19px}
 .comoFunciona p{margin:0 0 14px;line-height:1.7;color:#d5def1}
