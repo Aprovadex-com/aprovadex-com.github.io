@@ -37,6 +37,7 @@ const CSS = `
 .ds .ds-ir{justify-self:start;background:var(--co);color:#1f0b05;border:0;border-radius:999px;min-height:50px;padding:0 26px;font-weight:700}.ds .ds-ir:hover{background:#ff8a72}.ds .ds-ir:disabled{opacity:.45;cursor:default}
 .ds-sec{background:none!important;border:2px solid #3a569f!important;border-radius:999px;min-height:48px;padding:0 20px;font-weight:600}
 .ds-lin{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ds a.ds-lk{color:#ffd0c4;font-weight:700;text-underline-offset:3px;display:inline-block;padding:10px 0}
 .ds-pist{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.ds-pist>div{background:var(--pa);color:var(--ti);border-radius:6px;padding:12px 14px;font-size:15px}.ds-pist b{display:block}
 .ds-capa{position:relative}.ds-capa .tx{padding:0 clamp(18px,4vw,40px) 30px;margin-top:-34px;position:relative;display:grid;gap:14px}
 .ds-form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));align-items:end}.ds-form label{display:grid;gap:5px;font-weight:600;font-size:15px}
@@ -55,16 +56,16 @@ const R = {
   pericles: ["#e8b996", "#4a4a52", "lado", "#23273a", "gravata"], celeste: ["#f0c8a8", "#a03f22", "chanel", "#1c6f73", "colar"], osmar: ["#b67a52", "#8d8d90", "careca", "#31456f", "quepe"],
   teo: ["#e6b48e", "#5a3320", "longo", "#8b6f3e", "barba"], ligia: ["#d9a37e", "#2d1b2e", "coque", "#5b3a86", "colar"], zuleica: ["#7c4a2c", "#251713", "lenco", "#e09a2d", "avental"],
   valdir: ["#e2ab84", "#6b4a2d", "careca", "#c9d3e6", "listras"], regis: ["#d8a27c", "#2a211d", "lado", "#6a7285", "oculos"] };
-function rosto(id) {
-  const [p, c, h, r, a] = R[id], s = "#0002";
+function rosto(id, nome) {
+  const [p, c, h, r, a] = Array.isArray(id) ? id : R[id], s = "#0002";
   const tras = { chanel: `<path d="M28 62C24 18 96 18 92 62L95 92H25Z" fill="${c}"/>`, longo: `<path d="M27 60C24 16 96 16 93 60L99 112H21Z" fill="${c}"/>`, black: `<circle cx="60" cy="46" r="41" fill="${c}"/>`, coque: `<circle cx="60" cy="17" r="13" fill="${c}"/>` }[h] || "";
-  const frente = { coque: "M32 56C28 20 92 20 88 56C80 40 66 36 60 36S40 40 32 56Z", curto: "M32 54C28 22 92 22 88 54L83 41C70 36 50 36 37 41Z", black: "M34 50C34 28 86 28 86 50C74 38 46 38 34 50Z", lado: "M31 56C26 20 88 14 90 54C84 44 78 38 70 35C56 44 42 42 36 44Z", chanel: "M30 62C24 20 96 20 90 62C86 46 78 38 66 34C56 44 40 44 30 62Z", longo: "M30 60C26 20 94 20 90 60C82 44 70 36 60 34C50 36 38 44 30 60Z", careca: "M31 60C29 50 31 46 34 44L36 58ZM89 60C91 50 89 46 86 44L84 58Z", lenco: "M29 50C28 16 92 16 91 50C76 38 44 38 29 50Z" }[h];
+  const frente = { coque: "M32 56C28 20 92 20 88 56C80 40 66 36 60 36S40 40 32 56Z", curto: "M32 54C28 22 92 22 88 54L83 41C70 36 50 36 37 41Z", black: "M34 50C34 28 86 28 86 50C74 38 46 38 34 50Z", lado: "M31 56C26 20 88 14 90 54C84 44 78 38 70 35C56 44 42 42 36 44Z", chanel: "M30 62C24 20 96 20 90 62C86 46 78 38 66 34C56 44 40 44 30 62Z", "": "", longo: "M30 60C26 20 94 20 90 60C82 44 70 36 60 34C50 36 38 44 30 60Z", careca: "M31 60C29 50 31 46 34 44L36 58ZM89 60C91 50 89 46 86 44L84 58Z", lenco: "M29 50C28 16 92 16 91 50C76 38 44 38 29 50Z" }[h];
   const ex = { oculos: `<g fill="#fff3" stroke="#222" stroke-width="2.4"><circle cx="48" cy="61" r="9"/><circle cx="72" cy="61" r="9"/><path d="M57 61h6"/></g>`, bigode: `<path d="M45 78C50 72 58 73 60 76C62 73 70 72 75 78C68 80 63 80 60 78C57 80 52 80 45 78Z" fill="${c}"/>`,
     barba: `<path d="M35 68C36 96 50 102 60 102S84 96 85 68C80 78 74 76 60 76S40 78 35 68Z" fill="${c}"/><path d="M51 84Q60 90 69 84" stroke="#fff" stroke-width="3" fill="none"/>`, quepe: `<path d="M28 42C30 14 90 14 92 42Z" fill="#22335a"/><path d="M26 41H94L88 49H32Z" fill="#14203c"/><circle cx="60" cy="31" r="6" fill="#ffcf5c"/>`,
     gravata: `<path d="M44 104 60 118 76 104 72 140H48Z" fill="#fff"/><path d="M55 112H65L62 119 67 140H53L58 119Z" fill="#c8402c"/>`, jaleco: `<path d="M46 104 60 124 74 104 78 140H42Z" fill="#2f8f8a"/>`, colar: `<g fill="#ffe9b8">${[42, 49, 57, 65, 72, 79].map((x, i) => `<circle cx="${x}" cy="${[108, 114, 117, 117, 114, 108][i]}" r="4"/>`).join("")}</g>`,
     avental: `<path d="M36 140V116H84V140Z" fill="#fff4dc"/><path d="M40 116 46 102M80 116 74 102" stroke="#fff4dc" stroke-width="5"/>`, listras: `<path d="M24 118H96M18 130H102" stroke="#4668b0" stroke-width="5"/>` }[a];
   const roupa = `<path d="M8 140C10 112 32 104 60 104S110 112 112 140Z" fill="${r}"/>`, veste = ["gravata", "jaleco", "colar", "avental", "listras"].includes(a);
-  return `<svg viewBox="0 0 120 140" role="img" aria-label="${esc(G[id].n)}">${tras}${roupa}${veste ? ex : ""}<path d="M48 88H72V106C68 114 52 114 48 106Z" fill="${p}"/><path d="M48 98C56 106 66 104 72 97V101C64 109 54 108 48 103Z" fill="${s}"/><ellipse cx="31" cy="64" rx="6" ry="8" fill="${p}"/><ellipse cx="89" cy="64" rx="6" ry="8" fill="${p}"/><path d="M32 56C32 32 88 32 88 56C88 82 76 97 60 97S32 82 32 56Z" fill="${p}"/><path d="M74 36C88 42 88 50 88 58C88 82 76 97 62 97C80 86 82 60 74 36Z" fill="${s}"/><path d="${frente}" fill="${h === "lenco" ? "#c8402c" : c}"/><g fill="#1d1512"><circle cx="48" cy="61" r="3.6"/><circle cx="72" cy="61" r="3.6"/></g><path d="M42 52Q48 48 54 51M66 51Q72 48 78 52" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 62L57 73H62" stroke="#0004" stroke-width="2.4" fill="none" stroke-linecap="round"/>${a === "barba" ? "" : `<path d="M52 84Q60 ${id === "pericles" || id === "valdir" ? 82 : 90} 69 82" stroke="#6e2a22" stroke-width="3" fill="none" stroke-linecap="round"/>`}${veste ? "" : ex}</svg>`;
+  return `<svg viewBox="0 0 120 140" role="img" aria-label="${esc(nome || G[id].n)}">${tras}${roupa}${veste ? ex : ""}<path d="M48 88H72V106C68 114 52 114 48 106Z" fill="${p}"/><path d="M48 98C56 106 66 104 72 97V101C64 109 54 108 48 103Z" fill="${s}"/><ellipse cx="31" cy="64" rx="6" ry="8" fill="${p}"/><ellipse cx="89" cy="64" rx="6" ry="8" fill="${p}"/><path d="M32 56C32 32 88 32 88 56C88 82 76 97 60 97S32 82 32 56Z" fill="${p}"/><path d="M74 36C88 42 88 50 88 58C88 82 76 97 62 97C80 86 82 60 74 36Z" fill="${s}"/><path d="${frente}" fill="${h === "lenco" ? "#c8402c" : c}"/><g fill="#1d1512"><circle cx="48" cy="61" r="3.6"/><circle cx="72" cy="61" r="3.6"/></g><path d="M42 52Q48 48 54 51M66 51Q72 48 78 52" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 62L57 73H62" stroke="#0004" stroke-width="2.4" fill="none" stroke-linecap="round"/>${a === "barba" ? "" : `<path d="M52 84Q60 ${id === "pericles" || id === "valdir" ? 82 : 90} 69 82" stroke="#6e2a22" stroke-width="3" fill="none" stroke-linecap="round"/>`}${veste ? "" : ex}</svg>`;
 }
 let gid = 0;
 const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
@@ -115,10 +116,21 @@ function cena(k, alt) {
   return `<svg viewBox="0 0 800 420" role="img" aria-label="${esc(alt || "")}"><defs>${d}</defs>${c}</svg>`;
 }
 
+/* folha de estilo do jogo: todo seletor ganha o id da raiz, para não se misturar com o do site */
+function estilo(id, css) {
+  if (id !== "ds-css") estilo("ds-css", CSS);
+  if (document.getElementById(id)) return;
+  const s = document.createElement("style"); s.id = id;
+  s.textContent = css.replace(/(^|[},{]|\n)(\s*)(\.ds)(?=[-{ .:])/g, (m, a, b, c, i, t) => a + b + (/^\.ds(?![-\w])/.test(t.slice(i + a.length + b.length)) ? "#dsRaiz" : "#dsRaiz " + c));
+  document.head.append(s);
+}
+window.DOSSIE_ARTE = { cena, rosto, esc, rep, ordem: (n, s) => ordem(n, s), estilo, svg: { grad: (a, b) => { const i = "cg" + (++gid); return `<defs><linearGradient id="${i}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path d="M0 0H800V420H0z" fill="url(#${i})"/>`; } } };
+
 /* ---------- jogo ---------- */
 let el, io, d, relogio = 0, ver = "", tela = "menu";
 const vazio = () => ({ nome: "", trat: "Delegada", casos: {}, at: null, pend: {} });
-const salva = () => io.gravar(JSON.parse(JSON.stringify(d)));
+let ult = "";
+const salva = () => { ult = JSON.stringify(d); io.gravar(JSON.parse(ult)); };
 const troca = s => esc(s).replace(/\{nome\}/g, esc(d.nome)).replace(/\{trat\}/g, esc(d.trat)).replace(/\{vindo\}/g, d.trat === "Delegada" ? "Bem-vinda" : "Bem-vindo");
 function ordem(n, sem) { const a = [...Array(n).keys()]; let h = 7; for (const c of sem) h = (h * 31 + c.charCodeAt(0)) >>> 0; for (let i = n - 1; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const fala = (q, x) => `<div class="ds-fala">${rosto(q)}<div class="ds-balao"><small>${esc(G[q].n)}, ${esc(G[q].c.toLowerCase())}</small>${troca(x)}</div></div>`;
@@ -136,13 +148,13 @@ function menu() {
   ${d.nome ? `<p>${esc(d.trat)} ${esc(d.nome)}, ${patente()}. Cada decisão certa fortalece a prova. Cada erro vira argumento para a defesa.</p>
    ${n ? `<div class="ds-lin"><button class="ds-ir" data-a="rev">Rever ${n} ${n > 1 ? "erros" : "erro"}</button><span>As decisões que você errou esperam uma segunda chance.</span></div>` : ""}
    <div class="ds-casos">${CASOS.map((c, i) => { const f = d.casos[c.id], on = d.at?.c === c.id, ok = !i || d.casos[CASOS[i - 1].id]; return `<button class="ds-caso" data-caso="${c.id}" ${ok ? "" : "disabled"}>${cena(c.cena, "")}<span><h3>${esc(c.nome)}</h3>${esc(c.resumo)}<small>${esc(c.sub)}</small><strong>${!ok ? "Resolva o caso anterior" : on ? "Continuar investigação" : f ? `Solidez ${f.sol}%, ${f.pts} pontos. Jogar de novo` : "Abrir o caso"}</strong></span></button>`; }).join("")}</div>
-   <div class="ds-lin"><button class="ds-sec" data-a="ident">Mudar nome</button></div>`
+   <div class="ds-lin"><button class="ds-sec" data-a="ident">Mudar nome</button><button class="ds-sec" data-a="jogos">Todos os jogos</button></div>`
   : `<p>Uma joia some do museu, um fiscal cobra taxas que não existem e alguém carimba tudo. Conduza a investigação, respeite a lei e descubra quem manda na cidade.</p>${form()}`}
   <p><small>História, cidade e personagens fictícios. Confira sempre os textos legais na fonte oficial.</small></p></div></div>`);
 }
 const form = () => `<form class="ds-form" data-f><label>Seu nome<input id="dsNome" maxlength="24" required autocomplete="off" value="${esc(d.nome)}"></label><label>Tratamento<select id="dsTrat">${["Delegada", "Delegado"].map(t => `<option ${d.trat === t ? "selected" : ""}>${t}</option>`).join("")}</select></label><button class="ds-ir">Assumir o plantão</button></form>`;
 
-function retorno(ok, p, fim) { return `<div class="ds-ret ${ok ? "" : "er"}" data-foco><strong>${ok ? "Decisão correta" : "A defesa agradece"}</strong>${!ok && p.mal ? `<p><em>${esc(p.mal)}</em></p>` : ""}<p>${esc(p.e)}</p>${p.f ? `<small>${esc(p.f)}</small>` : ""}</div>${fim}`; }
+function retorno(ok, p, fim) { return `<div class="ds-ret ${ok ? "" : "er"}" data-foco><strong>${ok ? "Decisão correta" : "A defesa agradece"}</strong>${!ok && p.mal ? `<p><em>${esc(p.mal)}</em></p>` : ""}<p>${esc(p.e)}</p>${p.f ? `<small>${esc(p.f)}</small>` : ""}</div>${p.tp && io.link ? io.link(p.tp) : ""}${fim}`; }
 const segue = t => `<button class="ds-ir" data-a="seg">${t || "Continuar"}</button>`;
 /* corpo de uma questão; r = resposta dada (ou null) */
 function questao(p, r) {
@@ -213,6 +225,7 @@ function clique(e) {
   if (s.s || s.cr) { a.r = { ...(a.r || {}), ...(s.s ? { s: s.s } : { c: +s.cr }) }; salva(); return jogo(); }
   if (s.r != null) return resp(tela === "jogo" && caso().passos[a.i].t === "conf" ? s.r : +s.r);
   if (s.a === "menu") { rv = null; ver = ""; menu(); return sobe(); }
+  if (s.a === "jogos") { location.hash = "jogos"; return; }
   if (s.a === "ident") { d.nome && pinta(`<div class="ds-baixo"><h2>Sua identificação</h2>${form()}</div>`); return; }
   if (s.a === "caderno") { ver = ver ? "" : "cad"; return jogo(); }
   if (s.a === "rev") { rv = null; revisao(); return sobe(); }
@@ -227,10 +240,10 @@ function clique(e) {
   }
 }
 window.DOSSIE = { abrir(onde, opcoes) {
-  clearInterval(relogio); const mesmo = el === onde && onde.querySelector(".ds"); if (mesmo && opcoes.manter) return;
+  clearInterval(relogio); const mesmo = el === onde && onde.querySelector(".ds"); const novo = JSON.stringify(opcoes.ler() || null); if (mesmo && opcoes.manter && novo === ult) return; ult = novo;
   el = onde; io = opcoes; d = Object.assign(vazio(), io.ler() || {}); ver = ""; rv = null;
   if (d.at && (!CASOS.some(c => c.id === d.at.c) || !Array.isArray(d.at.ex))) d.at = null;
-  if (!document.getElementById("ds-css")) { const s = document.createElement("style"); s.id = "ds-css"; s.textContent = CSS.replace(/(^|[},{]|\n)(\s*)(\.ds)(?=[-{ .:])/g, (m, a, b, c, i, t) => a + b + (/^\.ds(?![-\w])/.test(t.slice(i + a.length + b.length)) ? "#dsRaiz" : "#dsRaiz " + c)); document.head.append(s); }
+  estilo("ds-css", CSS);
   el.onclick = clique; el.onsubmit = e => { if (!e.target.matches("[data-f]")) return; e.preventDefault(); e.stopPropagation(); const n = el.querySelector("#dsNome").value.trim(); if (!n) return; d.nome = n; d.trat = el.querySelector("#dsTrat").value; salva(); menu(); };
   menu();
 }, estado: () => d };

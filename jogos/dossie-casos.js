@@ -138,3 +138,8 @@ window.DOSSIE_CASOS = [
   { t: "fala", q: "dalva", x: "O relicário está de volta à vitrine, e Zuleica mandou uma caixa de pêssegos. Bom trabalho, {trat} {nome}. Agora vá dormir. Amanhã tem plantão." }
   ]}
 ];
+// Assunto do site ligado a cada decisão, na ordem em que aparecem em cada caso.
+{
+  const T = { c1: ["pp-inquerito", "pp-provas", "pp-provas", "pp-provas", "penal-fe-publica", "pp-inquerito", "penal-patrimonio"], c2: ["penal-adm", "penal-adm", "pp-provas", "pp-prisoes", "pp-prisoes", "penal-adm", "penal-adm"], c3: ["penal-incolumidade", "pp-provas", "pp-provas", "pp-provas", "pp-provas", "pp-provas", "penal-incolumidade"] };
+  for (const c of window.DOSSIE_CASOS) { let n = 0; for (const p of c.passos) if (/^(q|lac|peg|ind)$/.test(p.t)) p.tp = T[c.id][n++]; }
+}
