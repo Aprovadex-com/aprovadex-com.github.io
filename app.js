@@ -241,6 +241,7 @@ function painel(){
     ["meu-edital-cronograma","raio","Cronograma","O que estudar hoje, com teoria, questões e revisão.","#f59e0b"],
     ["legislacao","lei","Legislação explicada","Lei seca comentada, artigo por artigo.","#0ea5e9"],
     ["apostilas","livro","Apostilas",`${prontas} apostilas prontas para ler ou salvar em PDF`,"#ec4899"],
+    ["dossie","trofeu","Dossiê Santa Aurélia","Jogo de investigação para a carreira de delegado, com questões em cada caso.","#ff6a4d"],
     ["materias","nota","Matérias",`${MATS.length} matérias com resumo, mapa mental e questões`,"#22c55e"],
     ["alvos","trofeu","Alvos","Concursos com edital publicado e previstos.","#eab308"],
     ["ranking","trofeu","Ranking","Seus pontos por matéria.","#6366f1"],
@@ -583,7 +584,7 @@ function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"
 const atalhos=[["","feed","Feed"],["meu-edital","livro","Meu edital"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["alvos","trofeu","Alvos"]];
 const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota&&(rota||/^#?$/.test(location.hash)||/^#post-/.test(location.hash))?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
 // Menu lateral único para todas as páginas no formato de rede.
-const SECUNDARIOS=[["legislacao","lei","Legislação"],["apostilas","livro","Apostilas"],["meu-edital-cronograma","raio","Cronograma"],["meu-edital-programa","questao","Conteúdo do edital"],["posts","nota","Posts por matéria"],["materias","livro","Matérias"],["ranking","trofeu","Ranking"],["salvos","salvo","Salvos"],["comunidade","nota","Comunidade"],["plano","nota","Enviar meu edital"],["como-funciona","questao","Como funciona"]];
+const SECUNDARIOS=[["dossie","trofeu","Jogo: Dossiê"],["legislacao","lei","Legislação"],["apostilas","livro","Apostilas"],["meu-edital-cronograma","raio","Cronograma"],["meu-edital-programa","questao","Conteúdo do edital"],["posts","nota","Posts por matéria"],["materias","livro","Matérias"],["ranking","trofeu","Ranking"],["salvos","salvo","Salvos"],["comunidade","nota","Comunidade"],["plano","nota","Enviar meu edital"],["como-funciona","questao","Como funciona"]];
 function menuLateral(rota){
   const h=location.hash.slice(1), atual=r=>h===r||(r==="apostilas"&&h.startsWith("apostila-"))||(r==="legislacao"&&h.startsWith("lei-"));
   const escuro=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
@@ -741,6 +742,13 @@ const opcoesMaterias=lista=>[...new Set(lista.map(x=>x.m))].map(m=>`<option valu
 function moldura(rota,html){
   $("#main").innerHTML=`<div class="rede estudos">${menuLateral(rota)}
     <div class="centro">${html}</div><div class="direita">${painelPessoal(estatisticas())}</div></div>`;
+}
+// Jogo de investigação (jogos/dossie.js). O progresso fica em st.dossie, junto com o resto da conta.
+function paginaDossie(){
+  if(!$("#dossie")){
+    const m=$("#main");m.innerHTML=`<div class="rede dossiePag">${menuLateral("dossie")}<div class="centro" id="dossie"></div></div>`;
+  }
+  window.DOSSIE.abrir($("#dossie"),{manter:true,ler:()=>st.dossie&&JSON.parse(JSON.stringify(st.dossie)),gravar:d=>{st.dossie=d;salvar();}});
 }
 function resumoErros(e){
   const erros=caderno(e), hoje=erros.filter(vencida).length;
@@ -2186,7 +2194,7 @@ function render() {
   if(id==="edital"){location.replace("#meu-edital-programa");return;}
   const alvos=planejar||id==="alvos";
   const telaMat = id==="materias";
-  const rede = banco || !!x || telaMat || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como;
+  const rede = banco || !!x || telaMat || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como || id==="dossie";
   document.body.classList.toggle("social",rede||ehCom);
   document.body.classList.toggle("dados",id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
@@ -2204,6 +2212,7 @@ function render() {
   else if(organiza)(id==="edital"?paginaEdital:paginaPlano)();
   else if(apost)apostilas(id);
   else if(legis)paginaLegislacao(id,{$,esc,ico,semAcento,estatisticas,navegacao,painelPessoal,menuLateral});
+  else if(id==="dossie")paginaDossie();
   else if (banco) bancoQuestoes();
   else if (x) topico(x.m, x.t);
   else if (telaMat) inicio();
