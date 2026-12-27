@@ -253,6 +253,7 @@ function painel(){
       <h2>${nome?"Olá, "+esc(nome)+"!":"Bem-vindo de volta!"}</h2>
       <p class="painelLema">Estuda junto, passa junto.</p>
       ${cont?`<a class="cont" href="#${cont.t.id}"><span class="sig" style="--c:${COR[cont.m.id]}">${SIGLA[cont.m.id]||""}</span><span><small>${ult?"Continue de onde parou":"Comece por aqui"} · ${esc(cont.m.nome)}</small><b>${esc(cont.t.titulo)}</b></span><span class="seta" aria-hidden="true">→</span></a>`:""}
+      <a class="cont contJogos" href="#jogos"><span class="sig" style="--c:#ff6a4d">${ico("trofeu")}</span><span><small>Aprenda jogando</small><b>Jogos do Aprovadex</b></span><span class="seta" aria-hidden="true">→</span></a>
       <div class="kpis">
         <div><b>${g.est}<i>/${g.prontos}</i></b><span>tópicos estudados</span></div>
         <div><b>${e.feitas.length}</b><span>questões respondidas</span></div>
