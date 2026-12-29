@@ -233,6 +233,7 @@ function painel(){
   const nq=todos().reduce((n,{t})=>n+nQ(t),0), nf=todos().reduce((n,{t})=>n+(t.questoes||[]).filter(ehFlash).length,0);
   const prontas=todos().filter(x=>x.t.status==="pronto").length;
   const destinos=[
+    ["concurso-pcto","lei","Concurso PC-TO · Oficial Investigador","As 12 matérias do edital, lei seca em PDF e redação.","#12275a"],
     ["","feed","Feed","Explicações de cada tópico em formato de post, para ler como uma aula.","#ff6a4d"],
     ["meu-edital","livro","Meu edital",temFoco()?orgaoDe(destinoFoco())+" · "+cargoDe(destinoFoco()):"Escolha o edital e o cargo que você vai prestar.","#3b82f6"],
     ["questoes","questao","Questões",`${nq} questões · ${e.feitas.filter(x=>!ehFlash(x.q)).length} resolvidas`,"#14b8a6"],
@@ -252,6 +253,7 @@ function painel(){
       <p class="ola">${esc(new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}))}</p>
       <h2>${nome?"Olá, "+esc(nome)+"!":"Bem-vindo de volta!"}</h2>
       <p class="painelLema">Estuda junto, passa junto.</p>
+      <a class="cont contPcto" href="#concurso-pcto"><span class="sig" style="--c:#12275a">TO</span><span><small>Concurso PC-TO</small><b>Oficial Investigador: matérias do edital</b></span><span class="seta" aria-hidden="true">→</span></a>
       ${cont?`<a class="cont" href="#${cont.t.id}"><span class="sig" style="--c:${COR[cont.m.id]}">${SIGLA[cont.m.id]||""}</span><span><small>${ult?"Continue de onde parou":"Comece por aqui"} · ${esc(cont.m.nome)}</small><b>${esc(cont.t.titulo)}</b></span><span class="seta" aria-hidden="true">→</span></a>`:""}
       <a class="cont contJogos" href="#jogos"><span class="sig" style="--c:#ff6a4d">${ico("trofeu")}</span><span><small>Aprenda jogando</small><b>Jogos do Aprovadex</b></span><span class="seta" aria-hidden="true">→</span></a>
       <div class="kpis">
@@ -582,7 +584,7 @@ const icones={
  lei:"M12 3v18M6 21h12M4 7h16M4 7l-3 7a3 3 0 0 0 6 0ZM20 7l-3 7a3 3 0 0 0 6 0Z"
 };
 function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="${icones[id]}"/></svg>`;}
-const atalhos=[["","feed","Feed"],["meu-edital","livro","Meu edital"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["alvos","trofeu","Alvos"]];
+const atalhos=[["","feed","Feed"],["concurso-pcto","lei","PC-TO"],["meu-edital","livro","Meu edital"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["alvos","trofeu","Alvos"]];
 const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota&&(rota||/^#?$/.test(location.hash)||/^#post-/.test(location.hash))?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
 // Menu lateral único para todas as páginas no formato de rede.
 const SECUNDARIOS=[["jogos","trofeu","Jogos"],["legislacao","lei","Legislação"],["apostilas","livro","Apostilas"],["meu-edital-cronograma","raio","Cronograma"],["meu-edital-programa","questao","Conteúdo do edital"],["posts","nota","Posts por matéria"],["materias","livro","Matérias"],["ranking","trofeu","Ranking"],["salvos","salvo","Salvos"],["comunidade","nota","Comunidade"],["plano","nota","Enviar meu edital"],["como-funciona","questao","Como funciona"]];
@@ -2199,12 +2201,13 @@ function render() {
   if(id==="edital"){location.replace("#meu-edital-programa");return;}
   const alvos=planejar||id==="alvos";
   const telaMat = id==="materias";
-  const rede = banco || !!x || telaMat || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como || ehJogo(id);
+  const ehPcto = id==="concurso-pcto"||id.startsWith("concurso-pcto-");
+  const rede = banco || !!x || telaMat || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como || ehJogo(id) || ehPcto;
   document.body.classList.toggle("social",rede||ehCom);
   document.body.classList.toggle("dados",id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
   $("#xp").textContent=estatisticas().xp+" XP";
-  $("#rodas").innerHTML=navegacao(foco||grupo?"meu-edital":rota);
+  $("#rodas").innerHTML=navegacao(ehPcto?"concurso-pcto":foco||grupo?"meu-edital":rota);
   if(acesso)telaAcesso(id==="cadastro");
   else if(planejar)paginaPlano(id.slice(9));
   else if(alvos)paginaAlvos();
@@ -2218,6 +2221,7 @@ function render() {
   else if(apost)apostilas(id);
   else if(legis)paginaLegislacao(id,{$,esc,ico,semAcento,estatisticas,navegacao,painelPessoal,menuLateral});
   else if(ehJogo(id))paginaJogo(id);
+  else if(ehPcto)window.paginaPcto(id,{esc,ico,st,salvar,acha,nQ,moldura});
   else if (banco) bancoQuestoes();
   else if (x) topico(x.m, x.t);
   else if (telaMat) inicio();
