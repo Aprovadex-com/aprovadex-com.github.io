@@ -6,6 +6,7 @@ const PSF = '<a href="https://www.portalsaofrancisco.com.br/tocantins" target="_
 window.PCTO_CONCURSO = { materias: [
 { id: "informatica", apostila: "preparo", bloco: "Informática", nome: "Informática", sigla: "Inf", cor: "#0ea5e9", q: 17,
   intro: "É a matéria com mais questões da prova.",
+  atencao: ["Item 4: IPv4 e IPv6, porta lógica, CGNAT, DNS, VPN, Tor, registros de conexão e cabeçalho de e-mail.", "Item 6.2: clonagem de linha telefônica (SIM swap).", "Item 8: IMEI, eSIM, Estações Rádio Base e geolocalização.", "Item 10.2: bancos de dados.", "Item 11: criptoativos e blockchain.", "Item 12: Marco Civil, Lei 12.737/2012 e Convenção de Budapeste, pela lei seca.", "Os itens 4 e 6 a 11 são os que mais diferem da informática comum de concurso."],
   passos: [
     ["Segurança da informação e golpes", [5, 6], '<a href="https://cartilha.cert.br/livro/cartilha-seguranca-internet.pdf" target="_blank" rel="noopener">Cartilha de Segurança do CERT.br</a> (gratuita).', ["informatica-5"]],
     ["Redes, Internet, nuvem e e-mail", [3], "", ["informatica-3"]],
@@ -18,6 +19,7 @@ window.PCTO_CONCURSO = { materias: [
     ["Word, Excel e PowerPoint", [2], "", ["informatica-2"]]] },
 { id: "portugues", apostila: "preparo", bloco: "Língua portuguesa", nome: "Língua Portuguesa", sigla: "Pt", cor: "#e8664f", q: 10,
   intro: "Também ajuda na redação, que vale 20 pontos.",
+  atencao: ["Item 6 (reescrita de frases e parágrafos): treine com questões do Cebraspe."],
   passos: [
     ["Interpretação, tipos e gêneros textuais", [1, 2], "", ["portugues-1"]],
     ["Coesão, tempos e modos verbais", [4], "", ["portugues-3"]],
@@ -27,6 +29,7 @@ window.PCTO_CONCURSO = { materias: [
     ["Correspondência oficial", [7], '<a href="https://www.gov.br/pt-br/servicos/consultar-o-manual-de-redacao-da-presidencia-da-republica" target="_blank" rel="noopener">Manual de Redação da Presidência</a> (gratuito).']] },
 { id: "matematica", apostila: "preparo", bloco: "Matemática e raciocínio lógico", nome: "Matemática e Raciocínio Lógico", sigla: "RL", cor: "#eab308", q: 10,
   intro: "Estude a lógica primeiro: ela ocupa boa parte do programa.",
+  atencao: ["Item 2: sistema legal de medidas.", "Item 4: inequação do 2º grau.", "Item 6: funções e gráficos.", "Item 8: progressões aritméticas e geométricas.", "Item 11.5: diagramas lógicos.", "Item 12: lógica de primeira ordem; revise também todo, algum e nenhum.", "Item 14: operações com conjuntos.", "Item 15: matrizes."],
   passos: [
     ["Lógica de proposições", [9, 11], "", ["raciocinio-logico-1", "raciocinio-logico-2"]],
     ["Argumentação e lógica de primeira ordem", [10, 12], "", ["raciocinio-logico-3"]],
@@ -38,6 +41,7 @@ window.PCTO_CONCURSO = { materias: [
     ["Problemas aritméticos, geométricos e matriciais", [15], ""]] },
 { id: "penal", bloco: "Noções de direito penal", nome: "Direito Penal", sigla: "Pen", cor: "#a855f7", q: 5,
   intro: "Comece pela lei seca e pelas questões.",
+  atencao: ["Item 2: a contravenção penal tem norma própria, o Decreto-Lei 3.688/1941.", "Item 7: os crimes contra a administração pública começam no art. 312 do Código Penal.", "Item 20: Estatuto da Juventude (Lei 12.852/2013), pela lei seca."],
   passos: [
     ["Parte geral cobrada", [1, 2, 3], "Lei seca (Código Penal, arts. 1º a 31).", ["penal-principios", "penal-aplicacao", "penal-fato-tipico"]],
     ["Crimes contra a pessoa e o patrimônio", [4, 5], "Lei seca (Código Penal).", ["penal-pessoa", "penal-patrimonio"]],
@@ -49,6 +53,7 @@ window.PCTO_CONCURSO = { materias: [
     ["Juventude e Constituição", [20, 21], "Lei seca (Lei 12.852/2013 e Constituição, art. 5º)."]] },
 { id: "processo-penal", bloco: "Noções de direito processual penal", nome: "Direito Processual Penal", sigla: "PP", cor: "#f59e0b", q: 5,
   intro: "Comece pela lei seca e pelas questões.",
+  atencao: ["Item 7: Lei 9.099/1995, só a parte criminal.", "Item 8: a Lei 12.830/2013 é curta; leia inteira."],
   passos: [
     ["Inquérito policial e investigação", [2, 8], "Lei seca (CPP, arts. 4º a 23, e Lei 12.830/2013).", ["pp-inquerito"]],
     ["Provas", [3], "Lei seca (CPP, arts. 155 a 250). O edital fala em “confissão do ofendido”, mas no CPP são dois temas: confissão (arts. 197 a 200) e ofendido (art. 201).", ["pp-provas"]],
@@ -57,6 +62,7 @@ window.PCTO_CONCURSO = { materias: [
     ["Juizados especiais criminais", [7], "Lei seca (Lei 9.099/1995, arts. 60 a 92).", ["pp-procedimentos"]]] },
 { id: "constitucional", bloco: "Noções de direito constitucional", nome: "Direito Constitucional", sigla: "CF", cor: "#3b82f6", q: 5,
   intro: "Comece pela lei seca e pelas questões.",
+  atencao: ["Item 10: a Emenda 142, de 3/12/2026, mudou o art. 144. Estude pelo PDF desta página, e não por material antigo."],
   passos: [
     ["Direitos e garantias fundamentais", [3], "Lei seca (arts. 5º a 17).", ["constitucional-1", "constitucional-7", "constitucional-8"]],
     ["Defesa do Estado e segurança pública", [10], "Lei seca (arts. 136 a 144-B). A EC 142/2026 reescreveu o art. 144.", ["constitucional-12"]],
@@ -67,6 +73,7 @@ window.PCTO_CONCURSO = { materias: [
     ["Funções essenciais à justiça", [9], "Lei seca (arts. 127 a 135).", ["constitucional-11"]]] },
 { id: "administrativo", bloco: "Noções de direito administrativo", nome: "Direito Administrativo", sigla: "Adm", cor: "#14b8a6", q: 5,
   intro: "O edital não cita números de lei nesta matéria. As leis indicadas são uma leitura do que cada item exige.",
+  atencao: ["Item 11: a Lei 14.133/2021 é longa. Comece por princípios, modalidades e contratação direta.", "Fora do programa: Lei 8.112/1990, bens públicos e intervenção na propriedade."],
   passos: [
     ["Base e princípios", [1, 2, 5], "", ["administrativo-1"]],
     ["Atos e poderes", [3, 4], "", ["administrativo-2", "administrativo-8"]],
@@ -78,6 +85,7 @@ window.PCTO_CONCURSO = { materias: [
     ["Processo administrativo e serviços públicos", [7, 10], "Lei seca (Leis 9.784/1999 e 8.987/1995).", ["administrativo-9"]]] },
 { id: "humanos", apostila: "preparo", bloco: "Direitos humanos", nome: "Direitos Humanos", sigla: "DH", cor: "#ec4899", q: 5,
   intro: "A parte de atuação policial depende muito das normas. O edital não cita números de lei; as normas indicadas são uma leitura do que cada item exige.",
+  atencao: ["Item 4: povos indígenas e comunidades tradicionais.", "Item 5.2: uso proporcional da força.", "Itens 5.4 e 5.5: direitos da pessoa presa e atuação policial.", "Item 6: educação em direitos humanos."],
   passos: [
     ["Teoria geral e Constituição", [1, 3], ""],
     ["Sistemas de proteção e tratados", [2], "Lei seca.", ["humanos-fundamentos"]],
@@ -86,6 +94,7 @@ window.PCTO_CONCURSO = { materias: [
     ["Política nacional e educação em direitos humanos", [6], "Lei seca (Decreto 7.037/2009, PNDH-3). O PNDH-3 tem um eixo sobre educação em direitos humanos."]] },
 { id: "contabilidade", apostila: "preparo", bloco: "Contabilidade geral", nome: "Contabilidade Geral", sigla: "Ctb", cor: "#22c55e", q: 5,
   intro: "Comece do zero e siga a ordem: cada passo depende do anterior.",
+  atencao: ["Item 7: folha de pagamento, provisões e depreciação são os lançamentos que mais confundem.", "Item 11: as Normas Brasileiras de Contabilidade são muitas; não tente ler todas.", "Faça os lançamentos no papel: é assim que débito e crédito fixam."],
   passos: [
     ["Conceitos e patrimônio", [1, 2], ""],
     ["Contas e plano de contas", [4, 5], ""],
@@ -98,18 +107,21 @@ window.PCTO_CONCURSO = { materias: [
     ["Normas Brasileiras de Contabilidade", [11], '<a href="https://cfc.org.br/tecnica/normas-brasileiras-de-contabilidade/normas-completas/" target="_blank" rel="noopener">Lista de normas do Conselho Federal de Contabilidade</a>.']] },
 { id: "estatistica", apostila: "preparo", bloco: "Estatística", nome: "Estatística", sigla: "Est", cor: "#6366f1", q: 5,
   intro: "São três assuntos: estatística descritiva, probabilidade e amostragem.",
+  atencao: ["Item 1: gráficos, tabelas, assimetria e curtose. Veja a apostila de Luis Felipe Dias Lopes, seções 2, 3 e 4.4.", "Item 3.2: tamanho amostral. Veja a mesma apostila, seção 7.7."],
   passos: [
     ["Estatística descritiva", [1], LOPES + ", seções 2 a 4.", ["raciocinio-logico-9"]],
     ["Probabilidade", [2], LOPES + ", seção 5.", ["raciocinio-logico-7"]],
     ["Amostragem", [3], LOPES + ", seção 7."]] },
 { id: "legislacao", apostila: "preparo", bloco: "Legislação especial", nome: "Legislação Especial", sigla: "Leg", cor: "#0f766e", q: 4,
   intro: "São só três leis, e a lei seca é o material principal. Apostilas que trazem a Lei 1.654/2006 como estatuto estão desatualizadas: ela foi substituída pela Lei 3.461/2019.",
+  atencao: ["Leia as Leis estaduais 3.461/2019 e 4.653/2025 juntas: a segunda alterou a primeira."],
   passos: [
     ["Estatuto da Polícia Civil do Tocantins", [1], "Lei seca (Lei 3.461/2019)."],
     ["Lei Orgânica Nacional das Polícias Civis", [2], "Lei seca (Lei 14.735/2023)."],
     ["Adaptação do Tocantins à Lei Orgânica", [3], "Lei seca (Lei 4.653/2025). O Anexo I traz as atribuições do oficial investigador."]] },
 { id: "tocantins", apostila: "preparo", bloco: "História e geografia do tocantins", nome: "História e Geografia do Tocantins", sigla: "TO", cor: "#c06a12", q: 4,
   intro: "É a matéria com menos material disponível.",
+  atencao: ["Item 3.1: regiões administrativas.", "Item 4: patrimônio histórico e cultural.", "Itens 9 e 10: matriz produtiva e matriz energética.", "Item 11: questão ambiental.", "Item 13: as atualidades mudam até a prova. Reserve as últimas semanas para revisar.", "Os dados mudam com o tempo: confira a data de cada fonte."],
   passos: [
     ["Movimento separatista e criação do estado", [1, 2], PSF + "; lei seca (ADCT, art. 13)."],
     ["Organização política, símbolos e patrimônio", [3, 4, 5], PSF + "."],

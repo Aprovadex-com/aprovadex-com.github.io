@@ -56,6 +56,7 @@ window.paginaPcto = function (id, H) {
       ${mat.apostila ? `<section class="ficha"><h3>Apostila gratuita</h3>${mat.apostila === "preparo" ? "<p>Em preparação, com teoria e questões comentadas. Ela aparece aqui quando ficar pronta.</p>" : `<p>${esc(mat.apostila.desc)}</p><a class="ir" href="pcto/apostilas/${mat.apostila.arq}" target="_blank" rel="noopener">Abrir a apostila em PDF</a>`}</section>` : ""}
       ${passos}
       ${consulta.length ? `<section class="ficha"><h3>Textos completos, para consulta</h3><ul class="pc-l">${consulta.map(l => pdf(mat, l)).join("")}</ul></section>` : ""}
+      <section class="ficha"><h3>Pontos que pedem mais atenção</h3><ul>${mat.atencao.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
       ${volta}`);
     document.querySelectorAll("[data-pc]").forEach(c => c.onchange = () => { feitos[c.dataset.pc] = c.checked; salvar(); });
     return;
