@@ -46,17 +46,17 @@ window.paginaPcto = function (id, H) {
       const as = (aulas || []).map(acha).filter(x => x && x.t.status === "pronto");
       return `<article class="ficha pc-p"><h3><i>Passo ${n + 1}</i>${esc(tit)}</h3>
         <h4>O que o edital pede</h4><ul class="pc-i">${nums.flatMap(k => itens.filter(i => topo(i.n) === k)).map(i => `<li class="${i.n.includes(".") ? "s" : ""}"><b>${i.n}</b> ${esc(i.t)}</li>`).join("")}</ul>
-        <h4>Onde estudar</h4><p>${onde}</p>
+        ${onde ? `<h4>Onde estudar de graça</h4><p>${onde}</p>` : ""}
         ${as.length ? `<h4>Aulas no Aprovadex</h4><ul class="pc-l">${as.map(({ t }) => `<li><a href="#${t.id}">${esc(t.titulo)}</a>${nQ(t) ? ` · <a href="#praticar-${t.id}">${nQ(t)} questões</a>` : ""}</li>`).join("")}</ul>` : ""}
         ${doPasso.length ? `<h4>Lei seca</h4><ul class="pc-l">${doPasso.map(l => pdf(mat, l)).join("")}</ul>` : ""}
         <label class="pc-ok"><input type="checkbox" data-pc="${chave(mat, n)}" ${feitos[chave(mat, n)] ? "checked" : ""}> Passo estudado</label></article>`;
     }).join("");
     const consulta = leis.filter(l => !usadas.has(l));
     moldura(R, `${css}${volta}<h1>${esc(mat.nome)}</h1><p class="base">${mat.q} das 80 questões da prova. ${esc(mat.intro)}</p>
-      ${mat.livros.length ? `<section class="ficha"><h3>Livros indicados</h3><ul class="pc-l">${mat.livros.map(([n, u, o]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>${o ? `<br><span>${esc(o)}</span>` : ""}</li>`).join("")}</ul><small>Indicação feita pelos sumários publicados, não pela leitura dos livros.</small></section>` : ""}
+      ${mat.apostila ? `<section class="ficha"><h3>Apostila gratuita</h3>${mat.apostila === "preparo" ? "<p>Em preparação, com teoria e questões comentadas. Ela aparece aqui quando ficar pronta.</p>" : `<p>${esc(mat.apostila.desc)}</p><a class="ir" href="pcto/apostilas/${mat.apostila.arq}" target="_blank" rel="noopener">Abrir a apostila em PDF</a>`}</section>` : ""}
       ${passos}
       ${consulta.length ? `<section class="ficha"><h3>Textos completos, para consulta</h3><ul class="pc-l">${consulta.map(l => pdf(mat, l)).join("")}</ul></section>` : ""}
-      ${mat.lacunas.length ? `<section class="ficha"><h3>O que os livros não cobrem bem</h3><ul>${mat.lacunas.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}${volta}`);
+      ${volta}`);
     document.querySelectorAll("[data-pc]").forEach(c => c.onchange = () => { feitos[c.dataset.pc] = c.checked; salvar(); });
     return;
   }
