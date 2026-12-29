@@ -6,7 +6,7 @@ window.PCTO_LEIS = {
     ["12-2-lgpd-lei-13-709-2018.pdf", "LGPD (Lei 13.709/2018)", ["12.2"], 62],
     ["12-3-crimes-informaticos-no-codigo-penal-texto-atual.pdf", "Crimes informáticos no Código Penal (texto atual)", ["12.3"], 12],
     ["12-3-delitos-informaticos-lei-12-737-2012.pdf", "Delitos informáticos (Lei 12.737/2012)", ["12.3"], 2],
-    ["12-4-convencao-de-budapeste-decreto-11-491-2023.pdf", "Convenção de Budapeste (Decreto 11.491/2023)", ["12.4"], 39]
+    ["12-4-convencao-de-budapeste-decreto-11-491-2023.pdf", "Convenção de Budapeste (Decreto 11.491/2023)", ["12.4"], 50]
   ],
   "penal": [
     ["01-aplicacao-da-lei-penal-cp-arts-1-a-12.pdf", "Aplicação da lei penal (CP arts. 1 a 12)", ["1"], 6],
