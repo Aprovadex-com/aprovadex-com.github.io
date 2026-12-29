@@ -43,7 +43,7 @@ const pessoa = (nome, i) => A.rosto([PELE[i * 5 % 6], CAB[i * 3 % 5], /^(Seu|Rog
 /* ---------- jogo ---------- */
 let el, io, d, rota, tela, ult = "", ruim = "";
 const topicos = () => (window.MATERIAS || []).flatMap(m => m.topicos), topico = id => topicos().find(t => t.id === id);
-const elegivel = q => !/^Flashcard/.test(q.fonte || "") && !q.texto && !q.imagem && (q.enunciado || "").length < 750 && (q.tipo === "ce" || (q.alternativas || []).join("").length < 1100);
+const elegivel = q => !/^Flashcard/.test(q.fonte || "") && !q.texto && !q.enunciadoHtml && !q.imagem && (q.enunciado || "").length < 750 && (q.tipo === "ce" || (q.alternativas || []).join("").length < 1100);
 const salva = () => { ult = JSON.stringify(d); io.gravar(JSON.parse(ult)); };
 const car = () => CS.find(c => "jogo-" + c.id === rota), prog = c => (d[c.id] ||= { f: 0, n: [], at: null });
 const link = (t, x) => topico(t) || !window.MATERIAS ? `<a class="ds-lk" href="${io.site || ""}#${t}" ${io.site ? 'target="_blank" rel="noopener"' : ""}>${x || "Estudar este assunto"}: ${esc(topico(t)?.titulo || "no Aprovadex")}</a>` : "";

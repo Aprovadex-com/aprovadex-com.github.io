@@ -369,24 +369,27 @@ function questoes(t) {
   (lista.map(({q,i},n)=>cartaoQuestao(q,i,r,n+1)).join("")||`<p class="base">Este assunto ainda não tem questões. Treine com os <a href="#flashcards-${t.id}">flashcards</a>.</p>`);
 }
 const explicaDe=q=>q.explica||window.EXPLICACOES?.[(q.enunciado||"").slice(0,90)];
+// Questões com tabela ou lista trazem também o texto em HTML próprio do site.
+const enunciadoDe=q=>q.enunciadoHtml?`<div class="rico enun">${q.enunciadoHtml}</div>`:`<p>${esc(q.enunciado)}</p>`;
+const comentarioDe=q=>q.comentarioHtml?`<div class="rico">${q.comentarioHtml}</div>`:`<p>${esc(q.comentario)}</p>`;
 function explicacao(q,t){
   const x=explicaDe(q);
-  if(!x)return `<p>${esc(q.comentario)}</p>${t?.base?`<small>${esc(t.base)}</small>`:""}`;
+  if(!x)return `${comentarioDe(q)}${t?.base?`<small>${esc(t.base)}</small>`:""}`;
   return `<div class="explica">${x.e?`<h4>Entenda</h4><p>${esc(x.e)}</p>`:""}${x.x?`<div class="exemploCard"><h4>Exemplo</h4><p>${esc(x.x)}</p></div>`:""}${x.p?`<div class="naProva"><h4>Na prova</h4><p>${esc(x.p)}</p></div>`:""}
-    <h4>Fundamento</h4><p>${esc(q.comentario)}</p>${t?.base?`<small>${esc(t.base)}</small>`:""}${t?.status==="pronto"?`<a href="#post-${t.id}">Rever a teoria deste assunto →</a>`:""}</div>`;
+    <h4>Fundamento</h4>${comentarioDe(q)}${t?.base?`<small>${esc(t.base)}</small>`:""}${t?.status==="pronto"?`<a href="#post-${t.id}">Rever a teoria deste assunto →</a>`:""}</div>`;
 }
 const textoBase=q=>q.texto?`<details class="textoBase"><summary>Ler o texto${q.texto.titulo?" · "+esc(q.texto.titulo):""}</summary><ol>${q.texto.linhas.map(l=>`<li>${esc(l)}</li>`).join("")}</ol>${q.texto.fonte?`<small>${esc(q.texto.fonte)}</small>`:""}</details>`:"";
 function cartaoQuestao(q,i,r,numero){
     const L = "ABCDE";
     const feita = i in r, v = r[i], d=dificuldade(q), flash=ehFlash(q);
     const ops = q.tipo === "ce" ? [[true, "Certo"], [false, "Errado"]] : q.alternativas.map((a, k) => [k, `<b>${L[k]})</b> <span>${esc(a)}</span>`]);
-    return `<div class="q"><div class="qtags"><span class="tag">${flash?"Cartão":"Questão"} ${numero}</span><span class="chip">${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</span>${flash?"":`<span class="chip dif ${corDif(d)}" title="Nível de dificuldade">${d[0].toUpperCase()+d.slice(1)}</span>`}${feita?`<span class="chip ${v===q.gabarito?"ok":"no"}">${v===q.gabarito?"✓ Resolvida · acertou":"✗ Resolvida · errou"}</span>`:""}</div>${q.fonte ? `<div class="fonteQ">${esc(q.fonte)}</div>` : ""}${textoBase(q)}<p>${esc(q.enunciado)}</p>
+    return `<div class="q"><div class="qtags"><span class="tag">${flash?"Cartão":"Questão"} ${numero}</span><span class="chip">${q.tipo === "ce" ? "Certo ou errado" : "Múltipla escolha"}</span>${flash?"":`<span class="chip dif ${corDif(d)}" title="Nível de dificuldade">${d[0].toUpperCase()+d.slice(1)}</span>`}${feita?`<span class="chip ${v===q.gabarito?"ok":"no"}">${v===q.gabarito?"✓ Resolvida · acertou":"✗ Resolvida · errou"}</span>`:""}</div>${q.fonte ? `<div class="fonteQ">${esc(q.fonte)}</div>` : ""}${textoBase(q)}${enunciadoDe(q)}
     <div class="ops ${q.tipo}">${ops.map(([val, lab]) => {
       let c = "";
       if (feita) { if (val === q.gabarito) c = "certa"; else if (val === v) c = "errada"; }
       return `<button class="op ${c}" data-q="${i}" data-v="${val}" ${feita ? "disabled" : ""}>${lab}</button>`;
     }).join("")}</div>
-    ${feita ? `<div class="com"><b class="${v === q.gabarito ? "ok" : "no"}">${v === q.gabarito ? "Você acertou." : "Você errou."}</b> ${explicaDe(q)?explicacao(q):esc(q.comentario)}</div>` : ""}</div>`;
+    ${feita ? `<div class="com"><b class="${v === q.gabarito ? "ok" : "no"}">${v === q.gabarito ? "Você acertou." : "Você errou."}</b> ${explicaDe(q)?explicacao(q):q.comentarioHtml?comentarioDe(q):esc(q.comentario)}</div>` : ""}</div>`;
 }
 
 // ---------- banco de questões ----------
@@ -848,7 +851,7 @@ function errosPagina(){
     $("#falhas").innerHTML=lista.filter(x=>(!$("#origemErro").value||fontesErro(x.k).includes($("#origemErro").value))&&(!mat||mat===x.m.id)&&(!$("#motivoErro").value||($("#motivoErro").value==="sem"?!st.motivos?.[x.k]:st.motivos?.[x.k]===$("#motivoErro").value))&&(!estado||(estado==="dia"?vencida(x):estado==="pend"?x.nivel<5:x.nivel===5))).map(x=>{
       const {m,t,i,q,k}=x, h=st.historico[k], falhas=h.filter(a=>!a.ok);
       return `<article class="ficha"><small>${esc(m.nome)} · Questão ${i+1}</small><h3>${esc(t.titulo)}</h3>
-        <small>Erros em ${esc(fontesErro(k).join(" e "))}</small><p class="prazo">${prazoTexto(x)} · ${x.nivel}/5 revisões</p>${textoBase(q)}<p>${esc(q.enunciado)}</p>
+        <small>Erros em ${esc(fontesErro(k).join(" e "))}</small><p class="prazo">${prazoTexto(x)} · ${x.nivel}/5 revisões</p>${textoBase(q)}${enunciadoDe(q)}
         <p>Último erro: ${esc(rotulo(q,falhas.at(-1).v))}</p>
         ${motivosHTML(k)}
         <details><summary>Gabarito e explicação</summary><b>Gabarito: ${esc(rotulo(q,q.gabarito))}</b>${explicacao(q,t)}</details>
