@@ -590,11 +590,11 @@ function ico(id){return `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24"
 const atalhos=[["","feed","Feed"],["concurso-pcto","lei","PC-TO"],["meu-edital","livro","Meu edital"],["flashcards","cards","Flashcards"],["questoes","questao","Questões"],["erros","erros","Erros"],["alvos","trofeu","Alvos"]];
 const navegacao=id=>atalhos.map(([rota,icone,titulo])=>`<a href="#${rota}" ${id===rota&&(rota||/^#?$/.test(location.hash)||/^#post-/.test(location.hash))?'aria-current="page"':""}>${ico(icone)}${titulo}</a>`).join("");
 // Menu lateral único para todas as páginas no formato de rede.
-const SECUNDARIOS=[["jogos","trofeu","Jogos"],["legislacao","lei","Legislação"],["apostilas","livro","Apostilas"],["meu-edital-cronograma","raio","Cronograma"],["meu-edital-programa","questao","Conteúdo do edital"],["posts","nota","Posts por matéria"],["materias","livro","Matérias"],["ranking","trofeu","Ranking"],["salvos","salvo","Salvos"],["comunidade","nota","Comunidade"],["plano","nota","Enviar meu edital"],["como-funciona","questao","Como funciona"]];
+const SECUNDARIOS=[["jogos","trofeu","Jogos"],["legislacao","lei","Legislação"],["apostilas","livro","Apostilas"],["meu-edital-cronograma","raio","Cronograma"],["meu-edital-programa","questao","Conteúdo do edital"],["posts","nota","Posts por matéria"],["materias","livro","Matérias"],["ranking","trofeu","Ranking"],["salvos","salvo","Salvos"],["comunidade","nota","Comunidade"],["adicionar-edital","nota","Adicionar meu edital"],["como-funciona","questao","Como funciona"]];
 function menuLateral(rota){
   const h=location.hash.slice(1), atual=r=>h===r||(r==="jogos"&&ehJogo(h))||(r==="apostilas"&&h.startsWith("apostila-"))||(r==="legislacao"&&h.startsWith("lei-"));
   const escuro=document.documentElement.dataset.theme==="dark"||(!document.documentElement.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);
-  return `<div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><a href="#painel" class="irPainel">${ico("raio")} Painel</a><nav>${navegacao(rota)}</nav>${SECUNDARIOS.map(([r,i,t])=>`<a href="#${r}" ${atual(r)?'aria-current="page"':""}>${ico(i)} ${t}</a>`).join("")}
+  return `<div class="lateral" tabindex="0" role="navigation" aria-label="Menu lateral"><a href="#painel" class="irPainel">${ico("raio")} Painel</a><nav>${navegacao(rota)}</nav>${(st.concursos||[]).filter(c=>EDITAIS[c]).map(c=>`<a href="#concurso-${c}" ${h.startsWith("concurso-"+c)?'aria-current="page"':""}>${ico("trofeu")} ${esc(orgaoDe(c).replace(/^Prefeitura de /,""))}: ${esc(cargoDe(c).replace(/ \(.*\)$/,""))}</a>`).join("")}${SECUNDARIOS.map(([r,i,t])=>`<a href="#${r}" ${atual(r)?'aria-current="page"':""}>${ico(i)} ${t}</a>`).join("")}
     <button class="temaBtn" data-tema>${escuro?"☀ Modo claro":"☾ Modo escuro"}</button></div>`;
 }
 const editoriais={
@@ -1197,6 +1197,7 @@ function caixaImportacao(){
 function ligarImportacao(f){
   const caixa=$("#importar"), entrada=$("#arquivoPlano"), texto=$("#programa"), lista=$("#listaPrograma");
   const aviso=$("#retorno"), resumo=$("#confirmarPrograma"), concurso=$("#concurso");
+  if(!caixa)return;
   const ajuste=f.closest("details"), pdfBotao=$("#lerPdf");
   let pdf,versao=0;
   if(lista.value)contar();
@@ -1359,10 +1360,11 @@ function paginaAlvos(){
     ${blocos.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}</details>
     <p>${c.ids.size} aulas relacionadas disponíveis. Os blocos sem aula continuam no cronograma para estudo com material externo.</p>
     <div class="filtros"><a target="_blank" rel="noopener" href="${portal(id)}">Edital oficial ↗</a>
-    ${dias>0?`<a class="ir" href="#meu-edital-cronograma" data-foco="${id}">Montar cronograma →</a>`:""}</div></article>`;
+    <a class="ir" href="#concurso-${id}">Abrir aba do concurso →</a></div></article>`;
   }).join("");
   moldura("alvos",`<h1>Alvos do momento</h1>
-  <p class="base">Escolha seu concurso e monte uma rotina com revisões.</p>
+  <p class="base">Cada concurso tem uma aba própria com panorama, trilha e cronograma. Abra a dos editais que você vai prestar.</p>
+  ${seusConcursos()}
   ${atual?`<section class="ficha"><small>Seu foco atual</small><h3>${esc(atual.nome)}</h3><div class="links"><a href="#meu-edital-cronograma">Cronograma</a><a href="#meu-edital-programa">Conteúdo</a><a href="#questoes">Questões</a><a href="#flashcards">Flashcards</a><button class="btn" id="sairAlvo">Mostrar todas as matérias</button></div></section>`:""}
   <h2>DPDF · Edital publicado</h2>
   <p class="base">Defensoria Pública do Distrito Federal · Instituto ACCESS · Inscrições de 03/12/2026 a 07/01/2027 · Remuneração inicial de R$ 11.514,95. Confira retificações em <a href="https://www.access.org.br" target="_blank" rel="noopener">access.org.br ↗</a>.</p>
@@ -1373,7 +1375,7 @@ function paginaAlvos(){
     ${blocos.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}</details>
     <p>${c.ids.size} aulas relacionadas disponíveis. Os blocos sem aula continuam no cronograma para estudo com material externo.</p>
     <div class="filtros"><a target="_blank" rel="noopener" href="${portal(id)}">Página da banca ↗</a>
-    ${dias>0?`<a class="ir" href="#meu-edital-cronograma" data-foco="${id}">Montar cronograma →</a>`:""}</div></article>`;}).join("")}
+    <a class="ir" href="#concurso-${id}">Abrir aba do concurso →</a></div></article>`;}).join("")}
   <h2>PC-TO · Editais publicados</h2>
   <p class="base">Editais nº 1 de 17/12/2026 · Inscrições e pedidos de isenção previstos de 11/01/2027 às 10h até 01/02/2027 às 18h (Brasília). Confira retificações no Cebraspe.</p>
   ${cartoes(true)}
@@ -1385,16 +1387,249 @@ function paginaAlvos(){
       const id=sigla+modelo, areas=modulosAlvo(id);
       return `<details><summary>${cargo} · ${areas.length} áreas</summary>
         ${areas.map(b=>`<details><summary>${esc(b.nome)}</summary>${b.itens.map(i=>`<p>${esc(i.texto)}</p>`).join("")}</details>`).join("")}
-        <a class="ir" href="#meu-edital-cronograma" data-foco="${id}">Montar cronograma de ${cargo} →</a></details>`;
+        <a class="ir" href="#concurso-${id}">Abrir aba de ${cargo} →</a></details>`;
     }).join("")}
     <a href="${url}" target="_blank" rel="noopener">Portal oficial ↗</a></article>`).join("")}
   <h2>Prefeitura de Silvânia-GO</h2><p class="base">Concurso Público 01/2026 · Banca Aroeira · Inscrições de 10/02 a 04/03/2027 · Provas objetivas em 04/04/2027 (nível superior) e 11/04/2027 (nível médio). Confira retificações em <a href="https://www.aroeira.org.br" target="_blank" rel="noopener">aroeira.org.br ↗</a>.</p>
-  <article class="ficha alvo">${Object.keys(certames).filter(id=>certames[id].municipal).map(id=>`<p><a href="#meu-edital-cronograma" data-foco="${id}">${esc(cargoDe(id))} →</a> <small>Prova em ${dataBR(certames[id].prova+"T12:00:00")}</small></p>`).join("")}<small>Analista de Controle Interno inclui auditoria governamental. Fiscal de Serviços Públicos inclui o Código de Posturas e a fiscalização de obras.</small></article>
+  <article class="ficha alvo">${Object.keys(certames).filter(id=>certames[id].municipal).map(id=>`<p><a href="#concurso-${id}">${esc(cargoDe(id))} →</a> <small>Prova em ${dataBR(certames[id].prova+"T12:00:00")}</small></p>`).join("")}<small>Analista de Controle Interno inclui auditoria governamental. Fiscal de Serviços Públicos inclui o Código de Posturas e a fiscalização de obras.</small></article>
   <h2>Editais da FGV</h2><p class="base">Seleção conferida em 20/12/2026. As datas são previstas. Confira inscrições e retificações na banca.</p>
   ${cartoes(false)}
-  <section class="ficha"><h3>Outro concurso?</h3><p>Envie seu próprio edital ou escolha um modelo por carreira.</p><a href="#plano">Enviar meu edital →</a> · <a href="#meu-edital-cronograma">Modelos por carreira →</a></section>`);
+  <section class="ficha"><h3>Outro concurso?</h3><p>Envie seu próprio edital: o site cria uma aba para ele, com panorama, trilha e cronograma.</p><a href="#adicionar-edital">Adicionar meu edital →</a> · <a href="#meu-edital-cronograma">Modelos por carreira →</a></section>`);
   document.querySelectorAll("[data-foco]").forEach(a=>a.onclick=()=>{st.foco=st.edital=a.dataset.foco;salvar();});
   if($("#sairAlvo"))$("#sairAlvo").onclick=()=>{mudarAlvo(null);salvar();paginaAlvos();};
+}
+// ---------- Aba própria de cada concurso: panorama, trilha do conhecimento e cronograma ----------
+// Rotas: #concurso-<id>, #concurso-<id>-trilha, #concurso-<id>-cronograma e #adicionar-edital.
+// Vale para os editais de Alvos e para os editais enviados pelo estudante (ids "meu-...").
+const BASE_ABA=["portugues","constitucional","administrativo"];
+function editalProprio(id){return (st.meusEditais||[]).find(e=>e.id===id);}
+function registraMeus(){
+  for(const e of st.meusEditais||[])EDITAIS[e.id]={grupo:"Meus editais",nome:e.orgao+" · "+e.cargo,desc:"Edital enviado por você"+(e.banca?", banca "+e.banca:"")+".",meu:true};
+}
+function blocosProprios(id){
+  const e=editalProprio(id); if(!e)return [];
+  return e.programa.map(({nome,itens})=>{
+    const disc=normalEdital(nome).replace("processual","processo");
+    const aulas=MATS.filter(m=>{const t=normalEdital(m.nome);return disc.includes(t)||(disc.length>5&&t.includes(disc))||
+      m.id==="raciocinio-logico"&&/\b(matematica|raciocinio logico)/.test(disc)||m.id==="informatica"&&/informatica/.test(disc);});
+    const aulasT=aulas.flatMap(m=>m.topicos.filter(t=>t.status==="pronto").map(t=>({m,t}))), usados=new Set();
+    return {nome,itens:itens.map(t=>{
+      const tr=normalEdital(t);
+      const relacionadas=aulasT.filter(({t:tp})=>{
+        if(usados.has(tp.id))return false;
+        const p=normalEdital(tp.titulo).split(" ").filter(s=>s.length>3&&!["direito","penal","geral","principios","tipo","processo","nocoes","basicas"].includes(s));
+        return p.length&&tr.includes(p[0])&&(p.length===1||p.slice(1).some(x=>tr.includes(x)));
+      });
+      relacionadas.forEach(x=>usados.add(x.t.id));
+      return {k:"imp-"+encodeURIComponent(JSON.stringify([nome,t])),t,texto:t,relacionadas,topico:relacionadas[0]?.t,m:relacionadas[0]?.m,materia:nome};
+    })};
+  });
+}
+const provaDe=id=>certames[id]?.prova||editalProprio(id)?.prova||(st.plano?.concurso===id?st.plano.prova:"");
+const bancaDe=id=>certames[id]?.banca||(certames[id]?.sec?"Cebraspe":certames[id]?.municipal?"Aroeira":certames[id]&&!certames[id].modelo&&!certames[id].outro?"FGV":"")||editalProprio(id)?.banca||"";
+function chaveMat(nome){
+  const n=normalEdital(nome).replace("processual","processo").replace(/^(nocoes|conhecimentos) (basicas |basicos |gerais )?(de |do |da |dos |das |em |sobre )?/,"");
+  const m=MATS.find(m=>{const t=normalEdital(m.nome).replace(/^nocoes de /,"");return n===t||(t.length>5&&n.includes(t));});
+  if(m)return m.id;
+  if(/portugu/.test(n))return "portugues";
+  if(/racioc|matemat/.test(n))return "raciocinio-logico";
+  return n;
+}
+// Blocos genéricos ("Conhecimentos específicos") recebem a matéria que domina os itens, quando há uma.
+function chaveBloco(b){
+  const k=chaveMat(b.nome);
+  if(!/especific/.test(k))return {k,nome:b.nome};
+  const txt=b.itens.map(i=>normalEdital(i.texto||i.t));
+  let melhor=null;
+  for(const m of MATS.filter(m=>/^Direito /.test(m.nome))){const w=normalEdital(m.nome).replace(/^(direito|nocoes de|legislacao)\s+/,"").split(" ")[0];if(w.length<5)continue;
+    const n=txt.filter(t=>t.includes(w.slice(0,-1))).length;if(!melhor||n>melhor.n)melhor={m,n};}
+  return melhor&&melhor.n>=Math.max(2,txt.length*0.4)?{k:melhor.m.id,nome:b.nome+" · "+melhor.m.nome}:{k,nome:b.nome};
+}
+// Monta panorama e trilha de um concurso a partir do conteúdo programático.
+function modeloAba(id){
+  const blocos=itensEdital(id).filter(b=>b.itens.length);
+  const outros=(st.concursos||[]).filter(o=>o!==id&&EDITAIS[o]).map(o=>({id:o,ks:new Set(itensEdital(o).map(b=>chaveBloco(b).k))}));
+  const total=blocos.reduce((n,b)=>n+b.itens.length,0)||1;
+  const mats=blocos.map(b=>{
+    const {k,nome}=chaveBloco(b), itens=b.itens;
+    const comAula=itens.filter(i=>materiaisItem(i).length).length, feitos=itens.filter(i=>st.estudado[i.k]).length;
+    return {k,nome,itens,peso:itens.length/total,comAula,feitos,base:BASE_ABA.includes(k),comum:outros.filter(o=>o.ks.has(k)).map(o=>o.id)};
+  });
+  const ordem=mats.slice().sort((a,b)=>(b.base-a.base)||(b.comum.length-a.comum.length)||(b.peso-a.peso));
+  // Cada passo junta itens de uma matéria até cerca de 3 horas de estudo.
+  const horasItem=i=>String(i.texto||i.t).length>160?2:1.25;
+  const fatias=m=>{const out=[];let cur=[],h=0;for(const i of m.itens){cur.push(i);h+=horasItem(i);if(h>=3){out.push({mat:m,itens:cur,h});cur=[];h=0;}}if(cur.length)out.push({mat:m,itens:cur,h:Math.max(h,1.5)});return out;};
+  const filas=new Map(ordem.map(m=>[m.k+m.nome,fatias(m)]));
+  const rodizio=lista=>{const qs=lista.map(m=>filas.get(m.k+m.nome)).filter(q=>q.length), out=[];while(qs.some(q=>q.length))for(const q of qs)if(q.length)out.push(q.shift());return out;};
+  let acum=0;const nucleo=ordem.filter(m=>{const dentro=acum<0.6||m.base;acum+=m.peso;return dentro;});
+  const fases=[
+    {nome:"Fase 1 · Fundamentos",por:"Um primeiro passo em cada matéria, começando pelas que servem de base para as outras e pelas que caem também nos seus outros concursos. Assim você enxerga o edital inteiro cedo e evita deixar matéria sem ver.",passos:ordem.map(m=>filas.get(m.k+m.nome).shift()).filter(Boolean)},
+    {nome:"Fase 2 · Núcleo do edital",por:"As matérias que concentram a maior parte do conteúdo, em rodízio, para não passar dias seguidos na mesma.",passos:rodizio(nucleo)},
+    {nome:"Fase 3 · Complementares",por:"O restante do conteúdo, também em rodízio.",passos:rodizio(ordem)}
+  ].filter(f=>f.passos.length);
+  const b=bancaDe(id);
+  fases.push({nome:"Fase 4 · Reta final",por:"Nas últimas semanas, o foco sai da teoria nova e vai para revisão e treino.",final:true,passos:[
+    {k:"fim-"+id+"-1",titulo:"Revisão geral",txt:"Releia os mapas mentais e os quadros de revisão das apostilas e refaça as questões do caderno de erros.",links:[["#erros","Caderno de erros"],["#revisar","Revisões do dia"]],h:6},
+    {k:"fim-"+id+"-2",titulo:"Questões"+(b?" no estilo "+b:""),txt:"Resolva blocos de questões cronometrados, matéria por matéria, começando pelas de maior peso.",links:[["#questoes","Banco de questões"],["#flashcards","Flashcards"]],h:6},
+    {k:"fim-"+id+"-3",titulo:"Simulado completo e lei seca",txt:"Faça pelo menos um simulado no tempo da prova e leia a lei seca dos artigos mais cobrados.",links:[["#legislacao","Legislação explicada"]],h:6}]});
+  let n=0;
+  for(const f of fases)for(const p of f.passos){p.n=++n;if(!f.final)p.k=p.itens.map(i=>i.k);}
+  return {blocos,mats,ordem,fases,passos:fases.flatMap(f=>f.passos),total};
+}
+const passoFeito=p=>Array.isArray(p.k)?p.k.every(k=>st.estudado[k]):!!st.estudado[p.k];
+function cronogramaAba(id,M){
+  const cfg=(st.cfgAba||={})[id]||{horas:3,dias:[1,2,3,4,5,6]};
+  const prova=provaDe(id)||cfg.meta||"";
+  const hoje=meiaNoite(Date.now()), fim=prova?meiaNoite(prova+"T12:00:00"):null;
+  if(!fim||fim<=hoje)return {cfg,prova,semanas:[],sobra:[],semData:true};
+  const dias=[];for(let d=new Date(hoje);d<fim;d.setDate(d.getDate()+1))if(cfg.dias.includes(d.getDay()))dias.push(new Date(d));
+  const nReta=Math.min(21,Math.max(3,Math.round(dias.length*0.15)));
+  const pend=M.passos.filter(p=>!passoFeito(p)), teoria=pend.filter(p=>p.itens), fins=pend.filter(p=>!p.itens);
+  const plano=[];let fila=teoria.slice(),resto=fila.length?fila[0].h:0;
+  dias.forEach((d,ix)=>{
+    const reta=ix>=dias.length-nReta, dia={d,reta,passos:[]};
+    let cap=cfg.horas;
+    if(!reta)while(cap>0&&fila.length){const p=fila[0];if(!dia.passos.includes(p))dia.passos.push(p);const usa=Math.min(cap,resto);cap-=usa;resto-=usa;if(resto<=0.01){fila.shift();resto=fila.length?fila[0].h:0;}}
+    plano.push(dia);
+  });
+  const semanas=[];
+  for(const dia of plano){const ini=new Date(dia.d);ini.setDate(ini.getDate()-((ini.getDay()+6)%7));const k=ini.getTime();
+    let s=semanas.find(x=>x.k===k);if(!s)semanas.push(s={k,ini,dias:0,passos:[],reta:false});s.dias++;s.reta||=dia.reta;dia.passos.forEach(p=>{if(!s.passos.includes(p))s.passos.push(p);});}
+  return {cfg,prova,semanas,sobra:fila,fins,nReta,nDias:dias.length};
+}
+function abaConcurso(rota){
+  registraMeus();
+  let sub="",id=rota.slice(9);
+  const m=id.match(/-(trilha|cronograma)$/);if(m){sub=m[1];id=id.slice(0,-m[0].length);}
+  if(!EDITAIS[id]){location.replace("#alvos");return;}
+  const lista=st.concursos||=[];if(!lista.includes(id)){lista.push(id);salvar();}
+  const M=modeloAba(id), prova=provaDe(id), banca=bancaDe(id), hoje=meiaNoite(Date.now());
+  const faltam=prova?Math.round((meiaNoite(prova+"T12:00:00")-hoje)/864e5):null;
+  const feitos=M.passos.filter(passoFeito).length, prox=M.passos.find(p=>!passoFeito(p)), pct=Math.round(100*feitos/(M.passos.length||1));
+  const R="concurso-"+id, abas=[["","Panorama"],["trilha","Trilha do conhecimento"],["cronograma","Cronograma"]];
+  const nomeMat=mt=>esc(mt.nome);
+  const itemHtml=i=>{const mats=materiaisItem(i);return `<li><span>${esc(rotuloItem(i))}</span>${trechoEdital(i)}${mats.length?`<span class="abaLinks">${mats.map(t=>`<a href="#post-${t.id}">${esc(t.titulo)}</a>${nQ(t)?`<a href="#praticar-${t.id}">${nQ(t)} questões</a>`:""}`).join("")}</span>`:`<small class="semMat">Ainda sem aula no site: estude pela lei seca e por material externo.</small>`}</li>`;};
+  const passoHtml=(p,aberto)=>{const ok=passoFeito(p);
+    return `<details class="ficha passoAba ${ok?"ok":""} ${p===prox?"atual":""}" ${aberto?"open":""}><summary><i>${ok?"✓":p.n}</i><span><b>${p.itens?nomeMat(p.mat):esc(p.titulo)}</b><small>${p.itens&&p.mat.comum.length?"Matéria comum · ":""}${p.itens?`${p.itens.length} ${p.itens.length>1?"itens":"item"} do edital · cerca de ${fmtH(p.h*60)}`:"Reta final"}${p===prox?" · próximo passo":""}</small></span></summary>
+    ${p.itens?`<ul class="itensAba">${p.itens.map(itemHtml).join("")}</ul>`:`<p>${esc(p.txt)}</p><p class="abaLinks">${p.links.map(([h,t])=>`<a href="${h}">${t}</a>`).join("")}</p>`}
+    <label class="pc-ok"><input type="checkbox" data-passo="${p.n}" ${ok?"checked":""}> Concluí este passo</label></details>`;};
+  let corpo="";
+  if(sub==="trilha"){
+    corpo=`<p class="base">A trilha divide o edital em ${M.passos.length} passos. Cada passo é uma sessão de estudo de cerca de 3 horas, com os itens do edital, a aula do site quando houver e as questões. Ao concluir, marque o passo: o progresso vale também para o Meu edital e o cronograma${(st.concursos||[]).length>1?", e os itens equivalentes dos seus outros concursos são marcados juntos":""}.</p>
+    ${M.fases.map(f=>`<h2>${esc(f.nome)}</h2><p class="base">${esc(f.por)}</p>${f.passos.map(p=>passoHtml(p,p===prox)).join("")}`).join("")}`;
+  }else if(sub==="cronograma"){
+    const C=cronogramaAba(id,M);
+    const form=`<form id="cfgAba" class="ficha planoForm"><h3>Seu tempo de estudo</h3>
+      ${certames[id]?.prova||editalProprio(id)?.prova?"":`<label>Data da prova ou da sua meta <input type="date" id="aMeta" required value="${C.prova||""}" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}"></label>`}
+      <label>Horas por dia <input type="number" id="aHoras" min="1" max="14" step="0.5" value="${C.cfg.horas}"></label>
+      <fieldset><legend>Dias de estudo</legend>${DIAS.map((n,i)=>`<label class="dia"><input type="checkbox" value="${i}" ${C.cfg.dias.includes(i)?"checked":""}> ${n}</label>`).join("")}</fieldset>
+      <button class="ir">Atualizar cronograma</button></form>`;
+    if(C.semData)corpo=`<section class="ficha"><p>Informe a data da prova ou uma meta para o site distribuir a trilha pelas semanas que faltam.</p></section>${form}`;
+    else corpo=`<section class="ficha resumoPlano"><div class="placares"><div><strong>${faltam}</strong>dias até a prova</div><div><strong>${C.nDias}</strong>dias de estudo</div><div><strong>${M.passos.length-feitos}</strong>passos pendentes</div></div>
+      ${C.sobra.length?`<p class="alerta">Com ${C.cfg.horas} h por dia, ${C.sobra.length} passos da teoria não cabem antes da reta final. Aumente as horas, inclua mais dias ou dê prioridade às fases 1 e 2.</p>`:`<p>A teoria inteira cabe antes da reta final, que ocupa os últimos ${C.nReta} dias de estudo.</p>`}</section>
+      ${C.semanas.map((s,ix)=>{const f=new Date(s.ini);f.setDate(f.getDate()+6);return `<details class="ficha semana" ${ix<2?"open":""}><summary><b>Semana ${ix+1} · ${s.ini.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})} a ${f.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</b><small>${s.dias} dia${s.dias>1?"s":""} de estudo${s.reta?" · reta final":""}</small></summary>
+        ${s.passos.length?`<ul class="pc-l">${s.passos.map(p=>`<li><a href="#${R}-trilha">Passo ${p.n} · ${nomeMat(p.mat)}</a> <span>${esc(rotuloItem(p.itens[0]))}${p.itens.length>1?` e mais ${p.itens.length-1}`:""}</span></li>`).join("")}</ul>`:""}
+        ${s.reta?`<p class="reta">Reta final: revisão geral, questões${banca?" no estilo "+esc(banca):""} e simulado.</p>`:""}</details>`;}).join("")}
+      <section class="ficha"><h3>Quer o plano dia a dia?</h3><p>O cronograma diário divide cada dia em teoria, questões e revisão espaçada.</p><a class="ir" href="#meu-edital-cronograma" id="crDiario">Gerar cronograma diário →</a></section>
+      <details class="ficha"><summary><b>Ajustar horas e dias</b></summary>${form}</details>`;
+  }else{
+    const comum=M.ordem.slice(0,3);
+    corpo=`<section class="ficha"><h3>Por onde começar</h3>
+      <ol class="comeco">${comum.map(mt=>`<li><b>${nomeMat(mt)}</b> · ${mt.comum.length?`cai também em ${mt.comum.map(o=>esc(orgaoDe(o))).join(" e ")}, então o estudo vale duas vezes`:mt.base?"é base para as outras matérias e costuma ter muitas questões":`concentra ${Math.round(mt.peso*100)}% do conteúdo do edital`}.</li>`).join("")}</ol>
+      ${prox?`<a class="ir" href="#${R}-trilha">${feitos?"Continuar":"Começar"} pelo passo ${prox.n} →</a>`:"<p>Você concluiu toda a trilha. Agora é revisar e treinar.</p>"}</section>
+    <h2>O que cai · ${M.mats.length} matérias</h2><p class="base">O peso é a parte do conteúdo programático que cada matéria ocupa. Ele dá uma ideia do tamanho, mas confira no edital o número de questões de cada uma.</p>
+    <div class="matsAba">${M.ordem.map(mt=>`<article class="ficha ${mt.comum.length?"comum":""}"><b>${nomeMat(mt)}</b>${mt.comum.length?`<span class="tagComum">Comum com ${mt.comum.map(o=>esc(orgaoDe(o))).join(", ")}</span>`:""}<small>${mt.itens.length} ${mt.itens.length>1?"itens":"item"} · peso ${Math.max(1,Math.round(mt.peso*100))}% · ${mt.comAula?`${mt.comAula} com aula no site`:"sem aula no site ainda"}</small>
+      <i class="pc-b"><i style="width:${Math.round(100*mt.feitos/mt.itens.length)}%"></i></i><small>${mt.feitos} de ${mt.itens.length} estudados</small></article>`).join("")}</div>
+    <section class="ficha"><h3>Como funciona a trilha</h3><p>O site dividiu o edital em <b>${M.passos.length} passos</b>, organizados em fases: primeiro os fundamentos de cada matéria, depois o núcleo do edital, os complementos e, por fim, a reta final. O cronograma distribui esses passos pelas semanas até a prova.</p>
+      <div class="links"><a href="#${R}-trilha">Ver a trilha</a><a href="#${R}-cronograma">Ver o cronograma</a>${certames[id]?`<a target="_blank" rel="noopener" href="${portal(id)}">Edital oficial ↗</a>`:""}</div></section>
+    ${id==="pctoinvestigador"?`<section class="ficha"><h3>Material próprio da PC-TO</h3><p>Lei seca em PDF, apostilas gratuitas por matéria e redação ficam na aba especial do concurso.</p><a class="ir" href="#concurso-pcto">Abrir a aba PC-TO →</a></section>`:""}
+    ${editalProprio(id)?`<section class="ficha"><h3>Edital enviado por você</h3><p>Para trocar o conteúdo, envie o edital de novo. Excluir remove esta aba; o progresso dos itens fica guardado.</p><button class="btn" id="excluirAba">Excluir este concurso</button></section>`:""}`;
+  }
+  moldura(R,`<div class="foco"><section class="heroAzul heroEdital"><div class="sobre">${esc(orgaoDe(id))}${banca?" · "+esc(banca):""}</div><h1>${esc(cargoDe(id))}</h1>
+    <p>${faltam!=null&&faltam>=0?`Faltam <b>${faltam} dia${faltam===1?"":"s"}</b> para a prova, em ${dataBR(prova+"T12:00:00")}.`:"Informe a data da prova na aba Cronograma para ver a contagem regressiva."}</p>
+    <div class="heroStats"><div><strong>${M.mats.length}</strong><span>matérias</span></div><div><strong>${M.total}</strong><span>itens do edital</span></div><div><strong>${feitos}<small>/${M.passos.length}</small></strong><span>passos concluídos</span></div><div><strong>${pct}%</strong><span>da trilha</span></div></div>
+    <i class="barraHero"><i style="width:${pct}%"></i></i></section>
+    <nav aria-label="Abas do concurso">${abas.map(([k,n])=>`<a href="#${R}${k?"-"+k:""}" ${k===sub?'aria-current="page"':""}>${n}</a>`).join("")}</nav>${corpo}</div>`);
+  document.querySelectorAll("[data-passo]").forEach(cb=>cb.onchange=()=>{
+    const p=M.passos[+cb.dataset.passo-1];st.estudado||={};
+    for(const k of Array.isArray(p.k)?p.k:[p.k]){if(cb.checked)st.estudado[k]=Date.now();else delete st.estudado[k];}
+    if(p.itens)marcaEquivalentes(id,p,cb.checked);
+    salvar();const y=scrollY;abaConcurso(rota);scrollTo(0,y);
+  });
+  const f=$("#cfgAba");
+  if(f)f.onsubmit=e=>{e.preventDefault();
+    const dias=[...f.querySelectorAll(".dia input:checked")].map(x=>+x.value), horas=+$("#aHoras").value, meta=$("#aMeta")?.value;
+    if(!dias.length||!(horas>=1))return;
+    st.cfgAba[id]={horas,dias,meta:meta||st.cfgAba[id]?.meta};salvar();abaConcurso(rota);scrollTo(0,0);};
+  if($("#crDiario"))$("#crDiario").onclick=()=>{const c=st.cfgAba?.[id]||{horas:3,dias:[1,2,3,4,5,6]},p=provaDe(id)||c.meta;
+    if(p&&new Date(p+"T12:00:00")>new Date()){mudarAlvo(id);st.plano={concurso:id,prova:p,horas:c.horas,dias:c.dias,edital26:true};}st.foco=st.edital=id;salvar();};
+  if($("#excluirAba"))$("#excluirAba").onclick=()=>{if(!confirm("Excluir este concurso e a aba dele?"))return;
+    st.meusEditais=st.meusEditais.filter(e=>e.id!==id);st.concursos=st.concursos.filter(x=>x!==id);delete EDITAIS[id];
+    if(st.plano?.concurso===id)st.plano=null;if(st.foco===id)st.foco=st.edital=null;salvar();location.hash="#alvos";};
+}
+// Formulário para enviar um edital que não está em Alvos. O arquivo é lido no navegador.
+function adicionarEdital(){
+  moldura("alvos",`<div class="foco"><section class="heroAzul heroEdital"><div class="sobre">Alvos · novo concurso</div><h1>Adicionar meu edital</h1>
+    <p>Informe o concurso e o cargo e envie o conteúdo programático. O site cria uma aba só para esse concurso, com panorama, trilha do conhecimento e cronograma.</p></section>
+    <form id="novoEd" class="ficha planoForm">
+      <label>1. Órgão ou concurso<input id="nOrgao" required maxlength="80" placeholder="Ex.: Prefeitura de Goiânia"></label>
+      <label>2. Cargo<input id="nCargo" required maxlength="100" placeholder="Ex.: Auditor de Tributos"></label>
+      <label>3. Banca (opcional)<input id="nBanca" maxlength="40" placeholder="Ex.: FGV"></label>
+      <label>4. Data da prova (se já tiver)<input type="date" id="nProva" min="${new Date(Date.now()+864e5).toISOString().slice(0,10)}"></label>
+      <label>5. Edital em PDF ou TXT (opcional)<input id="nArq" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label>
+      <div class="paginas" hidden><label>Da página<input id="nIni" type="number" min="1" value="1"></label><label>Até a página<input id="nFim" type="number" min="1"></label><button id="nLer" class="btn" type="button">Ler páginas</button></div>
+      <label>6. Cole ou revise o conteúdo programático do seu cargo<textarea id="nTexto" rows="7" placeholder="LÍNGUA PORTUGUESA: 1. Compreensão de textos. 2. Ortografia…&#10;DIREITO TRIBUTÁRIO: 1. Sistema Tributário Nacional…"></textarea></label>
+      <button class="btn" type="button" id="nIdent">Identificar matérias</button><p id="nAviso" role="status"></p>
+      <label>7. Confira a lista (uma linha por item, no formato Matéria | Item)<textarea id="nLista" rows="8" placeholder="Língua Portuguesa | Compreensão de textos"></textarea></label>
+      <p id="nResumo" role="status"></p><p class="erro" id="nErro" hidden></p>
+      <button class="ir">Criar a aba do concurso →</button></form></div>`);
+  const aviso=$("#nAviso"),texto=$("#nTexto"),lista=$("#nLista"),resumo=$("#nResumo");let pdf=null;
+  const contar=()=>{try{const g=lerLinhas(lista.value);resumo.textContent=g.length+" matéria(s) e "+g.reduce((n,b)=>n+b.itens.length,0)+" item(ns).";return g;}catch(e){resumo.textContent=lista.value.trim()?e.message:"";return null;}};
+  const analisar=()=>{const r=extrairPrograma(texto.value);if(!r){aviso.textContent="Não reconheci as matérias. Deixe o nome de cada matéria em uma linha, em maiúsculas ou seguido de dois-pontos, ou preencha a lista à mão.";return;}lista.value=r;contar();aviso.textContent="Confira a divisão abaixo e apague o que não for do seu cargo.";};
+  $("#nIdent").onclick=analisar;lista.oninput=contar;
+  $("#nArq").onchange=async()=>{const a=$("#nArq").files[0];$(".paginas").hidden=true;pdf?.destroy();pdf=null;if(!a)return;
+    if(a.size>20*1024*1024){aviso.textContent="Arquivo acima de 20 MB. Cole apenas o conteúdo programático.";return;}
+    aviso.textContent="Lendo arquivo…";
+    try{if(/\.txt$/i.test(a.name)){texto.value=await a.text();analisar();return;}
+      const url="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/",lib=await import(url+"pdf.min.mjs");lib.GlobalWorkerOptions.workerSrc=url+"pdf.worker.min.mjs";
+      pdf=await lib.getDocument({data:await a.arrayBuffer(),isEvalSupported:false}).promise;$(".paginas").hidden=false;$("#nFim").value=pdf.numPages;
+      aviso.textContent=pdf.numPages+" página(s). Indique as páginas do conteúdo programático do seu cargo e clique em Ler páginas.";
+    }catch{aviso.textContent="Não foi possível abrir o arquivo. Use um PDF sem senha ou cole o conteúdo.";}};
+  $("#nLer").onclick=async()=>{const a=+$("#nIni").value,b=+$("#nFim").value;
+    if(!pdf||a<1||b<a||b>pdf.numPages||b-a>=100){aviso.textContent="Escolha um intervalo válido de até 100 páginas.";return;}
+    let txt="";try{for(let n=a;n<=b;n++){aviso.textContent="Lendo página "+n+" de "+b+"…";const pg=await pdf.getPage(n),d=await pg.getTextContent();txt+=d.items.map(x=>(x.str||"")+(x.hasEOL?"\n":" ")).join("")+"\n";}
+      texto.value=txt.trim();if(!texto.value){aviso.textContent="Essas páginas não têm texto selecionável. Cole o conteúdo à mão.";return;}analisar();}catch{aviso.textContent="Falha ao ler as páginas. Cole o conteúdo à mão.";}};
+  $("#novoEd").onsubmit=e=>{e.preventDefault();const er=$("#nErro");er.hidden=true;
+    if(!lista.value.trim()&&texto.value.trim())analisar();
+    let programa;try{programa=lerLinhas(lista.value);}catch(x){er.hidden=false;er.textContent=x.message;return;}
+    const id="meu-"+Date.now().toString(36);
+    (st.meusEditais||=[]).push({id,orgao:$("#nOrgao").value.trim(),cargo:$("#nCargo").value.trim(),banca:$("#nBanca").value.trim(),prova:$("#nProva").value,programa});
+    registraMeus();salvar();location.hash="#concurso-"+id;};
+}
+
+// Aproveitar matéria comum: ao concluir um passo, marca nos outros concursos acompanhados
+// os itens da mesma matéria com o mesmo texto ou com a mesma aula do site.
+function marcaEquivalentes(id,p,marcar){
+  const k=p.mat.k, textos=new Set(p.itens.map(i=>normalEdital(i.texto||i.t))), aulas=new Set(p.itens.flatMap(i=>materiaisItem(i).map(t=>t.id)));
+  for(const o of st.concursos||[]){if(o===id||!EDITAIS[o])continue;
+    for(const b of itensEdital(o)){if(chaveBloco(b).k!==k)continue;
+      for(const i of b.itens){const igual=textos.has(normalEdital(i.texto||i.t)), mats=materiaisItem(i);
+        if(igual||(mats.length&&mats.every(t=>aulas.has(t.id)))){if(marcar)st.estudado[i.k]=st.estudado[i.k]||Date.now();else delete st.estudado[i.k];}}}}
+}
+// Bloco do topo de Alvos: abas abertas e matérias em comum entre elas.
+function seusConcursos(){
+  registraMeus();
+  const ids=(st.concursos||[]).filter(id=>EDITAIS[id]);
+  const comuns=new Map();
+  for(const id of ids)for(const b of itensEdital(id)){const {k,nome}=chaveBloco(b);const c=comuns.get(k)||{nome:nome.replace(/^.* · /,""),ids:new Set(),n:0};c.ids.add(id);c.n+=b.itens.length;comuns.set(k,c);}
+  const lista=[...comuns.values()].filter(c=>c.ids.size>1).sort((a,b)=>b.ids.size-a.ids.size||b.n-a.n);
+  return `<section class="ficha seusConc"><h3>Seus concursos</h3>
+    ${ids.length?`<p>Cada concurso tem a própria aba, com panorama, trilha do conhecimento e cronograma.</p><div class="links">${ids.map(id=>`<a href="#concurso-${id}">${esc(orgaoDe(id))} · ${esc(cargoDe(id))}</a>`).join("")}</div>`
+      :`<p>Abra a aba de um concurso para ver o panorama do edital, por onde começar, a trilha do conhecimento e o cronograma. Você pode acompanhar mais de um.</p>`}
+    <div class="links"><a href="#adicionar-edital">+ Adicionar meu edital</a></div></section>
+  ${lista.length?`<section class="ficha"><h3>Aproveite as matérias em comum</h3><p>${lista.length} matéria${lista.length>1?"s caem":" cai"} em mais de um dos seus concursos. Estude primeiro estas: ao concluir um passo numa aba, os itens equivalentes das outras abas são marcados juntos.</p>
+    <ul class="pc-l">${lista.map(c=>`<li><b>${esc(c.nome)}</b> <span>${[...c.ids].map(id=>esc(orgaoDe(id))+" ("+esc(cargoDe(id))+")").join(" · ")}</span></li>`).join("")}</ul></section>`
+    :ids.length===1?`<section class="ficha"><h3>Vai prestar mais de um concurso?</h3><p>Abra a aba de outro edital abaixo. O site mostra aqui as matérias em comum e marca o estudo nos dois.</p></section>`:""}`;
 }
 function linksAlvo(i){
   return `<details class="trecho"><summary>${i.pre?"Temas sugeridos":"Conteúdo do edital"}</summary><p>${esc(i.texto)}</p></details>
@@ -1404,6 +1639,7 @@ function linksAlvo(i){
 function itensEdital(id){
   if(Object.hasOwn(certames,id))return modulosAlvo(id);
   if(id==="importado")return blocosImportados();
+  if(id.startsWith("meu-"))return blocosProprios(id);
   const ed=EDITAIS[id]; if(!ed)return [];
   const lista=id==="personalizado"?(st.editalMaterias||[]):ed.materias;
   const blocos=lista.map(mid=>MATS.find(m=>m.id===mid)).filter(Boolean).map(m=>({nome:m.nome,id:m.id,itens:m.topicos.map(t=>({k:t.id,t:t.titulo,topico:t,m}))}));
@@ -1634,10 +1870,12 @@ const MIN_QUESTAO=3;
 function orgaoDe(id){
   const c=certames[id], e=EDITAIS[id];
   if(c)return c.nome.split(" · ")[0];
+  if(e.meu)return editalProprio(id)?.orgao||"Meus editais";
   return e.grupo==="Monte o seu"?"Monte o seu":"Modelo por carreira · "+e.grupo;
 }
 function cargoDe(id){
   const c=certames[id];
+  if(EDITAIS[id]?.meu)return editalProprio(id)?.cargo||EDITAIS[id].nome;
   return c?c.nome.split(" · ").slice(1).join(" · "):EDITAIS[id].nome;
 }
 function opcoesOrgao(){
@@ -2165,6 +2403,7 @@ function telaAcesso(criar){
 }
 
 function render() {
+  registraMeus();
   const id = location.hash.slice(1);
   if (window.AUTH && !meuId && !rotaLivre(id)) {
     if (sessaoVerificada) { location.replace("#inicio"); return; }
@@ -2205,7 +2444,8 @@ function render() {
   const alvos=planejar||id==="alvos";
   const telaMat = id==="materias";
   const ehPcto = id==="concurso-pcto"||id.startsWith("concurso-pcto-");
-  const rede = banco || !!x || telaMat || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como || ehJogo(id) || ehPcto;
+  const ehAba = (id.startsWith("concurso-")&&!ehPcto)||id==="adicionar-edital";
+  const rede = banco || !!x || telaMat || alvos || acesso || estudo || desafio || !id || ["salvos","curtidas","ranking","perfil","posts"].includes(id) || id.startsWith("post-") || apost || legis || organiza || como || ehJogo(id) || ehPcto || ehAba;
   document.body.classList.toggle("social",rede||ehCom);
   document.body.classList.toggle("dados",id==="ranking");
   if(st.tema)document.documentElement.dataset.theme=st.tema;
@@ -2224,6 +2464,7 @@ function render() {
   else if(apost)apostilas(id);
   else if(legis)paginaLegislacao(id,{$,esc,ico,semAcento,estatisticas,navegacao,painelPessoal,menuLateral});
   else if(ehJogo(id))paginaJogo(id);
+  else if(ehAba)(id==="adicionar-edital"?adicionarEdital():abaConcurso(id));
   else if(ehPcto)window.paginaPcto(id,{esc,ico,st,salvar,acha,nQ,moldura});
   else if (banco) bancoQuestoes();
   else if (x) topico(x.m, x.t);
