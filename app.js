@@ -1095,6 +1095,8 @@ function apostilas(id){
 // Edital verticalizado e plano de estudos.
 // Os modelos reúnem as matérias usuais de cada carreira; o estudante deve conferir o edital oficial do seu concurso.
 const INFO_RL=["Noções de informática","Raciocínio lógico"];
+// Assuntos extras dos modelos por carreira que já têm matéria no site.
+const EXTRA_MATERIA={"Noções de informática":"informatica","Raciocínio lógico":"raciocinio-logico","Contabilidade":"contabilidade","Contabilidade geral":"contabilidade"};
 const EDITAIS={
   delegado:{grupo:"Carreiras policiais",nome:"Delegado de Polícia Civil",materias:["penal","processo-penal","constitucional","administrativo","especial","humanos","civil"],extras:{"Criminologia":["Conceito, objeto e métodos","Escolas criminológicas","Vitimologia"],"Medicina Legal":["Traumatologia forense","Tanatologia","Sexologia forense"]}},
   investigador:{grupo:"Carreiras policiais",nome:"Investigador / Oficial Investigador de Polícia",materias:["portugues","penal","processo-penal","constitucional","administrativo","especial","humanos"],extras:{"Conhecimentos gerais":INFO_RL.concat(["Criminologia"])}},
@@ -1286,6 +1288,30 @@ for(const [sigla,nome,estado,url] of policias){
   }
 }
 const portal=id=>!certames[id]?"":certames[id].url||"https://conhecimento.fgv.br/concursos/"+id;
+// Palavras do edital (já sem acento e pontuação) que ligam um trecho a cada aula. Sem entrada aqui, vale o título da aula.
+const AULA_EXPRESSAO={"penal-principios":"legalidade","penal-erro-tipo":"erro de tipo","penal-dolo-culpa":"dolo","administrativo-1":"principios","constitucional-fundamentos":"direitos e garantias","constitucional-1":"direitos e garantias fundamentais|direitos e deveres individuais|direitos individuais","constitucional-2":"organizacao do estado|federacao|estado federal|organizacao politico.administrativa|reparticao de competencias","constitucional-3":"poder executivo|poder legislativo|organizacao dos poderes|poderes do estado","constitucional-4":"controle de constitucionalidade","constitucional-5":"poder constituinte|hermeneutica|teoria (geral )?da constituicao|aplicabilidade|eficacia plena|classificac(ao|oes) das constituicoes","constitucional-6":"ordem social|ordem economica|tributacao e do orcamento","constitucional-7":"remedios|habeas corpus|mandado de seguranca|mandado de injuncao","constitucional-8":"direitos sociais|nacionalidade|direitos politicos|partidos politicos","constitucional-9":"processo legislativo|tribuna(l|is) de contas|fiscalizacao contabil","constitucional-10":"poder judiciario|conselho nacional de justica|\\bcnj\\b|sumulas? vinculantes?","constitucional-11":"funcoes essenciais|ministerio publico|defensoria publica","constitucional-12":"seguranca publica|estado de defesa|estado de sitio|defesa do estado","civil-fundamentos":"pessoas naturais","processo-civil-fundamentos":"normas fundamentais","tributario-fundamentos":"tributos","maria-da-penha-4":"medidas protetivas","maria-da-penha-5":"defensoria","raciocinio-logico-1":"conectivos|proposic","raciocinio-logico-2":"equivalencias|negac","raciocinio-logico-3":"deducao|argument","raciocinio-logico-4":"conjuntos","raciocinio-logico-5":"proporc|porcentagem","raciocinio-logico-6":"sequencial|progress","raciocinio-logico-7":"contagem|probabilidade","raciocinio-logico-8":"juros","raciocinio-logico-9":"estatistica|media",
+  "informatica-1":"windows|linux|sistemas? operaciona","informatica-2":"\\bword\\b|\\bexcel\\b|powerpoint|planilha|edicao de textos?|edito(r|res) de textos?|processador de textos?|libreoffice|microsoft (office|365)","informatica-3":"navegador|correio eletronico|\\be mail\\b|internet|intranet","informatica-4":"arquivos|pastas","informatica-5":"seguranca da informacao|virus|codigos maliciosos|malware|phishing|backup","informatica-6":"assinatura (eletronica|digital)|assinatura e certificacao|certificacao digital|certificado digital|processo (administrativo )?eletronico|sistemas eletronicos de processos","informatica-7":"protecao de dados|\\blgpd\\b|13 709",
+  "pcto-legislacao-1":"3 461 2019","pcto-legislacao-2":"14 735 2023","pcto-legislacao-3":"4 653 2025"};
+// Oficial Investigador da PC-TO: as aulas de cada item do edital já estão definidas nos passos da aba do concurso.
+// Blocos de outro cargo com o mesmo texto usam a mesma ligação. Devolve null quando o bloco não é desse edital.
+function aulasPcto(nome,partes){
+  const ref=window.PCTO26?.pctoinvestigador?.blocos.find(b=>b[0]===nome&&b[1].join(" ")===partes.join(" "));
+  const mat=ref&&window.PCTO_CONCURSO?.materias.find(m=>m.bloco===nome);
+  if(!mat)return null;
+  return partes.map(texto=>{
+    const nums=new Set([...texto.matchAll(/(?:^|\s)(\d+)(?:\.\d+)? (?=[A-ZÁÉÍÓÚÂÊÔÃ])/g)].map(x=>+x[1]));
+    const ids=mat.passos.slice().sort((a,b)=>a[1][0]-b[1][0]).filter(p=>p[1].some(n=>nums.has(n))).flatMap(p=>p[3]||[]);
+    return [...new Set(ids)].map(acha).filter(x=>x?.t.status==="pronto").map(({m,t})=>({m,t}));
+  });
+}
+// Matéria do site com uma aula só (fundamentos): ela abre o primeiro item do bloco, mesmo sem palavra em comum.
+function aulaUnica(aulas,itens,usados){
+  for(const m of aulas){
+    const prontas=m.topicos.filter(t=>t.status==="pronto"), i=itens[0];
+    if(!i||prontas.length!==1||usados.has(prontas[0].id))continue;
+    usados.add(prontas[0].id);i.relacionadas.push({m,t:prontas[0]});i.topico||=prontas[0];i.m||=m;
+  }
+}
 const cacheAlvo=new Map();
 function modulosAlvo(id){
   if(cacheAlvo.has(id))return cacheAlvo.get(id);
@@ -1294,7 +1320,7 @@ function modulosAlvo(id){
       const itens=[];
       for(let j=0;j<b.itens.length;j+=4){
         const parte=b.itens.slice(j,j+4);
-        const relacionadas=parte.filter(i=>i.topico?.status==="pronto").map(i=>({t:i.topico,m:i.m}));
+        const relacionadas=parte.flatMap(i=>i.relacionadas||(i.topico?.status==="pronto"?[{t:i.topico,m:i.m}]:[]));
         itens.push({k:id+"-"+n+"-"+j,t:b.nome+" · Bloco "+(j/4+1),materia:b.nome,
           texto:parte.map(i=>i.t).join(" • "),pre:true,relacionadas,topico:relacionadas[0]?.t,m:relacionadas[0]?.m});
       }
@@ -1310,26 +1336,32 @@ function modulosAlvo(id){
       const titulo=normalEdital(m.nome);
       return disciplina.includes(titulo)||m.id==="eca"&&disciplina.includes("crianca e")||
         m.id==="financeiro"&&disciplina.includes("tributario e financeiro")||
-        m.id==="raciocinio-logico"&&/\b(matematica|raciocinio logico)/.test(disciplina);
+        m.id==="raciocinio-logico"&&/\b(matematica|raciocinio logico)/.test(disciplina)||
+        m.id==="informatica"&&/\binformatica\b/.test(disciplina)||
+        m.id==="pcto-legislacao"&&id==="pctodelegado"&&disciplina==="legislacao estadual";
     });
+    const porNome=aulas.slice(), prontas=certames[id].sec?aulasPcto(nome,partes):null;
     // Conhecimentos específicos: busca no próprio texto do bloco as disciplinas que o site já cobre.
     if(!aulas.length&&/especific/.test(disciplina)){
       const textoBloco=normalEdital(partes.join(" "));
       aulas.push(...MATS.filter(m=>{const n=normalEdital(m.nome).replace(/^direito /,"");if(/penal/.test(m.id)&&!/direito (processual )?penal|codigo (de processo )?penal/.test(textoBloco))return false;return n.length>4&&new RegExp("\\b"+n+"\\b").test(textoBloco);}));
     }
+    if(/especific/.test(disciplina)&&/\binformatica\b/.test(normalEdital(partes.join(" "))))aulas.push(...MATS.filter(m=>m.id==="informatica"&&!aulas.includes(m)));
     const espec=/especific/.test(disciplina), curto=m=>normalEdital(m.nome).replace(/^direito /,"");
     const aulasT=aulas.flatMap(m=>m.topicos.filter(t=>t.status==="pronto").map(t=>({m,t})));
     const itens=partes.map((texto,i)=>{
       const trecho=normalEdital(texto);
-      const relacionadas=aulasT.filter(({t,m})=>{
-        if(espec&&!new RegExp("\\b"+curto(m)).test(trecho)&&!(m.id==="administrativo"&&/administracao publica/.test(trecho)))return false;
+      const relacionadas=prontas?prontas[i]:aulasT.filter(({t,m})=>{
+        if(espec&&m.id==="informatica"){if(!/\binformatica\b|correio eletronico|redes de computadores|lei geral de protecao de dados/.test(trecho))return false;}
+        else if(espec&&!new RegExp("\\b"+curto(m)).test(trecho)&&!(m.id==="administrativo"&&/administracao publica/.test(trecho)))return false;
         const palavras=normalEdital(t.titulo).split(" ").filter(s=>s.length>3&&!["direito","penal","geral","principios","tipo","processo"].includes(s));
-        const expressao={"penal-principios":"legalidade","penal-erro-tipo":"erro de tipo","penal-dolo-culpa":"dolo","administrativo-1":"principios","constitucional-fundamentos":"direitos e garantias","constitucional-1":"direitos e garantias fundamentais|direitos e deveres individuais|direitos individuais","constitucional-2":"organizacao do estado|federacao|estado federal|organizacao politico.administrativa|reparticao de competencias","constitucional-3":"poder executivo|poder legislativo|organizacao dos poderes|poderes do estado","constitucional-4":"controle de constitucionalidade","constitucional-5":"poder constituinte|hermeneutica|teoria (geral )?da constituicao|aplicabilidade|eficacia plena|classificac(ao|oes) das constituicoes","constitucional-6":"ordem social|ordem economica|tributacao e do orcamento","constitucional-7":"remedios|habeas corpus|mandado de seguranca|mandado de injuncao","constitucional-8":"direitos sociais|nacionalidade|direitos politicos|partidos politicos","constitucional-9":"processo legislativo|tribuna(l|is) de contas|fiscalizacao contabil","constitucional-10":"poder judiciario|conselho nacional de justica|\\bcnj\\b|sumulas? vinculantes?","constitucional-11":"funcoes essenciais|ministerio publico|defensoria publica","constitucional-12":"seguranca publica|estado de defesa|estado de sitio|defesa do estado","civil-fundamentos":"pessoas naturais","processo-civil-fundamentos":"normas fundamentais","tributario-fundamentos":"tributos","maria-da-penha-4":"medidas protetivas","maria-da-penha-5":"defensoria","raciocinio-logico-1":"conectivos|proposic","raciocinio-logico-2":"equivalencias|negac","raciocinio-logico-3":"deducao|argument","raciocinio-logico-4":"conjuntos","raciocinio-logico-5":"proporc|porcentagem","raciocinio-logico-6":"sequencial|progress","raciocinio-logico-7":"contagem|probabilidade","raciocinio-logico-8":"juros","raciocinio-logico-9":"estatistica|media"}[t.id];
-        return !usados.has(t.id)&&(expressao?new RegExp(expressao).test(trecho):palavras.length&&trecho.includes(palavras[0])&&(palavras.length===1||palavras.slice(1).some(p=>trecho.includes(p))));
+        const expressao=AULA_EXPRESSAO[t.id];
+        return (m.id==="informatica"||!usados.has(t.id))&&(expressao?new RegExp(expressao).test(trecho):palavras.length&&trecho.includes(palavras[0])&&(palavras.length===1||palavras.slice(1).some(p=>trecho.includes(p))));
       });
       relacionadas.forEach(x=>usados.add(x.t.id));
       return {k:id+(certames[id].sec?"-2026-":"-")+b+"-"+i,t:nome+" · Bloco "+(i+1)+"/"+partes.length,texto,relacionadas,topico:relacionadas[0]?.t,m:relacionadas[0]?.m,materia:nome};
     });
+    if(!prontas)aulaUnica(porNome,itens,usados);
     return {nome,itens};
   });
   cacheAlvo.set(id,blocos);
@@ -1413,16 +1445,19 @@ function blocosProprios(id){
     const aulas=MATS.filter(m=>{const t=normalEdital(m.nome);return disc.includes(t)||(disc.length>5&&t.includes(disc))||
       m.id==="raciocinio-logico"&&/\b(matematica|raciocinio logico)/.test(disc)||m.id==="informatica"&&/informatica/.test(disc);});
     const aulasT=aulas.flatMap(m=>m.topicos.filter(t=>t.status==="pronto").map(t=>({m,t}))), usados=new Set();
-    return {nome,itens:itens.map(t=>{
+    const lista=itens.map(t=>{
       const tr=normalEdital(t);
       const relacionadas=aulasT.filter(({t:tp})=>{
         if(usados.has(tp.id))return false;
+        if(AULA_EXPRESSAO[tp.id]&&new RegExp(AULA_EXPRESSAO[tp.id]).test(tr))return true;
         const p=normalEdital(tp.titulo).split(" ").filter(s=>s.length>3&&!["direito","penal","geral","principios","tipo","processo","nocoes","basicas"].includes(s));
         return p.length&&tr.includes(p[0])&&(p.length===1||p.slice(1).some(x=>tr.includes(x)));
       });
       relacionadas.forEach(x=>usados.add(x.t.id));
       return {k:"imp-"+encodeURIComponent(JSON.stringify([nome,t])),t,texto:t,relacionadas,topico:relacionadas[0]?.t,m:relacionadas[0]?.m,materia:nome};
-    })};
+    });
+    aulaUnica(aulas,lista,usados);
+    return {nome,itens:lista};
   });
 }
 const provaDe=id=>certames[id]?.prova||editalProprio(id)?.prova||(st.plano?.concurso===id?st.plano.prova:"");
@@ -1643,7 +1678,7 @@ function itensEdital(id){
   const ed=EDITAIS[id]; if(!ed)return [];
   const lista=id==="personalizado"?(st.editalMaterias||[]):ed.materias;
   const blocos=lista.map(mid=>MATS.find(m=>m.id===mid)).filter(Boolean).map(m=>({nome:m.nome,id:m.id,itens:m.topicos.map(t=>({k:t.id,t:t.titulo,topico:t,m}))}));
-  for(const [nome,lista] of Object.entries(ed.extras||{}))blocos.push({nome,id:chaveExtra(nome,""),itens:lista.map(t=>({k:chaveExtra(nome,t),t,topico:null}))});
+  for(const [nome,lista] of Object.entries(ed.extras||{}))blocos.push({nome,id:chaveExtra(nome,""),itens:lista.map(t=>{const m=MATS.find(m=>m.id===EXTRA_MATERIA[t]), relacionadas=m?m.topicos.filter(x=>x.status==="pronto").map(x=>({m,t:x})):[];return {k:chaveExtra(nome,t),t,topico:relacionadas[0]?.t||null,m,relacionadas};})});
   return blocos;
 }
 function progressoEdital(blocos){
@@ -1792,7 +1827,7 @@ function meuEdital(aba){
     corpo=`<section class="ficha"><h3>Minhas apostilas · ${salvos.length}</h3>
       ${salvos.map(livro).join("")||"<p>Salve uma apostila para encontrá-la aqui.</p>"}
       <a href="#apostilas">Explorar todas as apostilas →</a></section>
-      ${blocos.map(b=>{const pr=b.itens.filter(i=>i.topico?.status==="pronto");return pr.length?`<details class="ficha"><summary>${esc(b.nome)} · ${pr.length}</summary>${pr.map(i=>livro(i.topico)).join("")}</details>`:"";}).join("")}`;
+      ${blocos.map(b=>{const pr=[...new Set(b.itens.flatMap(materiaisItem))];return pr.length?`<details class="ficha"><summary>${esc(b.nome)} · ${pr.length}</summary>${pr.map(livro).join("")}</details>`:"";}).join("")}`;
   }else if(aba==="grupos")corpo=fichaGrupo(id);
   else if(aba==="cronograma")corpo=cronogramaCorpo(id);
   else if(aba==="programa")corpo=programaCorpo(id);
